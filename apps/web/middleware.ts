@@ -86,10 +86,42 @@ export async function middleware(request: NextRequest) {
     region = country === 'IE' ? 'IE' : 'GB'
   }
 
-  // Rewrite / to /ireland for Irish visitors (domain-based or first-time IP detection)
   const needsCookieUpdate = (isIrishDomain && existingRegionCookie !== 'IE') ||
     (!isIrishDomain && existingRegionCookie === 'IE')
-  if (pathname === '/' && region === 'IE' && (!hadCookie || isIrishDomain)) {
+
+  // Permanent redirects: one address per page.
+  //
+  //  - www.<domain> answered with the whole site, a second copy of every
+  //    page. (www.jthltd.co.uk is already redirected at Cloudflare;
+  //    www.jthltd.ie was not.)
+  //  - jthltd.ie/ is the Irish homepage's front door, and the page itself
+  //    lives at /ireland. This was a 307, which tells a search engine the
+  //    move is temporary and to keep indexing the bare domain, while the
+  //    page's own canonical said something else again. It is permanent, so
+  //    it says so, and the canonical now names /ireland.
+  //
+  // Both are resolved together so www.jthltd.ie/ takes one hop, not two.
+  const isWww = hostname.startsWith('www.')
+  const isIrishRoot = isIrishDomain && pathname === '/'
+  if (isWww || isIrishRoot) {
+    const url = request.nextUrl.clone()
+    if (isWww) url.host = hostname.slice(4)
+    if (isIrishRoot) url.pathname = '/ireland'
+    const permanent = NextResponse.redirect(url, 308)
+    if (isIrishDomain) {
+      permanent.cookies.set('region', 'IE', {
+        path: '/',
+        maxAge: 31536000,
+        sameSite: 'lax',
+      })
+    }
+    applyHeaders(permanent)
+    return permanent
+  }
+
+  // A first-time visitor to the UK homepage from an Irish IP address is sent
+  // to the Irish one. That depends on who is asking, so it stays temporary.
+  if (pathname === '/' && region === 'IE' && !hadCookie) {
     const url = request.nextUrl.clone()
     url.pathname = '/ireland'
     const redirectResponse = NextResponse.redirect(url)
@@ -103,6 +135,13 @@ export async function middleware(request: NextRequest) {
   }
 
   const response = NextResponse.next({ request })
+
+  // Keep out of search results: the previews, the admin, and the
+  // configurator, which is unlinked and not ready for launch. Drop
+  // '/configurator' from this list when it launches.
+  if (isPreviewHost || pathname.startsWith('/admin') || pathname.startsWith('/configurator')) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  }
 
   // Set region cookie if not already present, or update if domain forces a different region
   if (!hadCookie || needsCookieUpdate) {

@@ -1,0 +1,106 @@
+import pricingData from '@/data/pricing.json'
+import type { PricingConfig } from '@/lib/pricing'
+import { getLocalBlogPosts } from '@/lib/blog/posts'
+import { modelContent } from '@/lib/model-content'
+import { getAllStock } from '@/lib/stock/kv'
+import { IE_ORIGIN, IRELAND_MODEL_SLUGS, UK_ORIGIN, siteForHost } from '@/lib/regions'
+
+export const runtime = 'edge'
+
+/**
+ * sitemap.xml, answered per hostname: jthltd.co.uk lists only its own
+ * addresses and jthltd.ie only its own. The single static sitemap this
+ * replaced (app/sitemap.ts) listed both domains' URLs on both, and search
+ * engines ignore entries for a host other than the one serving the file.
+ *
+ * Model pages are derived from data/pricing.json (active models that have a
+ * page), so hiding a model there removes it here too.
+ *
+ * <lastmod> is given only where a real date exists (articles, stock). The
+ * old sitemap stamped every URL with the time of the request; a date that
+ * is always "now" teaches a crawler to ignore the field. changefreq and
+ * priority are left out: Google ignores both.
+ */
+
+type Entry = { loc: string; lastmod?: string }
+
+function isoDate(value: string | undefined | null): string | undefined {
+  if (!value) return undefined
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString().slice(0, 10)
+}
+
+function ukEntries(): Entry[] {
+  const models = (pricingData as PricingConfig).models
+    .filter((m) => m.active && modelContent[m.slug])
+    .map((m) => ({ loc: `${UK_ORIGIN}/models/${m.slug}` }))
+
+  const posts = getLocalBlogPosts().map((post) => ({
+    loc: `${UK_ORIGIN}/blog/${post.slug.current}`,
+    lastmod: isoDate(post.updatedAt ?? post.publishedAt),
+  }))
+
+  return [
+    { loc: UK_ORIGIN },
+    { loc: `${UK_ORIGIN}/3-5-tonne-horseboxes` },
+    { loc: `${UK_ORIGIN}/4-5-tonne-horseboxes` },
+    { loc: `${UK_ORIGIN}/models` },
+    ...models,
+    { loc: `${UK_ORIGIN}/about` },
+    { loc: `${UK_ORIGIN}/coat-x` },
+    { loc: `${UK_ORIGIN}/contact` },
+    { loc: `${UK_ORIGIN}/blog` },
+    ...posts,
+    { loc: `${UK_ORIGIN}/privacy-policy` },
+    { loc: `${UK_ORIGIN}/terms-conditions` },
+    { loc: `${UK_ORIGIN}/cookie-policy` },
+  ]
+}
+
+async function ieEntries(): Promise<Entry[]> {
+  // Stock comes from KV. A sitemap that fails because KV did is worse than
+  // one without the listings, so a failure here just leaves them out.
+  let stock: Entry[] = []
+  try {
+    const listings = await getAllStock('available')
+    stock = listings.map((listing) => ({
+      loc: `${IE_ORIGIN}/ireland/in-stock/${listing.id}`,
+      lastmod: isoDate(listing.updatedAt ?? listing.createdAt),
+    }))
+  } catch {
+    stock = []
+  }
+
+  return [
+    { loc: `${IE_ORIGIN}/ireland` },
+    ...IRELAND_MODEL_SLUGS.map((slug) => ({ loc: `${IE_ORIGIN}/ireland/models/${slug}` })),
+    { loc: `${IE_ORIGIN}/ireland/in-stock` },
+    ...stock,
+  ]
+}
+
+function escapeXml(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
+export async function GET(request: Request): Promise<Response> {
+  const site = siteForHost(request.headers.get('host'))
+  const entries = site === 'ie' ? await ieEntries() : ukEntries()
+
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...entries.map(
+      (e) => `  <url><loc>${escapeXml(e.loc)}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ''}</url>`
+    ),
+    '</urlset>',
+    '',
+  ].join('\n')
+
+  return new Response(xml, {
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
+    },
+  })
+}

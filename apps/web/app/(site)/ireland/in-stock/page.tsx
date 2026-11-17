@@ -10,7 +10,7 @@ import Schema, { generateBreadcrumbSchema } from '@/components/Schema'
 export const runtime = 'edge'
 
 export const metadata: Metadata = {
-  title: 'Horseboxes For Sale Ireland - In Stock & Ready to Go | JTH',
+  title: { absolute: 'Horseboxes For Sale in Ireland: In Stock Now | JTH Horseboxes Ireland' },
   description:
     'Browse horseboxes currently in stock and available for immediate delivery to Ireland. Premium British-built 3.5 tonne horseboxes at competitive prices in EUR. Contact us today.',
   keywords:
@@ -114,7 +114,7 @@ export default async function IrelandInStockPage() {
   const listings = await getAllStock('available')
 
   const breadcrumbs = [
-    { name: 'Home', url: 'https://jthltd.ie' },
+    { name: 'Home', url: 'https://jthltd.ie/ireland' },
     { name: 'Ireland', url: 'https://jthltd.ie/ireland' },
     { name: 'In Stock', url: 'https://jthltd.ie/ireland/in-stock' },
   ]

@@ -3,23 +3,26 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { usePathname } from 'next/navigation'
 import { getRegionFromCookie } from '@/lib/configurator/region'
 import { Facebook, Instagram, Youtube, MapPin, Phone, Mail, ChevronRight } from 'lucide-react'
 
 export default function Footer() {
-  const [isIreland, setIsIreland] = useState(false)
+  const pathname = usePathname()
+  const [cookieRegion, setCookieRegion] = useState<string | null>(null)
 
+  // The cookie is only readable in the browser, so it is read after mount.
   useEffect(() => {
-    // Determine region from pathname — more reliable than cookie when navigating between regions
-    const onIrelandPage = window.location.pathname.startsWith('/ireland')
-    if (onIrelandPage) {
-      setIsIreland(true)
-    } else {
-      // Fall back to cookie for ambiguous pages (e.g. /contact)
-      const cookieRegion = getRegionFromCookie()
-      setIsIreland(cookieRegion === 'IE')
-    }
-  }, [])
+    setCookieRegion(getRegionFromCookie())
+  }, [pathname])
+
+  // The path decides first, and it is known on the server. Region used to be
+  // worked out entirely in an effect, so the HTML of every Irish page was
+  // sent with the UK footer: links to models not sold in Ireland, the UK
+  // phone number and the UK logo, corrected only once JavaScript ran. A
+  // crawler reading the HTML saw the UK one. The cookie is the fallback for
+  // pages both sites share, such as /contact.
+  const isIreland = pathname.startsWith('/ireland') || cookieRegion === 'IE'
 
   return (
     <footer className="bg-slate-900 text-white">

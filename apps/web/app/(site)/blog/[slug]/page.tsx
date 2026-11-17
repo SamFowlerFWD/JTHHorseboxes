@@ -17,12 +17,8 @@ interface BlogPostPageProps {
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
   const post = await getBlogPost(params.slug)
 
-  if (!post) {
-    return {
-      title: 'Post Not Found | J Taylor Horseboxes',
-      description: 'The requested blog post could not be found.',
-    }
-  }
+  // An article that does not exist is a 404; see app/not-found.tsx.
+  if (!post) notFound()
 
   return {
     title: post.metaTitle || post.title,

@@ -13,6 +13,7 @@ import type { Metadata } from 'next'
 import Schema, { generateProductSchema, generateBreadcrumbSchema, generateFAQSchema } from '@/components/Schema'
 import { weightLabel } from '@/lib/models'
 import { modelContent } from '@/lib/model-content'
+import { regionAlternates } from '@/lib/regions'
 
 /** Stand-in used where a model has no confirmed price; shown as 'Contact for
  *  pricing' and never published to structured data. */
@@ -21,12 +22,10 @@ const PRICE_ON_APPLICATION = 12345
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const content = modelContent[params.slug]
-  if (!content) {
-    return {
-      title: 'Model Not Found | JTH Horseboxes',
-      description: 'The requested horsebox model could not be found.'
-    }
-  }
+  // A hidden or mistyped model address is a 404, with the 404 page's own
+  // title. It used to answer "200 OK" titled "Model Not Found"; see
+  // app/not-found.tsx for what made the status wrong.
+  if (!content) notFound()
 
   return {
     title: content.title,
@@ -45,6 +44,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     },
     alternates: {
       canonical: `https://jthltd.co.uk/models/${params.slug}`,
+      // Models also sold in Ireland are paired with their jthltd.ie page.
+      languages: regionAlternates({ model: params.slug }),
     },
   }
 }

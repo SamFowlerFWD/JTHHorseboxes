@@ -15,11 +15,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const listing = await getStockById(id)
 
-  if (!listing) {
-    return {
-      title: 'Horsebox Not Found | JTH Ireland',
-    }
-  }
+  // A listing that has sold and been removed is a 404; see app/not-found.tsx.
+  if (!listing) notFound()
 
   const price = new Intl.NumberFormat('en-IE', {
     style: 'currency',
@@ -28,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }).format(listing.price)
 
   return {
-    title: `${listing.model} ${listing.year} - ${price} | Horsebox For Sale Ireland | JTH`,
+    title: { absolute: `${listing.model} ${listing.year} - ${price} | Horsebox For Sale Ireland | JTH` },
     description: `${listing.model} ${listing.year} in ${listing.color}. ${listing.mileage.toLocaleString('en-IE')} km. ${listing.description}. Available for delivery to Ireland.`,
     openGraph: {
       title: `${listing.model} ${listing.year} For Sale - ${price} | JTH Ireland`,

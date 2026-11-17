@@ -7,6 +7,7 @@ import { formatPrice } from '@/lib/configurator/calculations'
 import { getRegionConfig } from '@/lib/configurator/region'
 import IrelandHero from './IrelandHero'
 import IrelandGallery from '@/components/IrelandGallery'
+import { IE_HOME, regionAlternates } from '@/lib/regions'
 
 // Compute EUR prices at module scope (pure functions, safe for server components)
 const ieConfig = getRegionConfig('IE')
@@ -16,7 +17,9 @@ const eurPrinciple = formatPrice(19500, 'IE')
 const eurProfessional = formatPrice(22000, 'IE')
 
 export const metadata: Metadata = {
-  title: 'Horseboxes Ireland - Premium 3.5t British Horseboxes Delivered to Ireland | JTH',
+  // `absolute` skips the layout's "| JTH Horseboxes" suffix, which this title
+  // already ends with in spirit: it rendered "... | JTH | JTH Horseboxes".
+  title: { absolute: '3.5t Horseboxes Delivered to Ireland | JTH Horseboxes Ireland' },
   description: `Premium British-built 3.5 tonne horseboxes delivered direct to Ireland. Principle 35 from ${eurPrinciple}, Professional 35 from ${eurProfessional}. Drive on a standard car licence. Direct delivery with full handover training included.`,
   keywords: 'horsebox Ireland, 3.5t horsebox Ireland, horsebox delivery Ireland, British horsebox Ireland, buy horsebox Ireland, JTH Ireland, horse transport Ireland, Principle 35, Professional 35',
   openGraph: {
@@ -26,6 +29,7 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_IE',
     siteName: 'JTH Horseboxes',
+    url: IE_HOME,
   },
   twitter: {
     card: 'summary_large_image',
@@ -33,8 +37,11 @@ export const metadata: Metadata = {
     description: `Premium British-built 3.5t horseboxes delivered to Ireland. From ${eurPrinciple} body build only · exc. VAT. Drive on a standard car licence.`,
     images: ['/ireland/jth-professional-35-horsebox-navy-gold-front-ireland.webp'],
   },
+  // The page's real address. This named the bare domain, which redirects
+  // here, so the canonical pointed at a redirect back to itself.
   alternates: {
-    canonical: 'https://jthltd.ie',
+    canonical: IE_HOME,
+    languages: regionAlternates('home'),
   },
 }
 
@@ -73,7 +80,7 @@ const models = [
 
 export default function IrelandPage() {
   const breadcrumbs = [
-    { name: 'Home', url: 'https://jthltd.ie' },
+    { name: 'Home', url: 'https://jthltd.ie/ireland' },
     { name: 'Ireland', url: 'https://jthltd.ie/ireland' },
   ]
 

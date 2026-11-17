@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { IRELAND_MODEL_SLUGS, regionAlternates } from '@/lib/regions'
 import { loadPricingConfig } from '@/lib/pricing'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -16,7 +17,8 @@ const ieConfig = getRegionConfig('IE')
 const toEur = (gbp: number) => Math.round(gbp * ieConfig.markup * ieConfig.exchangeRate)
 
 // Only serve these two models for Ireland
-const IRELAND_SLUGS = ['principle-35', 'professional-35'] as const
+// Single list, shared with the sitemap and the hreflang pairs.
+const IRELAND_SLUGS = IRELAND_MODEL_SLUGS
 
 // Model-specific content (same as UK versions)
 const modelContent: Record<string, {
@@ -190,17 +192,13 @@ const modelContent: Record<string, {
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const content = modelContent[params.slug]
-  if (!content) {
-    return {
-      title: 'Model Not Found | JTH Horseboxes Ireland',
-      description: 'The requested horsebox model could not be found.'
-    }
-  }
+  // A model not sold in Ireland is a 404; see app/not-found.tsx.
+  if (!content || !(IRELAND_MODEL_SLUGS as readonly string[]).includes(params.slug)) notFound()
 
   const eurPrice = formatPrice(content.gbpBasePrice, 'IE')
 
   return {
-    title: `${content.title} | JTH Horseboxes Ireland`,
+    title: { absolute: `${content.title} | JTH Horseboxes Ireland` },
     description: `${content.description} From ${eurPrice} exc. VAT. Delivered direct to Ireland.`,
     keywords: content.seoKeywords,
     openGraph: {
@@ -217,6 +215,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     },
     alternates: {
       canonical: `https://jthltd.ie/ireland/models/${params.slug}`,
+      languages: regionAlternates({ model: params.slug }),
     },
   }
 }
@@ -274,7 +273,7 @@ export default async function IrelandModelDetailPage({ params }: { params: { slu
 
   // Schema markup
   const breadcrumbs = [
-    { name: 'Home', url: 'https://jthltd.ie' },
+    { name: 'Home', url: 'https://jthltd.ie/ireland' },
     { name: 'Ireland', url: 'https://jthltd.ie/ireland' },
     { name: modelName, url: `https://jthltd.ie/ireland/models/${params.slug}` }
   ]
