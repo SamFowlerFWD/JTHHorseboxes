@@ -1,18 +1,24 @@
-import Script from 'next/script'
-
 interface SchemaProps {
   schema: Record<string, any> | Record<string, any>[]
 }
 
+/**
+ * JSON-LD, written straight into the server-rendered HTML.
+ *
+ * This was a next/script with strategy="beforeInteractive". Outside the root
+ * layout that strategy does not emit a <script> tag at all: Next queues the
+ * JSON on `self.__next_s` and injects it in the browser, so crawlers that do
+ * not run JavaScript (and Google's first, HTML-only pass) saw no structured
+ * data on any page. A plain <script> is the pattern the Next.js docs give
+ * for JSON-LD. `<` is escaped so a string in the data cannot close the tag.
+ */
 export default function Schema({ schema }: SchemaProps) {
   return (
-    <Script
-      id="schema-jsonld"
+    <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(schema, null, 2)
+        __html: JSON.stringify(schema).replace(/</g, '\\u003c'),
       }}
-      strategy="beforeInteractive"
     />
   )
 }

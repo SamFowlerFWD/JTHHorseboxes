@@ -26,6 +26,7 @@ const navigation = {
       {
         title: '3.5T – 4.5T Models',
         items: [
+          { name: 'All 3.5 tonne horseboxes', href: '/3-5-tonne-horseboxes' },
           { name: 'Principle', href: '/models/principle-35' },
           { name: 'Professional', href: '/models/professional-35' },
           { name: 'Progeny', href: '/models/progeny-35' },
@@ -39,6 +40,7 @@ const navigation = {
       {
         title: '4.5T Models',
         items: [
+          { name: 'All 4.5 tonne horseboxes', href: '/4-5-tonne-horseboxes' },
           { name: 'Edge 45', href: '/models/aeos-edge-45' },
           { name: 'Freedom 45', href: '/models/aeos-freedom-45' },
           { name: 'Discovery 45', href: '/models/aeos-discovery-45' },

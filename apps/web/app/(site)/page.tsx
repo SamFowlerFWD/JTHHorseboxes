@@ -131,7 +131,7 @@ export default function HomePage() {
       images: ['/models/professional-35/02.webp', '/models/professional-35/03.webp', '/models/professional-35/01.webp'],
       features: [
         { label: 'Payload', value: 'Minimum 1 tonne' },
-        { label: 'Horse Capacity', value: '2 horses' },
+        { label: 'Horse Capacity', value: '1 horse or 2 ponies' },
         { label: 'Living', value: 'Premium specification' },
         { label: 'Warranty', value: '2 years structural' }
       ],
@@ -149,7 +149,7 @@ export default function HomePage() {
       images: ['/models/principle-35/cover.webp', '/models/principle-35/02.webp', '/models/principle-35/03.webp', '/models/principle-35/01.webp'],
       features: [
         { label: 'Payload', value: '1.1 tonnes on average' },
-        { label: 'Horse Capacity', value: '2 horses' },
+        { label: 'Horse Capacity', value: '1 horse or 2 ponies' },
         { label: 'Living', value: "Fitted groom's area" },
         { label: 'Warranty', value: '12 months' }
       ],
@@ -160,15 +160,17 @@ export default function HomePage() {
     {
       id: 'progeny-35',
       title: 'Progeny 35',
-      subtitle: '3.5 Tonne Crew Cab · For teams and families',
-      description: 'Crew cab 3.5t horsebox with up to 7 seats — top of the range specification.',
+      subtitle: '3.5 Tonne Crew Cab · Best built at 4.5 tonnes',
+      // Was "2 horses" and, on the model page, 1,200kg. Both wrong (Sam,
+      // 17 Nov 2026): at 3.5t the crew cab leaves minimal payload.
+      description: 'Up to 7 seats. At 3.5 tonnes the crew cab leaves minimal payload, so for horses and a full crew we recommend the Progeny 45.',
       price: '£25,500',
       priceNote: 'body build only · exc. VAT',
       images: ['/models/progeny-35/02.webp', '/models/progeny-35/03.webp', '/models/progeny-35/01.webp'],
       features: [
         { label: 'Seating', value: 'Up to 7 seats' },
         { label: 'Crew Cab', value: '2-3 front + up to 4 rear' },
-        { label: 'Horse Capacity', value: '2 horses' },
+        { label: 'Payload', value: 'Minimal at 3.5t' },
         { label: 'Warranty', value: '2 years structural' }
       ],
       availability: 'Limited' as const,
@@ -183,7 +185,9 @@ export default function HomePage() {
 
       {/* Advanced Hero Section with British Racing Green */}
       <HeroAdvanced
-        title="Premium British Horseboxes"
+        // The page's only <h1>. "Horsebox builders" is the trade people search
+        // for before they know a maker's name.
+        title="British Horsebox Builders"
         subtitle="Built by James Taylor. Incorporating the legacy of Kevin Parker."
         description="Leading UK horsebox manufacturer in Norfolk. 3.5t, 4.5t, 7.2t & 7.5t models from £19,500 + VAT."
         primaryCTA={{
@@ -431,6 +435,18 @@ export default function HomePage() {
             layout="featured"
             showFilters={false}
           />
+
+          <p className="mt-12 text-center text-slate-700">
+            Not sure 3.5 tonnes will carry what you need?{' '}
+            <Link href="/3-5-tonne-horseboxes" className="font-medium text-blue-700 underline underline-offset-4 hover:text-blue-800">
+              How much a 3.5 tonne horsebox really carries
+            </Link>
+            {' '}and{' '}
+            <Link href="/4-5-tonne-horseboxes" className="font-medium text-blue-700 underline underline-offset-4 hover:text-blue-800">
+              when a 4.5 tonne horsebox is the safer choice
+            </Link>
+            .
+          </p>
         </div>
       </section>
 

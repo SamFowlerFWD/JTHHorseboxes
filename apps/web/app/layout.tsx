@@ -12,10 +12,13 @@ export const metadata: Metadata = {
   },
   metadataBase: new URL('https://jthltd.co.uk'),
   title: {
-    default: 'JTH Horseboxes - Premium 3.5t, 4.5t & 7.2t British Horseboxes | Norfolk UK',
+    // The homepage is a client component and cannot export its own metadata,
+    // so this default is the homepage title. It leads with the trade, not the
+    // brand: "horsebox builders" is what people search before they know a name.
+    default: 'Horsebox Builders in Norfolk | 3.5t & 4.5t Horseboxes | JTH',
     template: '%s | JTH Horseboxes'
   },
-  description: 'Leading British horsebox manufacturer in Norfolk. Premium 3.5 tonne, 4.5 tonne & 7.2 tonne horseboxes from £19,500 + VAT. Professional 35, Principle 35, Progeny 35 & Aeos Discovery 72 models. Incorporating KPH heritage. Workshop visits welcome.',
+  description: 'Horsebox builders in Beeston, Norfolk. 3.5, 4.5 and 7.2 tonne horseboxes, with payload and safety equipment published for every model. From £19,500 + VAT.',
   keywords: '3.5t horsebox, 3.5 tonne horsebox, 4.5t horsebox, 4.5 tonne horsebox, 7.2t horsebox, 7.2 tonne horsebox, British horsebox manufacturer, luxury horsebox UK, horsebox for sale Norfolk, custom horsebox builder UK, JTH horseboxes, J Taylor Horseboxes, KPH horseboxes, horse lorry UK, equine transport, horsebox Norfolk, horsebox East Anglia',
   authors: [{ name: 'J Taylor Horseboxes' }],
   creator: 'J Taylor Horseboxes',
@@ -28,7 +31,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_GB',
-    url: 'https://jthltd.co.uk',
+    url: './',
     siteName: 'JTH Horseboxes',
     title: 'JTH Horseboxes - Premium British Horseboxes | 3.5t, 4.5t & 7.2t Models',
     description: 'Leading British horsebox manufacturer. Premium 3.5t, 4.5t & 7.2t models from £19,500 + VAT. Visit our Norfolk workshop.',
@@ -59,12 +62,18 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
+  // './' resolves against the path being rendered, so every page that does
+  // not set its own canonical points at itself. This used to be the bare
+  // homepage URL, which every child without its own `alternates` inherited:
+  // /about, /blog and all 19 articles told Google they were copies of the
+  // homepage and should not be indexed.
+  //
+  // The en-GB / en-IE hreflang pair that sat here went out on every page,
+  // always naming the two homepages, and jthltd.ie never linked back, so
+  // Google ignored it. Add hreflang per page, in both directions, if the
+  // Irish site gets matching pages.
   alternates: {
-    canonical: 'https://jthltd.co.uk',
-    languages: {
-      'en-GB': 'https://jthltd.co.uk',
-      'en-IE': 'https://jthltd.ie',
-    },
+    canonical: './',
   },
 }
 

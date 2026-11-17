@@ -9,7 +9,9 @@ import Schema, { generateProductSchema, generateBreadcrumbSchema } from '@/compo
 import { weightBadge, modelCardImage } from '@/lib/models'
 
 export const metadata: Metadata = {
-  title: 'Horsebox Models - 3.5t, 4.5t, 7.2t & 7.5t Range | JTH Horseboxes Norfolk',
+  // The layout template appends "| JTH Horseboxes"; the old title carried the
+  // brand as well, so it rendered twice.
+  title: 'Horsebox Models: 3.5t, 4.5t, 7.2t & 7.5t Range',
   description: 'Explore our complete range of 3.5 tonne, 4.5 tonne, 7.2 tonne and 7.5 tonne horseboxes. JTH Professional 35, JTH Principle 35, Aeos Edge, Freedom, Discovery models & Helios 75. Starting from £19,500 + VAT. View specifications, compare models and configure your perfect horsebox.',
   keywords: '3.5t horsebox models, 4.5t horsebox range, 7.2t horsebox, 7.5t horsebox, JTH Professional 35, JTH Principle 35, Aeos Edge 45, Aeos Freedom 45, Aeos Discovery 45, Aeos Discovery 72, Helios 75, horsebox comparison, horsebox specifications, British horsebox models',
   openGraph: {
@@ -123,7 +125,7 @@ export default async function ModelsPage() {
                 <p className="text-slate-600 mb-6">
                   {model.slug === 'professional-35' && 'The ultimate in luxury and performance for the professional rider.'}
                   {model.slug === 'principle-35' && 'A short list of fittings, and the payload to show for it.'}
-                  {model.slug === 'progeny-35' && 'Crew cab 3.5t horsebox with up to 7 seats — top of the range specification.'}
+                  {model.slug === 'progeny-35' && 'Up to 7 seats. At 3.5 tonnes the crew cab leaves minimal payload, so for horses and a full crew we recommend the Progeny 45.'}
                   {model.slug === 'jth-principle-45' && 'The 4.5t box for everyday work, with a four-piece back end.'}
                   {model.slug === 'jth-professional-45' && 'Premium 4.5t horsebox with luxury features included as standard.'}
                   {model.slug === 'jth-progeny-45' && 'Crew cab 4.5t horsebox designed for teams and families.'}
@@ -177,7 +179,7 @@ export default async function ModelsPage() {
                       </div>
                       <div className="flex items-center text-sm text-slate-600">
                         <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0" />
-                        Premium materials throughout
+                        Minimal payload at 3.5t
                       </div>
                     </>
                   )}
@@ -224,11 +226,12 @@ export default async function ModelsPage() {
           
           <div className="grid md:grid-cols-3 gap-8 mb-12">
             <div className="bg-white p-6 border-2 border-blue-100">
-              <h4 className="text-xl font-semibold text-blue-700 mb-4">3.5 Tonne Horseboxes</h4>
+              <h4 className="text-xl font-semibold text-blue-700 mb-4">
+                <Link href="/3-5-tonne-horseboxes" className="hover:underline underline-offset-4">3.5 Tonne Horseboxes</Link>
+              </h4>
               <p className="text-slate-600 mb-4">
                 Our most popular category, 3.5t horseboxes can be driven on a standard car licence, whenever you passed
-                your test. These models comfortably transport two horses up to 16.2hh while offering essential 
-                living amenities.
+                your test. Payload is the limit: they carry one horse, or two ponies. For two horses, look at 4.5 tonnes.
               </p>
               <ul className="space-y-2 text-sm">
                 <li className="flex items-start">
@@ -243,7 +246,9 @@ export default async function ModelsPage() {
             </div>
             
             <div className="bg-white p-6 border-2 border-blue-100">
-              <h4 className="text-xl font-semibold text-blue-700 mb-4">4.5 Tonne Horseboxes</h4>
+              <h4 className="text-xl font-semibold text-blue-700 mb-4">
+                <Link href="/4-5-tonne-horseboxes" className="hover:underline underline-offset-4">4.5 Tonne Horseboxes</Link>
+              </h4>
               <p className="text-slate-600 mb-4">
                 Stepping up to 4.5t provides significantly more payload, allowing for enhanced living quarters, additional 
                 equipment storage, and the ability to carry larger horses or three ponies. Requires a C1 licence, which drivers who
@@ -310,7 +315,7 @@ export default async function ModelsPage() {
                 <tr>
                   <td className="p-4 font-medium text-blue-700">JTH Principle 35</td>
                   <td className="p-4 text-center">3.5t</td>
-                  <td className="p-4 text-center">2</td>
+                  <td className="p-4 text-center">1, or 2 ponies</td>
                   <td className="p-4 text-center">Fitted</td>
                   <td className="p-4 text-center font-semibold">£19,500</td>
                   <td className="p-4 text-center">Everyday owners, regular outings</td>
@@ -318,7 +323,7 @@ export default async function ModelsPage() {
                 <tr className="bg-slate-50">
                   <td className="p-4 font-medium text-blue-700">JTH Professional 35</td>
                   <td className="p-4 text-center">3.5t</td>
-                  <td className="p-4 text-center">2</td>
+                  <td className="p-4 text-center">1, or 2 ponies</td>
                   <td className="p-4 text-center">Comfort</td>
                   <td className="p-4 text-center font-semibold">£22,950</td>
                   <td className="p-4 text-center">Regular competitors, professionals</td>

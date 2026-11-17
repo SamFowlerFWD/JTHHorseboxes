@@ -49,6 +49,10 @@ export function weightLabel(slug: string): string {
 const CARD_IMAGE_OVERRIDES: Record<string, string | null> = {
   'aeos-qv-45': null,
   'aeos-edge-45': '/models/aeos-edge-45/hero.jpg',
+  // 01.webp is an interior for both of these; a card should show the box.
+  // The same exteriors the homepage Aeos section uses.
+  'aeos-freedom-45': '/models/aeos-freedom-45/07.webp',
+  'aeos-discovery-45': '/models/aeos-discovery-45/05.webp',
   'aeos-freedom-st-45': null,
   'aeos-edge-st-45': '/models/aeos-edge-st-45/hero.jpg',
   'aeos-qv-st-45': null,

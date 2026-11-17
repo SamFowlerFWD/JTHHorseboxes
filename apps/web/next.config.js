@@ -32,18 +32,23 @@ const legacyRedirects = {
   // --- Discontinued models: no content page exists, fall back to the range ---
   // aeos-qv-45 / aeos-qv-st-45 / aeos-freedom-st-45 appear in pricing.json but
   // have no entry in modelContent, so /models/<slug> would 404.
-  '/aeos-qv-45-horsebox': '/models',
-  '/aeos-qv-st-45-horsebox': '/models',
-  '/aeos-freedom-st-45-horsebox': '/models',
-  '/aeos-3-5-tonne-horseboxes/qv-3-5': '/models',
+  // The discontinued 4.5t and 3.5t boxes land on their weight's range page,
+  // which answers the question the visitor came with better than /models.
+  '/aeos-qv-45-horsebox': '/4-5-tonne-horseboxes',
+  '/aeos-qv-st-45-horsebox': '/4-5-tonne-horseboxes',
+  '/aeos-freedom-st-45-horsebox': '/4-5-tonne-horseboxes',
+  '/aeos-3-5-tonne-horseboxes/qv-3-5': '/3-5-tonne-horseboxes',
   '/helios-compact-75-horseboxes': '/models',
 
   // Helios HGV: only one Helios exists now (7.5t, HGV-class licence).
   '/helios-hgv': '/models/helios-75',
 
   // --- Category / range pages ---
-  '/aeos-3-5-tonne-horseboxes': '/models',
-  '/aeos-4-5-tonne-horseboxes': '/models',
+  // The legacy 3.5t and 4.5t category pages were the site's best-ranked URLs
+  // for those weights. Each now has a direct successor, so the equity goes
+  // to a page about the same thing rather than to the mixed /models list.
+  '/aeos-3-5-tonne-horseboxes': '/3-5-tonne-horseboxes',
+  '/aeos-4-5-tonne-horseboxes': '/4-5-tonne-horseboxes',
   '/helios-7-5-tonne-horseboxes': '/models',
 
   // --- Company / informational pages ---
@@ -64,6 +69,15 @@ const legacyRedirects = {
   '/horse-safety-first': '/blog',
   // Buying-guide intent -> the range it was guiding towards.
   '/picking-the-right-horsebox': '/models',
+
+  // --- Duplicate model addresses ---
+  // Second copies of the 3.5t model pages. jth-principle-35 and
+  // jth-progeny-35 rendered "Model Not Found" in the <title> with a 200, and
+  // jth-professional-35 was an older page with its own, conflicting figures
+  // (spec sheet, Model status rows 20-22). Retired 17 Nov 2026.
+  '/models/jth-principle-35': '/models/principle-35',
+  '/models/jth-professional-35': '/models/professional-35',
+  '/models/jth-progeny-35': '/models/progeny-35',
 
   // --- Retired pages of the new site ---
   // /showcase was a design demo, never in the nav, carrying stale payloads

@@ -93,6 +93,20 @@ export default function Footer() {
                   {isIreland ? 'Ireland Models' : 'All Models'}
                 </Link>
               </li>
+              {!isIreland && (
+                <>
+                  <li>
+                    <Link href="/3-5-tonne-horseboxes" className="text-slate-400 hover:text-blue-400 transition-colors">
+                      3.5 Tonne Horseboxes
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/4-5-tonne-horseboxes" className="text-slate-400 hover:text-blue-400 transition-colors">
+                      4.5 Tonne Horseboxes
+                    </Link>
+                  </li>
+                </>
+              )}
               {isIreland && (
                 <li>
                   <Link href="/ireland/in-stock" className="text-slate-400 hover:text-blue-400 transition-colors">

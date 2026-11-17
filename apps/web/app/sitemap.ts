@@ -41,6 +41,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly' as const,
       priority: 0.9,
     },
+    // Range pages by weight: the site's answer to "3.5 tonne horsebox" and
+    // "4.5 tonne horsebox".
+    {
+      url: `${baseUrl}/3-5-tonne-horseboxes`,
+      lastModified: now,
+      changeFrequency: 'weekly' as const,
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/4-5-tonne-horseboxes`,
+      lastModified: now,
+      changeFrequency: 'weekly' as const,
+      priority: 0.9,
+    },
     {
       url: `${baseUrl}/about`,
       lastModified: now,
