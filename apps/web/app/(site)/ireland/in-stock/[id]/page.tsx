@@ -37,6 +37,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'website',
       locale: 'en_IE',
       siteName: 'JTH Horseboxes',
+      url: `https://jthltd.ie/ireland/in-stock/${id}`,
+    },
+    // Stated outright: the root layout's './' canonical resolves against
+    // jthltd.co.uk, which would tell Google the Irish listing lives on the
+    // UK domain.
+    alternates: {
+      canonical: `https://jthltd.ie/ireland/in-stock/${id}`,
     },
   }
 }
