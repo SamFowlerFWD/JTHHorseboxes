@@ -5,6 +5,7 @@ import Schema, { generateBreadcrumbSchema, generateProfilePageSchema } from '@/c
 import { getLocalBlogPosts } from '@/lib/blog/posts'
 import { KEVIN_PARKER, authorOf } from '@/lib/blog/authors'
 import { articleSeo, articleCategories } from '@/lib/blog/article-seo'
+import { ARTICLES_SHARE_IMAGE } from '@/lib/share-image'
 
 /**
  * Kevin Parker's author page.
@@ -30,6 +31,7 @@ export const metadata: Metadata = {
     description: 'His articles on horsebox payload, strength, ventilation and how horses travel.',
     type: 'profile',
     url: author.url,
+    images: [ARTICLES_SHARE_IMAGE],
   },
 }
 

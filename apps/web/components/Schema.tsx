@@ -29,15 +29,19 @@ export const organizationSchema = {
   "@type": "Organization",
   "@id": "https://jthltd.co.uk/#organization",
   "name": "J Taylor Horseboxes",
-  "alternateName": ["JTH Horseboxes", "JTH", "J Taylor Horseboxes Ltd"],
+  // KPH is the name the business traded under until James Taylor took it
+  // over and renamed it (Sam, 18 Nov 2026). People still search for it.
+  "alternateName": ["JTH Horseboxes", "JTH", "J Taylor Horseboxes Ltd", "KPH Horseboxes", "Kevin Parker Horseboxes"],
   "url": "https://jthltd.co.uk",
   "logo": "https://jthltd.co.uk/logo.png",
-  "description": "Leading British horsebox manufacturer specialising in premium 3.5t, 4.5t & 7.2t horseboxes. Based in Beeston, Norfolk. Incorporating KPH heritage.",
-  "foundingDate": "2024",
+  "image": "https://jthltd.co.uk/og-image.jpg",
+  "description": "Horsebox builders in Beeston, Norfolk. 3.5, 4.5, 7.2 and 7.5 tonne horseboxes, built to order in our own workshop. Formerly Kevin Parker Horseboxes (KPH).",
+  // No foundingDate: it said 2024, which fits neither account of how KPH
+  // became JTH. Add it back when JTH confirms the date.
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "Beeston",
-    "addressLocality": "Norfolk",
+    "addressLocality": "Beeston",
+    "addressRegion": "Norfolk",
     "addressCountry": "GB",
     "postalCode": "NR12"
   },
@@ -59,8 +63,10 @@ export const organizationSchema = {
 export const localBusinessSchema = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
+  "@id": "https://jthltd.co.uk/#workshop",
   "name": "J Taylor Horseboxes",
-  "image": "https://jthltd.co.uk/showroom.jpg",
+  // Was /showroom.jpg, a file that has never existed.
+  "image": "https://jthltd.co.uk/og-image.jpg",
   "address": {
     "@type": "PostalAddress",
     "addressLocality": "Beeston",
@@ -76,14 +82,9 @@ export const localBusinessSchema = {
       "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
       "opens": "09:00",
       "closes": "17:00"
-    },
-    {
-      "@type": "OpeningHoursSpecification",
-      "dayOfWeek": ["Saturday", "Sunday"],
-      "opens": "00:00",
-      "closes": "00:00",
-      "description": "By appointment only"
     }
+    // Weekends are by appointment. The entry that tried to say so gave
+    // 00:00 to 00:00, which search engines read as open all day.
   ],
   "areaServed": {
     "@type": "GeoCircle",
@@ -457,7 +458,7 @@ export const websiteSchema = {
   "@id": "https://jthltd.co.uk/#website",
   "url": "https://jthltd.co.uk",
   "name": "JTH Horseboxes",
-  "description": "Leading British horsebox manufacturer specialising in 3.5t, 4.5t & 7.2t luxury horseboxes",
+  "description": "Horsebox builders in Beeston, Norfolk: 3.5, 4.5, 7.2 and 7.5 tonne horseboxes, built to order",
   "publisher": {
     "@id": "https://jthltd.co.uk/#organization"
   },

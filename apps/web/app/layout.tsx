@@ -4,6 +4,7 @@ import Footer from '@/components/Footer'
 import ReviewMode from '@/components/review/ReviewMode'
 import { Archivo, Libre_Caslon_Display } from 'next/font/google'
 import type { Metadata } from 'next'
+import { SHARE_IMAGE } from '@/lib/share-image'
 
 export const metadata: Metadata = {
   icons: {
@@ -27,28 +28,24 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
+  // What a shared link shows. No title or description here: Next fills
+  // them from each page's own, so a shared model page no longer carries the
+  // homepage's. This block used to give every page the homepage's wording
+  // ("Leading British horsebox manufacturer. Premium...") and an image,
+  // /og-image.jpg, that did not exist.
+  //
+  // The picture is lib/share-image.ts. A page that exports its own
+  // `openGraph` replaces this whole block, so it must name an image too.
   openGraph: {
     type: 'website',
     locale: 'en_GB',
     url: './',
     siteName: 'JTH Horseboxes',
-    title: 'JTH Horseboxes - Premium British Horseboxes | 3.5t, 4.5t & 7.2t Models',
-    description: 'Leading British horsebox manufacturer. Premium 3.5t, 4.5t & 7.2t models from £19,500 + VAT. Visit our Norfolk workshop.',
-    images: [
-      {
-        url: 'https://jthltd.co.uk/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'JTH Horseboxes - British Built Luxury',
-      }
-    ],
+    images: [SHARE_IMAGE],
   },
+  // Title, description and image all fall back to the Open Graph ones.
   twitter: {
     card: 'summary_large_image',
-    title: 'JTH Horseboxes - Premium British Horseboxes',
-    description: 'Leading British horsebox manufacturer. 3.5t, 4.5t & 7.2t models from £19,500 + VAT.',
-    images: ['https://jthltd.co.uk/og-image.jpg'],
-    creator: '@jthhorseboxes',
   },
   robots: {
     index: true,

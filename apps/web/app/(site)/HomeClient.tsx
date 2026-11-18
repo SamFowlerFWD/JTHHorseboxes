@@ -5,18 +5,44 @@ import DissolveGallery from '@/components/DissolveGallery'
 import ProductShowcase from '@/components/ProductShowcase'
 import { motion } from 'framer-motion'
 import Schema, { organizationSchema, localBusinessSchema } from '@/components/Schema'
-import { Phone, MapPin, Check } from 'lucide-react'
+import { Phone, Check, ArrowRight } from 'lucide-react'
 import TrustIndicators from '@/components/TrustIndicators'
 import Link from 'next/link'
 import Image from 'next/image'
+import { modelImageAlt } from '@/lib/model-images'
 
+// What is true of which model is on the Wording sheet of the master spec
+// sheet (rows 27 and 28). Until JTH signs those off, the two lines that
+// were stated of every horsebox ("Stallion stall as standard", "Aluminium
+// frame ramp: no gap, no step") name the models whose own pages say so.
 const safetyFeatures = [
   'Triple reinforced primary bulkhead',
   'Secondary aluminium bulkhead',
-  'Stallion stall as standard',
+  'Stallion stall, standard on the Principle 35',
   'Aluminium side wall channel',
   'Aluminium or carbon fibre composite floor',
-  'Aluminium frame ramp: no gap, no step',
+  'Gapless, stepless ramp on the Principle 35 and Professional 35',
+]
+
+// Where the homepage sends someone who wants to judge a builder, in the
+// order they tend to ask: what will it carry, do I need the bigger one,
+// what should I check.
+const builderLinks = [
+  {
+    href: '/3-5-tonne-horseboxes',
+    label: '3.5 tonne horseboxes',
+    line: 'Driven on a car licence. What up to a tonne of payload carries, model by model.',
+  },
+  {
+    href: '/4-5-tonne-horseboxes',
+    label: '4.5 tonne horseboxes',
+    line: 'The payload for two horses, and the C1 licence explained.',
+  },
+  {
+    href: '/blog/before-you-buy-a-horsebox',
+    label: 'Before you buy a horsebox',
+    line: 'Kevin Parker’s checklist for judging any builder, us included.',
+  },
 ]
 
 // Rendered by page.tsx, which is a server component so that it can export
@@ -25,6 +51,11 @@ export default function HomeClient() {
 
   // Gallery images - mixture from optimised JTH images.
   //
+  // Each alt says what is in the photograph; they used to describe a
+  // different picture ("Interior Horse Area" over a photo of the crew cab
+  // seats, "Side Profile" over a living area). Each caption is something the
+  // model's own page states.
+  //
   // Any image can carry `hotspots: [{ x, y, label, description }]`. x/y are
   // percentages of the gallery frame (not the photo), so set them against a
   // landscape image or the letterboxing will push them off the subject.
@@ -32,57 +63,57 @@ export default function HomeClient() {
   const galleryImages = [
     {
       src: '/gallery/principle-01.webp',
-      alt: 'JTH Principle - Exterior View',
+      alt: 'JTH Principle horsebox in blue, front three-quarter view on a country lane',
       title: 'Principle',
       description: 'The box that goes out every weekend of the season'
     },
     {
       src: '/gallery/progeny-01.webp',
-      alt: 'JTH Progeny - Interior Horse Area',
+      alt: 'Black quilted crew cab seats embroidered with the JTH Progeny name',
       title: 'Progeny',
-      description: 'Top of the range 3.5 tonne model'
+      description: 'Crew cab seating for up to seven'
     },
     {
       src: '/gallery/freedom-01.webp',
-      alt: 'Aeos Freedom 45 - Full Side View',
+      alt: 'Aeos Freedom 45 horsebox in silver and black, side view beside a field',
       title: 'Aeos Freedom 45',
-      description: 'KPH heritage lightweight design'
+      description: 'The weekender, with a family-friendly layout'
     },
     {
       src: '/gallery/discovery45-01.webp',
-      alt: 'Aeos Discovery 45 - Exterior',
+      alt: 'Aeos Discovery 45 horsebox in blue, front three-quarter view',
       title: 'Aeos Discovery 45',
       description: 'Apartment-style living for longer stays away'
     },
     {
       src: '/gallery/discovery72-01.webp',
-      alt: 'Aeos Discovery 72 - Full Length',
+      alt: 'Aeos Discovery 72 horsebox in pale green with the side ramp lowered',
       title: 'Aeos Discovery 72',
-      description: '7.2 tonne capacity for multiple horses'
+      description: '7.2 tonnes, with living'
     },
     {
       src: '/gallery/professional-02.webp',
-      alt: 'JTH Professional - Three Quarter View',
+      alt: 'JTH Professional horsebox in dark green, front view',
       title: 'Professional',
-      description: 'Showcasing premium British craftsmanship'
+      description: 'The full specification at 3.5 tonnes'
     },
     {
       src: '/gallery/principle-02.webp',
-      alt: 'JTH Principle - Detail View',
+      alt: 'JTH Principle horsebox in red, front three-quarter view in a yard',
       title: 'Principle',
       description: 'A short list of fittings, so more of the payload goes to the horse'
     },
     {
       src: '/gallery/progeny-02.webp',
-      alt: 'JTH Progeny - Interior Living',
+      alt: 'Inside a JTH Progeny, looking past a quilted seat to the side windows',
       title: 'Progeny',
-      description: 'Luxury living quarters included'
+      description: 'Inside the Progeny'
     },
     {
       src: '/gallery/discovery45-02.webp',
-      alt: 'Aeos Discovery 45 - Side Profile',
+      alt: 'Living area of an Aeos Discovery 45, with a wood-effect floor, overhead lockers and green seating',
       title: 'Aeos Discovery 45',
-      description: 'Aerodynamic design for fuel efficiency'
+      description: 'The living area'
     }
   ]
 
@@ -120,7 +151,11 @@ export default function HomeClient() {
     },
   ]
 
-  // Sample products - using external shots
+  // The 3.5 tonne cards. Every horsebox is built to order, so the cards no
+  // longer say "In Stock", "Pre-Order" or "Limited", and the three different
+  // delivery times they quoted are the one the model pages give. Warranty is
+  // as each model page states it.
+  const BUILD_TIME = 'Built to order · typically 8-12 weeks'
   const products = [
     {
       id: 'professional-35',
@@ -133,12 +168,11 @@ export default function HomeClient() {
       features: [
         { label: 'Payload', value: 'Up to 1 tonne, depending on extras' },
         { label: 'Horse Capacity', value: '1 horse or 2 ponies' },
-        { label: 'Living', value: 'Premium specification' },
-        { label: 'Warranty', value: '2 years structural' }
+        { label: "Groom's area", value: 'Two bench seats with storage' },
+        { label: 'Warranty', value: '2 years' }
       ],
-      availability: 'In Stock' as const,
-      deliveryTime: '8-10 weeks',
-      warranty: '2 Year Structural Warranty'
+      deliveryTime: BUILD_TIME,
+      warranty: '2 Year Build Warranty'
     },
     {
       id: 'principle-35',
@@ -151,11 +185,10 @@ export default function HomeClient() {
       features: [
         { label: 'Payload', value: 'Up to 1 tonne, depending on extras' },
         { label: 'Horse Capacity', value: '1 horse or 2 ponies' },
-        { label: 'Living', value: "Fitted groom's area" },
+        { label: "Groom's area", value: 'Long seat, saddle racks and bridle cups' },
         { label: 'Warranty', value: '12 months' }
       ],
-      availability: 'Pre-Order' as const,
-      deliveryTime: '10-12 weeks',
+      deliveryTime: BUILD_TIME,
       warranty: '12 Month Build Warranty'
     },
     {
@@ -172,11 +205,10 @@ export default function HomeClient() {
         { label: 'Seating', value: 'Up to 7 seats' },
         { label: 'Crew Cab', value: '2-3 front + up to 4 rear' },
         { label: 'Payload', value: 'Minimal at 3.5t' },
-        { label: 'Warranty', value: '2 years structural' }
+        { label: 'Warranty', value: '2 years' }
       ],
-      availability: 'Limited' as const,
-      deliveryTime: '12-14 weeks',
-      warranty: '2 Year Structural Warranty'
+      deliveryTime: BUILD_TIME,
+      warranty: '2 Year Build Warranty'
     }
   ]
 
@@ -184,25 +216,27 @@ export default function HomeClient() {
     <main>
       <Schema schema={[organizationSchema, localBusinessSchema]} />
 
-      {/* Advanced Hero Section with British Racing Green */}
       <HeroAdvanced
         // The page's only <h1>. "Horsebox builders" is the trade people search
         // for before they know a maker's name.
         title="British Horsebox Builders"
-        subtitle="Built by James Taylor. Incorporating the legacy of Kevin Parker."
-        description="Leading UK horsebox manufacturer in Norfolk. 3.5t, 4.5t, 7.2t & 7.5t models from £19,500 + VAT."
+        subtitle="J Taylor Horseboxes, formerly KPH. Built to order in Beeston, Norfolk."
+        description="3.5, 4.5, 7.2 and 7.5 tonne horseboxes, built in our own workshop. From £19,500 + VAT for the body build."
         primaryCTA={{
-          text: "Explore Collection",
+          text: "See the horseboxes",
           href: "/models"
         }}
+        // The workshop is the one thing an importer or reseller cannot
+        // offer, so it gets the second button. "Get a Quote" is in the
+        // header on every page.
         secondaryCTA={{
-          text: "Get a Quote",
-          href: "/contact"
+          text: "Visit the workshop",
+          href: "#workshop"
         }}
         media={[
-          { type: 'image', src: '/models/professional-35/02.webp' },
-          { type: 'image', src: '/models/principle-35/01.webp' },
-          { type: 'image', src: '/models/progeny-35/02.webp' }
+          { type: 'image', src: '/models/professional-35/02.webp', alt: modelImageAlt('professional-35', '02.webp', 'Professional 35') },
+          { type: 'image', src: '/models/principle-35/01.webp', alt: modelImageAlt('principle-35', '01.webp', 'Principle 35') },
+          { type: 'image', src: '/models/progeny-35/02.webp', alt: modelImageAlt('progeny-35', '02.webp', 'Progeny 35') }
         ]}
         overlay="gradient"
         height="full"
@@ -212,8 +246,8 @@ export default function HomeClient() {
       {/* Trust Indicators */}
       <TrustIndicators />
 
-      {/* Bento Grid Section with British Racing Green */}
-      <section className="py-20 bg-paper">
+      {/* How a JTH is built */}
+      <section className="py-20 bg-paper" aria-labelledby="build-heading">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -221,11 +255,11 @@ export default function HomeClient() {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="text-fluid-4xl font-light text-slate-900 mb-4">
-              British Horsebox Excellence
+            <h2 id="build-heading" className="text-fluid-4xl font-light text-slate-900 mb-4">
+              How we build a horsebox
             </h2>
             <p className="text-fluid-lg text-slate-700 max-w-3xl mx-auto">
-              Experience the perfect blend of British craftsmanship and modern innovation
+              Safety equipment, materials and layout are decided in our own workshop, and listed for every model.
             </p>
           </motion.div>
 
@@ -244,7 +278,7 @@ export default function HomeClient() {
               />
               <div className="absolute inset-0 bg-gradient-to-r from-slate-900/90 via-slate-900/70 to-slate-900/30" />
               <div className="relative z-10 p-8">
-                <h3 className="text-2xl font-semibold mb-4">Safety First</h3>
+                <h3 className="text-2xl font-semibold mb-4">Safety first</h3>
                 <ul className="space-y-2 text-white/90">
                   {safetyFeatures.map((feature) => (
                     <li key={feature} className="flex items-start gap-2">
@@ -253,9 +287,16 @@ export default function HomeClient() {
                     </li>
                   ))}
                 </ul>
+                <p className="mt-5 text-sm text-white/85">
+                  Equipment varies by model. See it listed for every{' '}
+                  <Link href="/3-5-tonne-horseboxes" className="underline underline-offset-4 hover:text-white">3.5 tonne</Link>
+                  {' '}and{' '}
+                  <Link href="/4-5-tonne-horseboxes" className="underline underline-offset-4 hover:text-white">4.5 tonne</Link>
+                  {' '}horsebox.
+                </p>
               </div>
             </motion.div>
-            
+
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               whileInView={{ opacity: 1, scale: 1 }}
@@ -271,11 +312,13 @@ export default function HomeClient() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/60 to-slate-900/20" />
               <div className="relative z-10 p-8 h-full flex flex-col justify-end">
-                <h3 className="text-xl font-semibold mb-2">Premium Materials</h3>
-                <p className="text-sm text-white/90">Advanced GRP construction with aerospace-grade materials for superior durability, backed by a build warranty of up to 24 months</p>
+                {/* Was "Advanced GRP construction with aerospace-grade
+                    materials": Wording sheet row 42, never evidenced. */}
+                <h3 className="text-xl font-semibold mb-2">Built to last</h3>
+                <p className="text-sm text-white/90">GRP bodywork on aluminium or composite floors, with a build warranty of up to 24 months</p>
               </div>
             </motion.div>
-            
+
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               whileInView={{ opacity: 1, scale: 1 }}
@@ -291,11 +334,11 @@ export default function HomeClient() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/40 to-transparent" />
               <div className="relative z-10 p-8 h-full flex flex-col justify-end">
-                <h3 className="text-xl font-semibold mb-2">Customisable</h3>
-                <p className="text-sm text-white/90">Bespoke to your needs</p>
+                <h3 className="text-xl font-semibold mb-2">Built to order</h3>
+                <p className="text-sm text-white/90">Every horsebox is built to your specification</p>
               </div>
             </motion.div>
-            
+
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               whileInView={{ opacity: 1, scale: 1 }}
@@ -305,14 +348,14 @@ export default function HomeClient() {
             >
               <Image
                 src="/kph-heritage.webp"
-                alt="Aeos Freedom 45 horsebox - KPH Heritage"
+                alt="Aeos Freedom 45 horsebox in silver with the side ramp lowered and the lockers open"
                 fill
                 className="object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/40 to-transparent" />
               <div className="relative z-10 p-8 h-full flex flex-col justify-end">
-                <h3 className="text-xl font-semibold mb-2">KPH Heritage</h3>
-                <p className="text-sm text-white/90">Incorporating Kevin Parker's proven designs</p>
+                <h3 className="text-xl font-semibold mb-2">Formerly KPH</h3>
+                <p className="text-sm text-white/90">Kevin Parker&apos;s designs, built by the business he owned, now run by James Taylor</p>
               </div>
             </motion.div>
           </div>
@@ -320,7 +363,7 @@ export default function HomeClient() {
       </section>
 
       {/* Dissolve Gallery Showcase */}
-      <section id="gallery" className="py-20 bg-white">
+      <section id="gallery" className="py-20 bg-white" aria-labelledby="gallery-heading">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -328,8 +371,8 @@ export default function HomeClient() {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="text-fluid-4xl font-light text-slate-900 mb-4">
-              Crafted in Norfolk
+            <h2 id="gallery-heading" className="text-fluid-4xl font-light text-slate-900 mb-4">
+              Built in Norfolk
             </h2>
             <p className="text-fluid-lg text-slate-700 max-w-3xl mx-auto">
               Every JTH horsebox is built by hand at our Norfolk workshop. See the quality and attention to detail that goes into each build.
@@ -351,7 +394,7 @@ export default function HomeClient() {
       </section>
 
       {/* Aeos — the flagship range, set above the 3.5t range that follows */}
-      <section className="bg-ink py-20 md:py-28">
+      <section className="bg-ink py-20 md:py-28" aria-labelledby="aeos-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -362,13 +405,13 @@ export default function HomeClient() {
             <p className="text-sm uppercase tracking-[0.2em] text-brass">
               The flagship range
             </p>
-            <h2 className="font-display text-4xl md:text-5xl text-white mt-3 leading-[1.1]">
+            <h2 id="aeos-heading" className="font-display text-4xl md:text-5xl text-white mt-3 leading-[1.1]">
               Aeos
             </h2>
             <div className="w-24 h-px bg-brass/50 mx-auto my-7"></div>
             <p className="text-lg text-slate-300 max-w-2xl mx-auto font-light leading-relaxed">
-              Kevin Parker&apos;s designs, acquired by JTH in 2025. Horseboxes at 4.5 and
-              7.2 tonnes, for riders who are away for nights at a time.
+              Kevin Parker&apos;s designs from KPH, the business that became JTH in 2025. Horseboxes at
+              4.5 and 7.2 tonnes, for riders who are away for nights at a time.
             </p>
           </motion.div>
 
@@ -402,16 +445,19 @@ export default function HomeClient() {
             ))}
           </div>
 
-          <div className="mt-14 text-center">
+          <div className="mt-14 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-center">
             <Link href="/models" className="btn-on-dark-outline">
               Explore the Aeos range
+            </Link>
+            <Link href="/4-5-tonne-horseboxes" className="font-medium text-white underline underline-offset-4 hover:text-brass-light">
+              Compare every 4.5 tonne horsebox
             </Link>
           </div>
         </div>
       </section>
 
       {/* Product Showcase */}
-      <section className="py-20 bg-paper">
+      <section className="py-20 bg-paper" aria-labelledby="range35-heading">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -422,7 +468,7 @@ export default function HomeClient() {
             <p className="text-sm uppercase tracking-[0.2em] text-slate-500">
               The 3.5 tonne range
             </p>
-            <h2 className="font-display text-4xl md:text-5xl text-ink mt-3 leading-[1.1]">
+            <h2 id="range35-heading" className="font-display text-4xl md:text-5xl text-ink mt-3 leading-[1.1]">
               Professional, Principle and Progeny
             </h2>
             <div className="w-24 h-px bg-line mx-auto my-7"></div>
@@ -451,119 +497,118 @@ export default function HomeClient() {
         </div>
       </section>
 
-      {/* Welcome Section with SEO Content */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 md:py-32">
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-100 text-blue-800 text-sm font-medium mb-6">
-            Made in Great Britain
-          </div>
-          <h2 className="font-display text-3xl md:text-5xl text-ink mb-8 leading-[1.1]">
-            Welcome to J Taylor Horseboxes
-          </h2>
-          <div className="w-24 h-0.5 bg-line mx-auto mb-8"></div>
-          <p className="text-xl text-slate-700 max-w-4xl mx-auto leading-relaxed font-light mb-6">
-            One of the most important aspects of JTH is that we don't follow other manufacturers, 
-            but lead through innovation, creative designs and materials technology.
-          </p>
-          <p className="text-xl text-amber-600 font-semibold">
-            "Stunning comes as standard on every JTH horsebox"
-          </p>
-        </div>
-      </section>
-
-      {/* SEO Content Section - Comprehensive Horsebox Information */}
-      <section className="bg-ink py-20 md:py-32">
+      {/* Who we are. One short statement in place of two blocks of prose
+          ("Welcome to J Taylor Horseboxes", "Why Choose JTH 3.5t
+          Horseboxes") that were written for a crawler and read like it. The
+          brand document asks for exactly this cut, and for dropping the
+          "we lead through innovation" claim. */}
+      <section className="bg-ink py-20 md:py-28" aria-labelledby="builders-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="font-display text-3xl md:text-5xl text-white mb-8 leading-[1.1]">
-              Why Choose JTH 3.5t Horseboxes
-            </h2>
-            <div className="w-24 h-0.5 bg-brass/50 mx-auto mb-8"></div>
-            <p className="text-xl text-slate-300 max-w-4xl mx-auto leading-relaxed font-light">
-              As one of the UK's leading horsebox manufacturers, JTH (J Taylor Horseboxes) specialises in building premium 
-              3.5 tonne, 4.5 tonne, 7.2 tonne, and 7.5 tonne horseboxes. We&apos;re a family-run business of equestrians,
-              building every horsebox in our Norfolk workshop.
-            </p>
-          </div>
-
-          {/* British Manufacturing Excellence */}
-          <div className="grid md:grid-cols-3 gap-8 text-white">
-            <div className="glass-dark p-8 rounded-2xl">
-              <h4 className="font-semibold mb-3 text-amber-400">Family Run, Built in Norfolk</h4>
-              <p className="text-slate-300 leading-relaxed">
-                We&apos;re equestrians ourselves. Every horsebox is built by hand in our Norfolk workshop, combining
-                traditional British craftsmanship with modern materials.
-              </p>
-            </div>
-            <div className="glass-dark p-8 rounded-2xl">
-              <h4 className="font-semibold mb-3 text-amber-400">KPH Heritage</h4>
-              <p className="text-slate-300 leading-relaxed">
-                Incorporating the proven designs and legacy of Kevin Parker Horseboxes (KPH), built on years of refinement.
-              </p>
-            </div>
-            <div className="glass-dark p-8 rounded-2xl">
-              <h4 className="font-semibold mb-3 text-amber-400">Innovation & Technology</h4>
-              <p className="text-slate-300 leading-relaxed">
-                We don't follow other manufacturers but lead through innovation with advanced GRP construction techniques.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Location & Contact */}
-      <section className="bg-paper py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h3 className="font-display text-2xl md:text-3xl text-ink mb-8 text-center leading-[1.1]">
-            Visit Our Norfolk Workshop
-          </h3>
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
             <div>
-              <h4 className="font-semibold text-slate-900 mb-4 flex items-center">
-                <MapPin className="w-5 h-5 text-blue-700 mr-2" />
-                We Build Our Own Horseboxes
-              </h4>
-              <p className="text-slate-700 mb-4 leading-relaxed">
+              <p className="mb-5 flex items-center gap-3 text-sm text-slate-400">
+                <span className="block h-px w-8 bg-brass" />
+                Beeston, Norfolk
+              </p>
+              <h2 id="builders-heading" className="font-display text-3xl md:text-5xl text-white leading-[1.1]">
+                Horsebox builders, in one Norfolk workshop
+              </h2>
+              <p className="mt-8 text-lg text-slate-300 leading-relaxed">
+                J Taylor Horseboxes builds 3.5, 4.5, 7.2 and 7.5 tonne horseboxes to order. Every one is built by
+                our own team, in our own workshop in Beeston.
+              </p>
+              <p className="mt-5 text-lg text-slate-300 leading-relaxed">
+                The business was Kevin Parker Horseboxes (KPH) until 2025, when James Taylor took it over and gave
+                it his name. Kevin&apos;s designs are still built here, beside our own.
+              </p>
+              <p className="mt-5 text-lg text-slate-300 leading-relaxed">
+                We&apos;re a family-run team, and several of us compete and keep horses ourselves.
+              </p>
+              <Link href="/about" className="mt-8 inline-flex items-center font-medium text-white underline underline-offset-4 hover:text-brass-light">
+                Meet the team
+              </Link>
+            </div>
+
+            <ul className="grid gap-4 self-center">
+              {builderLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="group block glass-dark rounded-2xl p-6 transition-colors hover:bg-white/10">
+                    <span className="flex items-center justify-between gap-4">
+                      <span className="text-lg font-semibold text-white">{link.label}</span>
+                      <ArrowRight className="h-5 w-5 flex-shrink-0 text-brass-light transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    </span>
+                    <span className="mt-2 block text-slate-300 leading-relaxed">{link.line}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* The workshop */}
+      <section id="workshop" className="bg-paper py-20 scroll-mt-24" aria-labelledby="workshop-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-2 gap-12 lg:gap-20">
+            <div>
+              <h2 id="workshop-heading" className="font-display text-3xl md:text-4xl text-ink leading-[1.1]">
+                Come and see one being built
+              </h2>
+              <p className="mt-6 text-lg text-slate-700 leading-relaxed">
                 Every JTH horsebox is built by our own team, here in Norfolk. Come and visit the workshop and see
-                the quality of our builds for yourself, in real time, as each horsebox takes shape.
+                the quality of our builds for yourself, as each horsebox takes shape.
               </p>
-              <address className="text-slate-800 not-italic">
-                J Taylor Horseboxes<br />
-                Norfolk<br />
-                United Kingdom<br />
-                <a href="tel:01603552109" className="text-blue-700 hover:text-blue-800 font-semibold">
-                  <Phone className="inline w-4 h-4 mr-1" />01603 552109
-                </a>
-              </address>
+              <Link href="/contact" className="mt-8 inline-flex items-center justify-center bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800">
+                Arrange a visit
+              </Link>
             </div>
-            <div>
-              <h4 className="font-semibold text-slate-900 mb-4">UK & Ireland Delivery</h4>
-              <p className="text-slate-700 mb-4 leading-relaxed">
-                We deliver new horseboxes throughout the UK and Ireland. Our delivery service includes full handover 
-                training and demonstration of all features.
-              </p>
-            </div>
+            <dl className="self-start border border-line bg-white">
+              <div className="border-b border-line p-6">
+                <dt className="text-sm text-slate-600">Where</dt>
+                <dd className="mt-1 text-lg text-ink">
+                  <address className="not-italic">J Taylor Horseboxes, Beeston, Norfolk</address>
+                </dd>
+              </div>
+              <div className="border-b border-line p-6">
+                <dt className="text-sm text-slate-600">Open</dt>
+                <dd className="mt-1 text-lg text-ink">Monday to Friday, 9am to 5pm</dd>
+                <dd className="mt-1 text-sm text-slate-600">Weekends by appointment</dd>
+              </div>
+              <div className="border-b border-line p-6">
+                <dt className="text-sm text-slate-600">Call</dt>
+                <dd className="mt-1 text-lg">
+                  <a href="tel:01603552109" className="font-semibold text-blue-700 hover:text-blue-800">
+                    <Phone className="inline w-4 h-4 mr-1" aria-hidden="true" />01603 552109
+                  </a>
+                </dd>
+              </div>
+              <div className="p-6">
+                <dt className="text-sm text-slate-600">Delivery</dt>
+                <dd className="mt-1 text-slate-700 leading-relaxed">
+                  Throughout the UK and Ireland, with a full handover and demonstration.
+                </dd>
+              </div>
+            </dl>
           </div>
         </div>
       </section>
 
-      {/* CTA Section with new colors */}
+      {/* CTA Section */}
       <section className="gradient-premium py-20 md:py-32 relative overflow-hidden">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <h2 className="font-display text-3xl md:text-4xl text-white mb-8 tracking-wide leading-[1.1]">
-            Ready to Buy Your Premium Horsebox?
+            Talk to the people who build them
           </h2>
           <div className="w-24 h-px bg-brass-light mx-auto mb-10"></div>
           <p className="text-lg text-white/90 mb-12 max-w-3xl mx-auto font-light leading-relaxed">
-            Get in touch for a quote or visit our Norfolk workshop. 
-            Choose from our range of 3.5 tonne, 4.5 tonne, 7.2 tonne, and 7.5 tonne models.
+            Tell us what you carry and we&apos;ll tell you which horsebox will do it.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-6">
-            <Link href="/models" className="btn-on-dark">
-              Browse All Models
-            </Link>
-            <Link href="/contact" className="btn-on-dark-outline">
+            <Link href="/contact" className="btn-on-dark">
               Get a Quote
+            </Link>
+            <Link href="/models" className="btn-on-dark-outline">
+              Browse All Models
             </Link>
           </div>
         </div>

@@ -6,6 +6,7 @@ import Hero from '@/components/Hero'
 import Schema, { generateBreadcrumbSchema } from '@/components/Schema'
 import { KEVIN_PARKER, authorOf } from '@/lib/blog/authors'
 import { articleSeo, articleCategories } from '@/lib/blog/article-seo'
+import { ARTICLES_SHARE_IMAGE } from '@/lib/share-image'
 
 const SITE = 'https://jthltd.co.uk'
 
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
     description: 'Articles by Kevin Parker on horsebox payload, strength, ventilation and what to ask before you buy.',
     type: 'website',
     url: `${SITE}/blog`,
+    images: [ARTICLES_SHARE_IMAGE],
   },
 }
 

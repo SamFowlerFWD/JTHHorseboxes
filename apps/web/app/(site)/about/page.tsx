@@ -3,6 +3,8 @@ import Schema, { organizationSchema, generateBreadcrumbSchema, generateServiceSc
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import ClickableImage from '@/components/ClickableImage'
+import { modelImageAlt } from '@/lib/model-images'
+import { SHARE_IMAGE } from '@/lib/share-image'
 import {
   Award,
   Shield,
@@ -20,13 +22,15 @@ import {
 } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'About J Taylor Horseboxes | British Horsebox Manufacturer in Norfolk',
-  description: 'Meet the JTH team. Founded by James Taylor with 10+ years experience. Incorporating the KPH legacy from Kevin Parker. Safety, Quality, Durability - built in Beeston, Norfolk.',
-  keywords: 'about JTH, J Taylor Horseboxes, James Taylor, KPH heritage, Kevin Parker Horseboxes, British horsebox manufacturer, Norfolk horsebox builder, Beeston Norfolk',
+  // A whole title: the site template would add the brand a second time.
+  title: { absolute: 'About J Taylor Horseboxes: Horsebox Builders in Norfolk' },
+  description: 'J Taylor Horseboxes is the business Kevin Parker ran as KPH, taken over by James Taylor in 2025. Meet the family team building horseboxes in Beeston, Norfolk.',
   openGraph: {
-    title: 'About J Taylor Horseboxes | British Horsebox Excellence',
-    description: 'Meet the team behind JTH. Founded by James Taylor, incorporating KPH legacy. Safety, Quality, Durability.',
-    images: ['/models/professional-35/01.webp'],
+    title: 'About J Taylor Horseboxes',
+    description: 'The family team building horseboxes in Beeston, Norfolk, in the business Kevin Parker ran as KPH.',
+    type: 'website',
+    url: 'https://jthltd.co.uk/about',
+    images: [SHARE_IMAGE],
   },
 }
 
@@ -36,8 +40,8 @@ const breadcrumbs = [
 ]
 
 const serviceSchema = generateServiceSchema({
-  name: 'Premium Horsebox Manufacturing',
-  description: 'British-built luxury horseboxes from 3.5t to 7.5t with full customisation options',
+  name: 'Horsebox building',
+  description: 'Horseboxes from 3.5 to 7.5 tonnes, built to order in Beeston, Norfolk.',
   serviceType: 'Vehicle Manufacturing',
   areaServed: ['GB', 'IE']
 })
@@ -51,12 +55,12 @@ const values = [
   {
     icon: Award,
     title: 'Quality',
-    description: 'British manufacturing excellence with attention to every detail. Each horsebox is built by skilled craftsmen using premium materials.'
+    description: 'Attention to every detail. Each horsebox is built by hand by our own team, in our own workshop.'
   },
   {
     icon: Hammer,
     title: 'Durability',
-    description: 'Built to last with advanced GRP construction and quality components. Our horseboxes are designed for years of reliable service.'
+    description: 'GRP construction and components chosen to last. Our horseboxes are designed for years of reliable service.'
   },
   {
     icon: Heart,
@@ -70,7 +74,9 @@ const team = [
     name: 'James Taylor',
     role: 'Owner & Lead Builder',
     icon: Wrench,
-    description: 'Over a decade of horsebox-building expertise. Before establishing JTH, James created custom horseboxes for personal clients and collaborated with industry leaders.'
+    // Was "Before establishing JTH...". JTH is KPH under a new name: James
+    // took the business over and renamed it (Sam, 18 Nov 2026).
+    description: 'Over a decade of horsebox-building expertise. James built custom horseboxes for his own clients and worked with other builders before taking over KPH in 2025 and renaming it J Taylor Horseboxes.'
   },
   {
     name: 'Jennifer',
@@ -106,7 +112,7 @@ const team = [
 
 const stats = [
   { value: 'British', label: 'Built', description: 'In Beeston, Norfolk' },
-  { value: 'KPH', label: 'Heritage', description: 'Proven designs' },
+  { value: 'KPH', label: 'Until 2025', description: "Kevin Parker's designs" },
   { value: 'Family', label: 'Run', description: 'Personal service' },
   { value: 'Custom', label: 'Options', description: 'Built to your spec' }
 ]
@@ -120,6 +126,7 @@ export default function AboutPage() {
         <Hero
           primarySrc="/models/jth-professional-45/04.webp"
           fallbackSrc="/models/principle-35/01.webp"
+          alt={modelImageAlt('jth-professional-45', '04.webp', 'JTH Professional 45')}
           height="lg"
           overlay="gradient"
         >
@@ -174,18 +181,18 @@ export default function AboutPage() {
                   Beeston, Norfolk
                 </p>
                 <h2 className="font-display text-4xl md:text-5xl text-ink leading-[1.1] mb-8">
-                  British Manufacturing
-                  <span className="block mt-2">Built on Trust</span>
+                  Horsebox builders:
+                  <span className="block mt-2">one workshop, one family team</span>
                 </h2>
                 <div className="w-28 h-[2px] bg-brass mb-8"></div>
                 <p className="text-lg text-slate-600 mb-6 leading-relaxed">
-                  One of the most important aspects of JTH is that we don't follow other manufacturers,
-                  but lead through innovation, creative designs and materials technology.
+                  J Taylor Horseboxes builds horseboxes from 3.5 to 7.5 tonnes, to order, in our own
+                  workshop in Beeston, Norfolk.
                 </p>
                 <p className="text-lg text-slate-600 mb-6 leading-relaxed">
-                  JTH was founded by James Taylor, bringing over a decade of horsebox-building expertise.
-                  In early 2025, we acquired the KPH Horseboxes designs and brand from Kevin Parker,
-                  continuing his legacy of quality and innovation in the industry.
+                  The business was Kevin Parker Horseboxes (KPH). In 2025 James Taylor, who has built
+                  horseboxes for over a decade, took it over and renamed it JTH. Kevin&apos;s designs,
+                  the Aeos and Helios ranges, are still built here.
                 </p>
                 <blockquote className="my-10 border-l-2 border-brass pl-6">
                   <p className="font-display text-2xl text-ink leading-snug">
@@ -199,7 +206,7 @@ export default function AboutPage() {
                   </div>
                   <div className="flex items-center">
                     <CheckCircle className="w-5 h-5 text-brass mr-3" strokeWidth={1.5} />
-                    <span className="text-slate-700">KPH Heritage</span>
+                    <span className="text-slate-700">Formerly KPH</span>
                   </div>
                   <div className="flex items-center">
                     <CheckCircle className="w-5 h-5 text-brass mr-3" strokeWidth={1.5} />
@@ -210,7 +217,7 @@ export default function AboutPage() {
               <div className="relative group">
                 <ClickableImage
                   src="/about-workshop.webp"
-                  alt="JTH horsebox craftsmanship"
+                  alt="Rear corner of a JTH horsebox in cream, with the JTH logo on its locker doors"
                   width={600}
                   height={400}
                   className="w-full h-auto shadow-md"
@@ -225,25 +232,25 @@ export default function AboutPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-16">
               <h2 className="font-display text-4xl md:text-5xl text-ink leading-[1.1] mb-6">
-                The KPH Legacy
+                From KPH to JTH
               </h2>
               <p className="text-xl text-slate-600 max-w-3xl mx-auto">
-                Continuing Kevin Parker's commitment to excellence in horsebox manufacturing
+                Kevin Parker&apos;s business, carried on under James Taylor&apos;s name
               </p>
             </div>
 
             <div className="grid md:grid-cols-2 gap-12 mb-16">
               <div className="bg-slate-50 p-8">
                 <Factory className="w-12 h-12 text-blue-700 mb-6" />
-                <h3 className="text-2xl font-semibold text-slate-900 mb-4">Incorporating KPH</h3>
+                <h3 className="text-2xl font-semibold text-slate-900 mb-4">What changed, and what didn&apos;t</h3>
                 <p className="text-slate-600 leading-relaxed mb-4">
-                  In early 2025, JTH acquired the KPH Horseboxes designs and brand from Kevin Parker.
-                  This wasn't just a business acquisition – it was a commitment to continuing decades
-                  of innovation, craftsmanship, and dedication to quality.
+                  In 2025 James Taylor took over Kevin Parker Horseboxes and renamed it J Taylor
+                  Horseboxes. The Aeos and Helios ranges are Kevin&apos;s designs, and we build them
+                  alongside our own Principle, Professional and Progeny models.
                 </p>
                 <p className="text-slate-600 leading-relaxed">
-                  The KPH range represents years of refinement and customer feedback, and we're proud
-                  to carry this legacy forward while adding our own innovations to the designs.
+                  The KPH range represents years of refinement and customer feedback, and we&apos;re proud
+                  to carry it forward while adding our own innovations to the designs.
                 </p>
                 <p className="mt-4">
                   <Link href="/authors/kevin-parker" className="font-medium text-blue-700 underline underline-offset-4 hover:text-blue-800">
@@ -345,15 +352,15 @@ export default function AboutPage() {
                   <div className="flex items-start">
                     <CheckCircle className="w-5 h-5 text-brass mt-1 mr-4 flex-shrink-0" strokeWidth={1.5} />
                     <div>
-                      <h3 className="text-lg font-semibold text-slate-900 mb-2">Innovation Leaders</h3>
-                      <p className="text-slate-600">We don't follow other manufacturers – we lead through innovation, creative designs and materials technology.</p>
+                      <h3 className="text-lg font-semibold text-slate-900 mb-2">See It Being Built</h3>
+                      <p className="text-slate-600">Visit the workshop in Beeston and see a horsebox at every stage of its build.</p>
                     </div>
                   </div>
                   <div className="flex items-start">
                     <CheckCircle className="w-5 h-5 text-brass mt-1 mr-4 flex-shrink-0" strokeWidth={1.5} />
                     <div>
-                      <h3 className="text-lg font-semibold text-slate-900 mb-2">KPH Heritage</h3>
-                      <p className="text-slate-600">Incorporating the proven designs and expertise of Kevin Parker Horseboxes, refined over many years.</p>
+                      <h3 className="text-lg font-semibold text-slate-900 mb-2">Formerly KPH</h3>
+                      <p className="text-slate-600">Kevin Parker&apos;s designs, refined over many years, built by the business he owned.</p>
                     </div>
                   </div>
                   <div className="flex items-start">
@@ -374,7 +381,7 @@ export default function AboutPage() {
                     <CheckCircle className="w-5 h-5 text-brass mt-1 mr-4 flex-shrink-0" strokeWidth={1.5} />
                     <div>
                       <h3 className="text-lg font-semibold text-slate-900 mb-2">British Built</h3>
-                      <p className="text-slate-600">Every horsebox is built at our facility in Beeston, Norfolk by skilled British craftsmen.</p>
+                      <p className="text-slate-600">Every horsebox is built at our workshop in Beeston, Norfolk, by our own team.</p>
                     </div>
                   </div>
                 </div>
@@ -382,7 +389,7 @@ export default function AboutPage() {
               <div className="relative group">
                 <ClickableImage
                   src="/models/jth-progeny-45/01.webp"
-                  alt="JTH Progeny horsebox"
+                  alt={modelImageAlt('jth-progeny-45', '01.webp', 'JTH Progeny 45')}
                   width={600}
                   height={500}
                   className="w-full h-auto shadow-md"

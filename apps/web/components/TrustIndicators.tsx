@@ -14,12 +14,14 @@ const FACTS = [
     detail: 'Every body is built at our workshop in Beeston.',
   },
   {
-    lead: 'KPH designs',
-    detail: "Kevin Parker's proven designs, acquired by JTH in 2025.",
+    // KPH is what the business was called before James Taylor took it over
+    // and renamed it (Sam, 18 Nov 2026). This read "acquired by JTH".
+    lead: 'Formerly KPH',
+    detail: "Kevin Parker's business and designs, taken on by James Taylor in 2025.",
   },
   {
     lead: 'Family run',
-    detail: 'Founded by James Taylor, and still run by the family.',
+    detail: 'Run by James Taylor and his family.',
   },
   {
     lead: 'UK & Ireland',

@@ -328,7 +328,7 @@ export default function FourPointFiveTonnePage() {
               <div className="mt-14">
                 <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-line pb-4">
                   <h3 className="font-display text-2xl text-ink">The Aeos range</h3>
-                  <p className="text-slate-600">Kevin Parker&apos;s designs, acquired by JTH in 2025.</p>
+                  <p className="text-slate-600">Kevin Parker&apos;s designs from KPH, the business that became JTH in 2025.</p>
                 </div>
                 <div className="mt-8">
                   <RangeModelCards models={aeos} />

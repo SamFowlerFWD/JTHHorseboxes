@@ -20,7 +20,8 @@ export const metadata: Metadata = {
   // `absolute` skips the layout's "| JTH Horseboxes" suffix, which this title
   // already ends with in spirit: it rendered "... | JTH | JTH Horseboxes".
   title: { absolute: '3.5t Horseboxes Delivered to Ireland | JTH Horseboxes Ireland' },
-  description: `Premium British-built 3.5 tonne horseboxes delivered direct to Ireland. Principle 35 from ${eurPrinciple}, Professional 35 from ${eurProfessional}. Drive on a standard car licence. Direct delivery with full handover training included.`,
+  // Was 215 characters, so search results cut it off before the licence.
+  description: `3.5 tonne horseboxes built in Norfolk and delivered direct to Ireland. Principle 35 from ${eurPrinciple}, Professional 35 from ${eurProfessional}, driven on a full car licence.`,
   keywords: 'horsebox Ireland, 3.5t horsebox Ireland, horsebox delivery Ireland, British horsebox Ireland, buy horsebox Ireland, JTH Ireland, horse transport Ireland, Principle 35, Professional 35',
   openGraph: {
     title: 'JTH Horseboxes Ireland - Premium 3.5t Range Delivered Direct',
