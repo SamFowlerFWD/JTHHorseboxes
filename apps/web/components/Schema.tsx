@@ -99,7 +99,8 @@ export const localBusinessSchema = {
 export function generateProductSchema(product: {
   name: string
   description: string
-  image: string
+  /** One absolute image URL, or several. */
+  image: string | string[]
   /** Omit, or pass null, for models sold on application — never publish a
    *  placeholder price, Google treats it as the real one. */
   price?: number | null
@@ -107,8 +108,21 @@ export function generateProductSchema(product: {
   category?: string
   brand?: string
   priceCurrency?: string
+  /** The page this product is described on. */
+  url?: string
+  /** Warranty length in months. Left out of the markup when not given: it
+   *  used to be hard-coded as "2 years structural warranty" on every model,
+   *  including the Principle 35, whose page says 12 months. */
+  warrantyMonths?: number
+  /** Plated gross weight and payload, in kilograms, where the page states them. */
+  grossWeightKg?: number | null
+  payloadKg?: number | null
+  /** True where the page gives payload as "up to": it is then published as
+   *  a maximum, not as the payload of every box built. */
+  payloadIsMax?: boolean
 }) {
   const hasPrice = typeof product.price === 'number' && product.price > 0
+  const kg = (value: number) => ({ "@type": "QuantitativeValue", "value": value, "unitCode": "KGM" })
 
   return {
     "@context": "https://schema.org",
@@ -117,32 +131,63 @@ export function generateProductSchema(product: {
     "description": product.description,
     "image": product.image,
     "sku": product.sku,
+    ...(product.url && { "url": product.url }),
     "brand": {
       "@type": "Brand",
       "name": product.brand || "JTH Horseboxes"
     },
     "manufacturer": {
       "@type": "Organization",
+      "@id": "https://jthltd.co.uk/#organization",
       "name": "J Taylor Horseboxes",
       "url": "https://jthltd.co.uk"
     },
     "category": product.category || "Horsebox",
+    "bodyType": "Horsebox",
     "vehicleConfiguration": "Horsebox",
     "vehicleSpecialUsage": "Horse Transportation",
+    ...(product.grossWeightKg && { "weightTotal": kg(product.grossWeightKg) }),
+    ...(product.payloadKg && {
+      "payload": product.payloadIsMax
+        ? { "@type": "QuantitativeValue", "maxValue": product.payloadKg, "unitCode": "KGM" }
+        : kg(product.payloadKg)
+    }),
     // Offers are omitted entirely where there is no confirmed price, rather
     // than published with a stand-in figure.
+    //
+    // No `availability`: every horsebox is built to order, and this used to
+    // say InStock. Google's list of availability values has none for "made
+    // to order", so the lead time is stated in the offer's description
+    // instead of claimed with the wrong value. No `priceValidUntil` either:
+    // it was today's date plus a year, invented on each request.
     ...(hasPrice && {
       "offers": {
         "@type": "Offer",
         "price": product.price,
         "priceCurrency": product.priceCurrency || "GBP",
-        "priceValidUntil": new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0],
-        "availability": "https://schema.org/InStock",
+        ...(product.url && { "url": product.url }),
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "price": product.price,
+          "priceCurrency": product.priceCurrency || "GBP",
+          "valueAddedTaxIncluded": false
+        },
+        "description": "Starting price for the body build only, excluding VAT. The base vehicle is sourced separately. Built to order.",
         "seller": {
           "@type": "Organization",
+          "@id": "https://jthltd.co.uk/#organization",
           "name": "J Taylor Horseboxes"
         },
-        "warranty": "2 years structural warranty"
+        ...(product.warrantyMonths && {
+          "warranty": {
+            "@type": "WarrantyPromise",
+            "durationOfWarranty": {
+              "@type": "QuantitativeValue",
+              "value": product.warrantyMonths,
+              "unitCode": "MON"
+            }
+          }
+        })
       }
     })
     // No aggregateRating — see organizationSchema above.

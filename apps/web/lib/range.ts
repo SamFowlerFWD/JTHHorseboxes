@@ -12,7 +12,7 @@ import type { PricingConfig } from './pricing'
 import { modelContent } from './model-content'
 import { modelCardImage } from './models'
 
-export type WeightClass = '35' | '45'
+export type WeightClass = '35' | '45' | '72' | '75'
 
 export type RangeModel = {
   slug: string
@@ -25,6 +25,9 @@ export type RangeModel = {
   payloadText: string
   /** The same figure in kilograms, or null if it cannot be read. */
   payloadKg: number | null
+  /** True where the figure is a ceiling ("Up to 1 tonne, depending on
+   *  extras"), not what every box built will carry. */
+  payloadUpTo: boolean
   length: string | null
   licence: string | null
   safety: string[]
@@ -36,8 +39,7 @@ export type RangeModel = {
 /**
  * Reads a payload as the model pages write it, in kilograms.
  *
- *   "Minimum 1 tonne"        -> 1000
- *   "1.1 tonnes on average"  -> 1100
+ *   "Up to 1 tonne, depending on extras" -> 1000
  *   "1,200kg"                -> 1200
  *   "Approx. 1.8 tonnes"     -> 1800
  *
@@ -54,6 +56,16 @@ export function payloadToKg(text: string | undefined): number | null {
   return Number.isFinite(kg) && kg > 0 ? Math.round(kg) : null
 }
 
+/**
+ * Whether a payload is written as a ceiling. The 3.5 tonne boxes are: a
+ * tonne is the most one carries, and each extra comes off it (Sam, 18 Nov
+ * 2026; they used to read "Minimum 1 tonne" and "1.1 tonnes on average").
+ * Anything that prints the figure has to keep the "up to".
+ */
+export function payloadIsUpTo(text: string | undefined): boolean {
+  return /^\s*up to\b/i.test(text ?? '')
+}
+
 export function loadRange(weight: WeightClass): RangeModel[] {
   const cfg = pricingData as PricingConfig
 
@@ -66,7 +78,7 @@ export function loadRange(weight: WeightClass): RangeModel[] {
       // A payload cannot be most of the plated weight. Anything that parses
       // that high has picked up a weight class ("best built at 4.5t") rather
       // than a payload, so it is treated as unreadable.
-      const plateKg = weight === '35' ? 3500 : 4500
+      const plateKg = Number(weight) * 100
       const parsed = payloadToKg(payloadText)
       return {
         slug: m.slug,
@@ -75,6 +87,7 @@ export function loadRange(weight: WeightClass): RangeModel[] {
         priceGBP: m.basePricePence != null ? m.basePricePence / 100 : null,
         payloadText,
         payloadKg: parsed != null && parsed < plateKg * 0.6 ? parsed : null,
+        payloadUpTo: payloadIsUpTo(payloadText),
         length: content.specifications.dimensions['Overall Length'] ?? null,
         licence: weights['Licence'] ?? null,
         safety: content.specifications.safety,
@@ -84,11 +97,54 @@ export function loadRange(weight: WeightClass): RangeModel[] {
     })
 }
 
+/** "3,500kg" -> 3500. Null when the wording does not fit. */
+export function grossWeightToKg(text: string | undefined): number | null {
+  const match = text?.replace(/,/g, '').match(/^(\d+)\s*kg$/i)
+  return match ? Number(match[1]) : null
+}
+
+export function weightClassOf(slug: string): WeightClass | null {
+  const suffix = slug.match(/(\d{2})$/)?.[1]
+  return suffix === '35' || suffix === '45' || suffix === '72' || suffix === '75' ? suffix : null
+}
+
+/**
+ * Up to three other models to show beside one: the rest of its weight
+ * class, same family first. The 7.2 and 7.5 tonne boxes have a class to
+ * themselves, so each is shown the other.
+ */
+export function relatedModels(slug: string, limit = 3): RangeModel[] {
+  const cls = weightClassOf(slug)
+  if (!cls) return []
+  const family = slug.startsWith('aeos') ? 'Aeos' : 'JTH'
+  const pool =
+    cls === '72' || cls === '75'
+      ? [...loadRange('72'), ...loadRange('75')]
+      : loadRange(cls)
+  return pool
+    .filter((m) => m.slug !== slug)
+    .sort((a, b) => Number(b.family === family) - Number(a.family === family))
+    .slice(0, limit)
+}
+
 /** Lowest and highest readable payload across a range, in kilograms. */
 export function payloadSpan(models: RangeModel[]): { min: number; max: number } | null {
   const kgs = models.map((m) => m.payloadKg).filter((kg): kg is number => kg != null)
   if (kgs.length === 0) return null
   return { min: Math.min(...kgs), max: Math.max(...kgs) }
+}
+
+/**
+ * A range's payload for a sentence or a table cell: "1,400kg to 1,800kg",
+ * or "up to 1,000kg, depending on extras" where every figure in the range
+ * is a ceiling. Null when no model in the range states a figure.
+ */
+export function payloadRangeText(models: RangeModel[]): string | null {
+  const span = payloadSpan(models)
+  if (!span) return null
+  const stated = models.filter((m) => m.payloadKg != null)
+  if (stated.every((m) => m.payloadUpTo)) return `up to ${formatKg(span.max)}, depending on extras`
+  return span.min === span.max ? formatKg(span.min) : `${formatKg(span.min)} to ${formatKg(span.max)}`
 }
 
 export function formatKg(kg: number): string {

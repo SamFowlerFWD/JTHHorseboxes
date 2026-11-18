@@ -8,7 +8,7 @@ import Schema, { generateBreadcrumbSchema, generateFAQSchema } from '@/component
 import PayloadChecker from '@/components/range/PayloadChecker'
 import RangeModelCards from '@/components/range/RangeModelCards'
 import RangeFaq, { overweightFaq, uprateFaq, type FaqItem } from '@/components/range/RangeFaq'
-import { loadRange, payloadSpan, formatKg, formatGBP, SOURCES } from '@/lib/range'
+import { loadRange, payloadSpan, payloadRangeText, formatKg, formatGBP, SOURCES } from '@/lib/range'
 
 /*
  * The page built to rank for "3.5 tonne horsebox(es)" and for horsebox
@@ -50,7 +50,11 @@ export default function ThreePointFiveTonnePage() {
   const heavierSpan = payloadSpan(heavier)
   const fromPrice = Math.min(...models.map((m) => m.priceGBP ?? Infinity))
 
-  const spanText = span ? (span.min === span.max ? formatKg(span.min) : `${formatKg(span.min)} to ${formatKg(span.max)}`) : null
+  // "up to 1,000kg, depending on extras": at 3.5 tonnes the figure is a
+  // ceiling, and every place it is printed has to say so.
+  const spanText = payloadRangeText(models)
+  const spanIsCeiling = models.filter((m) => m.payloadKg != null).every((m) => m.payloadUpTo)
+  const spanStat = span ? (spanIsCeiling ? `Up to ${formatKg(span.max)}` : spanText) : null
   // Models whose page gives advice instead of a payload figure (the crew-cab
   // Progeny 35). The span above leaves them out, so the copy says so.
   const minimal = models.filter((m) => m.payloadKg == null)
@@ -60,7 +64,7 @@ export default function ThreePointFiveTonnePage() {
 
   const checkerBoxes = [...models, ...heavier]
     .filter((m) => m.payloadKg != null)
-    .map((m) => ({ slug: m.slug, name: m.name, payloadKg: m.payloadKg as number }))
+    .map((m) => ({ slug: m.slug, name: m.name, payloadKg: m.payloadKg as number, upTo: m.payloadUpTo }))
 
   const faqs: FaqItem[] = [
     {
@@ -77,10 +81,10 @@ export default function ThreePointFiveTonnePage() {
     {
       question: 'How many horses can a 3.5 tonne horsebox carry?',
       answerText:
-        'Payload decides it, not floor space. With around a tonne to spend, most 3.5 tonne horseboxes carry one horse with its kit, or two ponies. Two full-size horses rarely fit inside a 3.5 tonne payload once people, water and tack are counted. If you need to travel two horses, look at a 4.5 tonne horsebox.',
+        'Payload decides it, not floor space. With a tonne at best to spend, most 3.5 tonne horseboxes carry one horse with its kit, or two ponies. Two full-size horses rarely fit inside a 3.5 tonne payload once people, water and tack are counted. If you need to travel two horses, look at a 4.5 tonne horsebox.',
       answer: (
         <p>
-          Payload decides it, not floor space. With around a tonne to spend, most 3.5 tonne horseboxes carry one horse with its
+          Payload decides it, not floor space. With a tonne at best to spend, most 3.5 tonne horseboxes carry one horse with its
           kit, or two ponies. Two full-size horses rarely fit inside a 3.5 tonne payload once people, water and tack are counted.
           If you need to travel two horses, look at a{' '}
           <Link href="/4-5-tonne-horseboxes" className="text-blue-700 underline underline-offset-4">4.5 tonne horsebox</Link>.
@@ -246,10 +250,11 @@ export default function ThreePointFiveTonnePage() {
                   <dd className="mt-1 font-display text-3xl text-ink">Category B</dd>
                   <dd className="mt-1 text-sm text-slate-600">A standard car licence, whenever you passed</dd>
                 </div>
-                {spanText && (
+                {spanStat && (
                   <div className="border-b border-line p-6">
                     <dt className="text-sm text-slate-600">Payload, our 3.5 tonne range</dt>
-                    <dd className="mt-1 font-display text-3xl text-ink tabular-nums">{spanText}</dd>
+                    <dd className="mt-1 font-display text-3xl text-ink tabular-nums">{spanStat}</dd>
+                    {spanIsCeiling && <dd className="mt-1 text-sm text-slate-600">Depending on the extras you choose</dd>}
                     {minimalNames && <dd className="mt-1 text-sm text-slate-600">Minimal on the {minimalNames}</dd>}
                   </div>
                 )}

@@ -5,8 +5,10 @@ import { loadPricingConfig } from '@/lib/pricing'
 import { Check, Phone, Mail, MapPin, Users } from 'lucide-react'
 import TrustIndicators from '@/components/TrustIndicators'
 import type { Metadata } from 'next'
-import Schema, { generateProductSchema, generateBreadcrumbSchema } from '@/components/Schema'
+import Schema, { generateBreadcrumbSchema } from '@/components/Schema'
+import { modelContent } from '@/lib/model-content'
 import { weightBadge, modelCardImage } from '@/lib/models'
+import { modelImageAlt } from '@/lib/model-images'
 
 export const metadata: Metadata = {
   // The layout template appends "| JTH Horseboxes"; the old title carried the
@@ -34,20 +36,27 @@ export default async function ModelsPage() {
     { name: 'Models', url: 'https://jthltd.co.uk/models' }
   ]
 
-  // Only generate product schemas for models with pricing
-  const modelsWithPricing = active.filter(m => m.basePricePence != null)
-  const productSchemas = modelsWithPricing.map(model => generateProductSchema({
-    name: model.name,
-    description: `JTH ${model.name} - Premium ${model.slug.includes('35') ? '3.5 tonne' : model.slug.includes('45') ? '4.5 tonne' : '7.2 tonne'} horsebox built in Norfolk, UK`,
-    image: `https://jthltd.co.uk/models/${model.slug}/01.webp`,
-    price: model.basePricePence! / 100,
-    sku: model.slug.toUpperCase(),
-    category: model.slug.includes('35') ? '3.5 Tonne Horsebox' : model.slug.includes('45') ? '4.5 Tonne Horsebox' : '7.2 Tonne Horsebox'
-  }))
-  
+  // A list of the model pages, not a Product for each. The page used to mark
+  // up only the models that have a price, which Google's guidance for a page
+  // listing several products rules out (all or none), and it described each
+  // as "Premium ... horsebox" with an image address that does not exist for
+  // three of them. Each model's own page carries its Product markup.
+  const withPage = active.filter((m) => modelContent[m.slug])
+  const itemList = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Horseboxes by J Taylor Horseboxes',
+    itemListElement: withPage.map((model, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: model.name,
+      url: `https://jthltd.co.uk/models/${model.slug}`,
+    })),
+  }
+
   return (
     <>
-      <Schema schema={[generateBreadcrumbSchema(breadcrumbs), ...productSchemas]} />
+      <Schema schema={[generateBreadcrumbSchema(breadcrumbs), itemList]} />
       <main>
       {/* Hero Section */}
       <Hero 
@@ -83,7 +92,7 @@ export default async function ModelsPage() {
                 {modelCardImage(model.slug) ? (
                   <Image
                     src={modelCardImage(model.slug) as string}
-                    alt={model.name}
+                    alt={modelImageAlt(model.slug, modelCardImage(model.slug) as string, model.name)}
                     fill
                     sizes="(min-width: 1024px) 33vw, 100vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
@@ -124,7 +133,7 @@ export default async function ModelsPage() {
                 
                 <p className="text-slate-600 mb-6">
                   {model.slug === 'professional-35' && 'The ultimate in luxury and performance for the professional rider.'}
-                  {model.slug === 'principle-35' && 'A short list of fittings, and the payload to show for it.'}
+                  {model.slug === 'principle-35' && 'A short list of fittings, so more of the payload goes to the horse.'}
                   {model.slug === 'progeny-35' && 'Up to 7 seats. At 3.5 tonnes the crew cab leaves minimal payload, so for horses and a full crew we recommend the Progeny 45.'}
                   {model.slug === 'jth-principle-45' && 'The 4.5t box for everyday work, with a four-piece back end.'}
                   {model.slug === 'jth-professional-45' && 'Premium 4.5t horsebox with luxury features included as standard.'}
@@ -155,7 +164,7 @@ export default async function ModelsPage() {
                     <>
                       <div className="flex items-center text-sm text-slate-600">
                         <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0" />
-                        Specified to keep payload high
+                        A short specification, to save weight
                       </div>
                       <div className="flex items-center text-sm text-slate-600">
                         <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0" />
@@ -236,7 +245,7 @@ export default async function ModelsPage() {
               <ul className="space-y-2 text-sm">
                 <li className="flex items-start">
                   <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0 mt-0.5" />
-                  <span><strong>JTH Principle 35:</strong> £19,500 - specified for everyday work, with payload kept high</span>
+                  <span><strong>JTH Principle 35:</strong> £19,500 - specified for everyday work, with a short list of fittings to save weight</span>
                 </li>
                 <li className="flex items-start">
                   <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0 mt-0.5" />

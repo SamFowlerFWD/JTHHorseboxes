@@ -3,7 +3,13 @@
 import { useId, useMemo, useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
 
-type BoxOption = { slug: string; name: string; payloadKg: number }
+type BoxOption = {
+  slug: string
+  name: string
+  payloadKg: number
+  /** The figure is the most the box carries ("up to"), before extras. */
+  upTo?: boolean
+}
 
 type Props = {
   /** Models to check against, with the payload their own page states. */
@@ -42,9 +48,11 @@ export default function PayloadChecker({ boxes, initialSlug, initialHorses = [55
   const [waterLitres, setWaterLitres] = useState('40')
   const [kitKg, setKitKg] = useState('120')
 
-  const payload = slug === OWN_FIGURE
-    ? clampNumber(ownPayload)
-    : boxes.find((b) => b.slug === slug)?.payloadKg ?? 0
+  const selected = slug === OWN_FIGURE ? undefined : boxes.find((b) => b.slug === slug)
+  const payload = slug === OWN_FIGURE ? clampNumber(ownPayload) : selected?.payloadKg ?? 0
+  // An "up to" payload is the box before extras. A load that fits it has
+  // not been shown to fit the box someone will actually order.
+  const ceiling = selected?.upTo === true
 
   const parts = useMemo(() => {
     const horseKg = horses.reduce((sum, h) => sum + clampNumber(h, 1500), 0)
@@ -79,13 +87,17 @@ export default function PayloadChecker({ boxes, initialSlug, initialHorses = [55
     },
     tight: {
       title: `${Math.round(margin).toLocaleString('en-GB')}kg spare`,
-      body: 'Inside the payload, but with little room. A full water tank, an extra passenger or a heavier rug can take you over.',
+      body: ceiling
+        ? 'Inside the most this box carries, but with little room, and that figure is before extras. Any extra on the build, a full water tank or another passenger can take you over.'
+        : 'Inside the payload, but with little room. A full water tank, an extra passenger or a heavier rug can take you over.',
       bar: 'bg-amber-500',
       text: 'text-amber-800',
     },
     ok: {
       title: `${Math.round(margin).toLocaleString('en-GB')}kg spare`,
-      body: 'Inside the stated payload with room to spare. Check it on a weighbridge, loaded as you would travel, before you rely on it.',
+      body: ceiling
+        ? 'Inside the most this box carries. That figure is before extras, and each one you add comes off it, so ask us for the weight of the box as you would specify it and check it on a weighbridge, loaded as you would travel.'
+        : 'Inside the stated payload with room to spare. Check it on a weighbridge, loaded as you would travel, before you rely on it.',
       bar: 'bg-emerald-600',
       text: 'text-emerald-800',
     },
@@ -110,7 +122,7 @@ export default function PayloadChecker({ boxes, initialSlug, initialHorses = [55
             >
               {boxes.map((b) => (
                 <option key={b.slug} value={b.slug}>
-                  {b.name} · {b.payloadKg.toLocaleString('en-GB')}kg
+                  {b.name} · {b.upTo ? 'up to ' : ''}{b.payloadKg.toLocaleString('en-GB')}kg
                 </option>
               ))}
               <option value={OWN_FIGURE}>Another horsebox: enter its payload</option>
@@ -130,7 +142,12 @@ export default function PayloadChecker({ boxes, initialSlug, initialHorses = [55
                 <p className={hint}>Plated weight less the weighbridge weight of the empty box.</p>
               </div>
             ) : (
-              <p className={hint}>Payload as stated on the model&apos;s own page.</p>
+              <p className={hint}>
+                Payload as stated on the model&apos;s own page.
+                {ceiling
+                  ? ' “Up to” is the most this box carries: every extra you add to the build comes off it, so ask us for the weight of yours.'
+                  : null}
+              </p>
             )}
           </div>
 

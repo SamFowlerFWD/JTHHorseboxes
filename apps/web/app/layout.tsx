@@ -19,7 +19,6 @@ export const metadata: Metadata = {
     template: '%s | JTH Horseboxes'
   },
   description: 'Horsebox builders in Beeston, Norfolk. 3.5, 4.5 and 7.2 tonne horseboxes, with payload and safety equipment published for every model. From £19,500 + VAT.',
-  keywords: '3.5t horsebox, 3.5 tonne horsebox, 4.5t horsebox, 4.5 tonne horsebox, 7.2t horsebox, 7.2 tonne horsebox, British horsebox manufacturer, luxury horsebox UK, horsebox for sale Norfolk, custom horsebox builder UK, JTH horseboxes, J Taylor Horseboxes, KPH horseboxes, horse lorry UK, equine transport, horsebox Norfolk, horsebox East Anglia',
   authors: [{ name: 'J Taylor Horseboxes' }],
   creator: 'J Taylor Horseboxes',
   publisher: 'J Taylor Horseboxes',

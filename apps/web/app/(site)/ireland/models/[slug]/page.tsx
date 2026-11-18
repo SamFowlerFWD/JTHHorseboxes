@@ -1,93 +1,52 @@
 import { notFound } from 'next/navigation'
-import { IRELAND_MODEL_SLUGS, regionAlternates } from '@/lib/regions'
-import { loadPricingConfig } from '@/lib/pricing'
 import Link from 'next/link'
 import Image from 'next/image'
+import type { Metadata } from 'next'
+import { Check, Shield, Award, Truck, Phone, Mail, MapPin } from 'lucide-react'
+import pricingData from '@/data/pricing.json'
+import type { PricingConfig } from '@/lib/pricing'
 import Hero from '@/components/Hero'
 import LightboxGallery from '@/components/Lightbox'
-
-export const runtime = 'edge'
-import { Check, Shield, Award, Star, Truck, Phone, Mail, MapPin, Users, Clock } from 'lucide-react'
-import type { Metadata } from 'next'
+import TrustIndicators from '@/components/TrustIndicators'
 import Schema, { generateProductSchema, generateBreadcrumbSchema, generateFAQSchema } from '@/components/Schema'
 import { formatPrice } from '@/lib/configurator/calculations'
 import { getRegionConfig } from '@/lib/configurator/region'
+import { modelContent as sharedModelContent, type ModelContent } from '@/lib/model-content'
+import { buildModelFaqs, type FaqModel } from '@/lib/model-faqs'
+import { grossWeightToKg, payloadIsUpTo, payloadToKg } from '@/lib/range'
+import { IE_HOME, IE_ORIGIN, IRELAND_MODEL_SLUGS, regionAlternates } from '@/lib/regions'
+
+export const runtime = 'edge'
 
 const ieConfig = getRegionConfig('IE')
 const toEur = (gbp: number) => Math.round(gbp * ieConfig.markup * ieConfig.exchangeRate)
 
-// Only serve these two models for Ireland
-// Single list, shared with the sitemap and the hreflang pairs.
-const IRELAND_SLUGS = IRELAND_MODEL_SLUGS
-
-// Model-specific content (same as UK versions)
-const modelContent: Record<string, {
-  title: string
+/**
+ * What differs for Ireland: the photographs (Irish deliveries), the search
+ * wording and the line under the model name.
+ *
+ * Specification, features, warranty and the descriptive copy come from
+ * lib/model-content.ts, the same data the UK model pages use. This page used
+ * to carry its own copy of all of it, and the two had drifted: the
+ * Professional 35's payload read "Minimum 1 tonne" on one site and "Approx.
+ * 1.0 tonne" on the other (both now "Up to 1 tonne, depending on extras"), and its description here still promised solid
+ * worktops, CCTV and solar power that its own feature list does not include.
+ */
+const irelandContent: Record<string, {
+  /** The whole <title>. */
+  metaTitle: string
+  /** Meta description, without the price; "From €X exc. VAT." is appended. */
+  metaDescription: string
+  /** Shown under the model name in the hero. */
   description: string
-  longDescription: string[]
-  features: string[]
-  /** Intro checklist; falls back to the first four features */
-  highlights?: string[]
-  /** Warranty length; 24 months unless a model says otherwise */
-  warrantyMonths?: number
-  specifications: {
-    dimensions: Record<string, string>
-    weights: Record<string, string>
-    safety: string[]
-  }
   gallery: string[]
-  galleryAlts?: string[]
-  testimonial?: {
-    name: string
-    role: string
-    quote: string
-  }
-  seoKeywords: string
+  galleryAlts: string[]
   heroImage: string
-  gbpBasePrice: number
 }> = {
   'professional-35': {
-    title: 'Professional 35 - Premium 3.5t Horsebox for Serious Competitors',
-    description: 'The JTH Professional 35 is the ultimate 3.5 tonne horsebox for professional riders and serious competitors. Premium features, luxury finish, advanced safety systems. British-built in Norfolk.',
-    longDescription: [
-      'The Professional 35 represents the pinnacle of 3.5 tonne horsebox design and engineering. Built for professional riders, serious competitors, and discerning owners who demand the very best, this model combines luxury, performance, and practicality in a package that can be driven on a standard car licence.',
-      'Every Professional 35 is handcrafted at our Norfolk facility using the finest materials and components. The premium GRP construction ensures exceptional durability while keeping weight to a minimum, maximising your available payload for horses and equipment.',
-      'The living area in the Professional 35 sets new standards for the 3.5 tonne category. Premium upholstery, solid surface worktops, and thoughtful storage solutions create a comfortable environment for competition days. The horse area features our advanced safety systems including reinforced partitions, premium anti-slip flooring, and comprehensive CCTV monitoring.',
-      'Professional riders choose the Professional 35 because it delivers everything needed for successful competition without compromise. From the hydraulic ramp option to the solar power system, every feature has been carefully selected to enhance your equestrian lifestyle. This is more than just transport – it\'s your mobile base for achieving excellence.'
-    ],
-    features: [
-      'Head padding, partition padding, and top door padding',
-      'Electric fan with temperature and rain sensor',
-      'Loading light as standard',
-      'EVA wall matting up to 5 feet',
-      'Full aluminium bulkhead at the horse\'s head',
-      'Escape doors',
-      'Two bench storage seats in the groom\'s area',
-      'Reversing camera as standard',
-      'Adjustable tie rings',
-    ],
-    specifications: {
-      dimensions: {
-        'Overall Length': '6.32m',
-        'Overall Width': '2.3m',
-        'Overall Height': '3.2m',
-        'Internal Height': '2.3m',
-      },
-      weights: {
-        'Gross Weight': '3,500kg',
-        'Payload': 'Approx. 1.0 tonne',
-        'Horse Capacity': '1 horse or 2 ponies',
-        'Licence': 'Category B (car licence)',
-        'Warranty': '2 year build warranty',
-      },
-      safety: [
-        'Triple reinforced bulkhead',
-        'Full height gapless, stepless & lightweight ramp',
-        'Composite floor',
-        'Escape doors',
-        'Stallion partition available',
-      ]
-    },
+    metaTitle: 'Professional 35: 3.5 Tonne Horsebox Delivered to Ireland | JTH',
+    metaDescription: 'The Professional 35 is our full-specification 3.5 tonne horsebox, built in Norfolk and delivered direct to Ireland.',
+    description: 'The full specification at 3.5 tonnes, for the rider who is out most weekends. Driven on a full car licence, and delivered direct to Ireland.',
     gallery: [
       '/ireland/jth-professional-35-horsebox-navy-gold-front-ireland.webp',
       '/ireland/jth-professional-35-horsebox-rear-quarter-ireland.webp',
@@ -110,66 +69,12 @@ const modelContent: Record<string, {
       'JTH Professional 35 horsebox dramatic low angle rear view — premium 3.5t horsebox in Ireland',
       'JTH Professional 35 horsebox boarding ferry for direct delivery to Ireland',
     ],
-    seoKeywords: '3.5t horsebox Ireland, Professional 35 Ireland, premium 3.5 tonne horsebox Ireland, competition horsebox Ireland, luxury horsebox delivered Ireland, British horsebox manufacturer, best 3.5t horsebox Ireland',
     heroImage: '/ireland/jth-professional-35-horsebox-navy-gold-front-ireland.webp',
-    gbpBasePrice: 22000,
   },
   'principle-35': {
-    title: 'Principle 35 - Essential Quality 3.5t Horsebox',
-    description: 'The JTH Principle 35 is specified for everyday work: a short list of fittings, and the payload to show for it. British built 3.5 tonne horsebox, delivered direct to Ireland.',
-    longDescription: [
-      'The Principle 35 carries a shorter specification, which keeps the payload high and the price down. It is built by hand in our Norfolk workshop and delivered direct to Ireland.',
-      'Perfect for owners seeking quality construction and reliable performance, this model includes everything you need for safe and comfortable horse transportation. Every Principle 35 is built in our Norfolk workshop with decades of expertise.',
-      'The Principle 35 proves that quality doesn\'t have to mean expensive. With thoughtful design and efficient production, we deliver a horsebox that meets the needs of most equestrian enthusiasts.'
-    ],
-    features: [
-      'Reinforced steel bulkhead, welded to chassis',
-      'GRP body walls',
-      'Fibreglass Luton and 4-piece rear panel',
-      '30mm insulated roof sheet',
-      'Aluminium plank floor',
-      'Stallion partition with twin doors into groom\'s area',
-      '7mm one-piece rubber floor mat',
-      'Horse area camera',
-      '20mm EVA wall matting in horse area',
-      'Minimum 3 points of ventilation, including a roof vent',
-      'Three windows with built-in window bars',
-      '4 internal tie rings',
-      'Full size rear emergency exit',
-      'Loading light and calming blue travel lighting',
-      'Ultra-lightweight gapless ramp, reinforced with steel',
-      'Wheel arch protectors',
-      '2 saddle racks and 2 bridle hooks',
-    ],
-    highlights: [
-      'Reinforced steel bulkhead, welded to chassis',
-      'Secondary aluminium bulkhead with twin escape doors',
-      '20mm EVA wall matting in horse area',
-      'Aluminium plank floor',
-    ],
-    warrantyMonths: 12,
-    specifications: {
-      dimensions: {
-        'Overall Length': '6.32m',
-        'Overall Width': '2.3m',
-        'Overall Height': '3.1m',
-        'Internal Height': '2.2m',
-      },
-      weights: {
-        'Gross Weight': '3,500kg',
-        'Payload': '1.1 tonnes on average',
-        'Horse Capacity': '1 horse or 2 ponies',
-        'Licence': 'Category B (car licence)',
-        'Warranty': '1 year build warranty',
-      },
-      safety: [
-        'Triple reinforced bulkhead',
-        'Gapless, stepless & lightweight ramp with barn doors',
-        'Aluminium floor',
-        'Secondary aluminium bulkhead with full size twin escape doors',
-        'Stallion stall built as standard',
-      ]
-    },
+    metaTitle: 'Principle 35: 3.5 Tonne Horsebox Delivered to Ireland | JTH',
+    metaDescription: 'The Principle 35 keeps its specification short to save weight. Built in Norfolk and delivered direct to Ireland.',
+    description: 'The Principle 35 is specified for everyday work: a short list of fittings, so more of the payload goes to the horse. Driven on a full car licence, and delivered direct to Ireland.',
     gallery: [
       '/ireland/jth-principle-35-horsebox-green-rear-quarter-ireland.webp',
       '/ireland/jth-principle-35-horsebox-green-side-profile-ireland.webp',
@@ -184,126 +89,169 @@ const modelContent: Record<string, {
       'JTH Principle 35 horsebox rear view in racing green with HORSES signage — Dublin registered',
       'JTH Principle 35 horsebox rear detail — premium finish and J Taylor Horseboxes badge',
     ],
-    seoKeywords: '3.5t horsebox Ireland, Principle 35 Ireland, value horsebox Ireland, affordable horsebox Ireland, British horsebox delivered Ireland, 3.5 tonne horsebox for sale Ireland',
     heroImage: '/ireland/jth-principle-35-horsebox-green-rear-quarter-ireland.webp',
-    gbpBasePrice: 19500,
   },
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const content = modelContent[params.slug]
-  // A model not sold in Ireland is a 404; see app/not-found.tsx.
-  if (!content || !(IRELAND_MODEL_SLUGS as readonly string[]).includes(params.slug)) notFound()
+type IrelandModel = {
+  name: string
+  /** Shared specification and copy, with the Irish wording applied. */
+  content: ModelContent
+  ie: (typeof irelandContent)[string]
+  /** Starting price in sterling, from data/pricing.json. */
+  gbp: number | null
+}
 
-  const eurPrice = formatPrice(content.gbpBasePrice, 'IE')
+/**
+ * The copy is written for the UK. Two sentences in it are wrong for Ireland:
+ * the UK licence rule ("whenever you passed your test" is about the UK's
+ * 1997 change), and the pointer to the Professional 45, which is not sold
+ * here. A closing line about delivery is added.
+ */
+function forIreland(name: string, paragraphs: string[]): string[] {
+  return [
+    ...paragraphs
+      .map((p) =>
+        p
+          .replace('a standard car licence (category B), whenever you passed your test', 'a full category B (car) licence')
+          .replace(' If you travel two horses, look at the Professional 45.', '')
+          .trim()
+      )
+      .filter(Boolean),
+    `Every ${name} for Ireland is built in our Norfolk workshop and delivered direct to your door, with a walkthrough and training session included.`,
+  ]
+}
+
+function irelandModel(slug: string): IrelandModel | null {
+  const shared = sharedModelContent[slug]
+  const ie = irelandContent[slug]
+  if (!shared || !ie || !(IRELAND_MODEL_SLUGS as readonly string[]).includes(slug)) return null
+
+  const priced = (pricingData as PricingConfig).models.find((m) => m.slug === slug)
+  const name = priced?.name ?? shared.name
 
   return {
-    title: { absolute: `${content.title} | JTH Horseboxes Ireland` },
-    description: `${content.description} From ${eurPrice} exc. VAT. Delivered direct to Ireland.`,
-    keywords: content.seoKeywords,
+    name,
+    ie,
+    gbp: priced?.basePricePence != null ? priced.basePricePence / 100 : null,
+    content: {
+      ...shared,
+      description: ie.description,
+      longDescription: forIreland(name, shared.longDescription),
+      // Model-specific questions point at UK pages; Ireland has its own set.
+      faqs: undefined,
+    },
+  }
+}
+
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const model = irelandModel(params.slug)
+  // A model not sold in Ireland is a 404; see app/not-found.tsx.
+  if (!model) notFound()
+
+  const url = `${IE_ORIGIN}/ireland/models/${params.slug}`
+  const description = model.gbp
+    ? `${model.ie.metaDescription} From ${formatPrice(model.gbp, 'IE')} exc. VAT.`
+    : model.ie.metaDescription
+  const socialTitle = model.ie.metaTitle.replace(/ \| JTH$/, '')
+
+  return {
+    title: { absolute: model.ie.metaTitle },
+    description,
     openGraph: {
-      title: `${content.title} - Delivered to Ireland`,
-      description: `${content.description} From ${eurPrice} exc. VAT.`,
-      images: [content.heroImage],
+      title: socialTitle,
+      description,
+      url,
+      type: 'website',
+      images: [model.ie.heroImage],
       locale: 'en_IE',
+      siteName: 'JTH Horseboxes',
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${content.title} - Delivered to Ireland`,
-      description: `${content.description} From ${eurPrice} exc. VAT.`,
-      images: [content.heroImage],
+      title: socialTitle,
+      description,
+      images: [model.ie.heroImage],
     },
     alternates: {
-      canonical: `https://jthltd.ie/ireland/models/${params.slug}`,
+      canonical: url,
       languages: regionAlternates({ model: params.slug }),
     },
   }
 }
 
 export default async function IrelandModelDetailPage({ params }: { params: { slug: string } }) {
-  // Only serve principle-35 and professional-35
-  if (!IRELAND_SLUGS.includes(params.slug as typeof IRELAND_SLUGS[number])) {
-    return notFound()
-  }
+  const model = irelandModel(params.slug)
+  if (!model) return notFound()
 
-  const content = modelContent[params.slug]
-  if (!content) {
-    return notFound()
-  }
-
-  // Try to load pricing config, fall back to content default
-  let basePrice: number = content.gbpBasePrice
-  try {
-    const cfg = await loadPricingConfig()
-    const model = cfg.models.find(m => m.slug === params.slug)
-    if (model && model.basePricePence != null) {
-      basePrice = model.basePricePence / 100
-    }
-  } catch {
-    // Pricing config not available, use default
-  }
-
-  const eurPrice = formatPrice(basePrice, 'IE')
-  const eurNumeric = toEur(basePrice)
-  const modelName = content.title.split(' - ')[0]
-  const modelCategory = '3.5 Tonne'
+  const { name: modelName, content, ie } = model
+  const eurPrice = model.gbp ? formatPrice(model.gbp, 'IE') : null
+  const eurNumeric = model.gbp ? toEur(model.gbp) : null
+  const url = `${IE_ORIGIN}/ireland/models/${params.slug}`
   const warrantyMonths = content.warrantyMonths ?? 24
   const warrantyShort = warrantyMonths === 24 ? '2 Year' : `${warrantyMonths} Month`
-  const warrantyPhrase = warrantyMonths === 24 ? '2-year' : `${warrantyMonths}-month`
 
-  // Generate FAQ data
-  const modelFAQs = [
-    {
-      question: `How much does the ${modelName} cost in Ireland?`,
-      answer: `The ${modelName} starts from ${eurPrice} excluding VAT when delivered to Ireland. Final pricing depends on your chosen options and customisations. Finance can be arranged through a third party if required.`
-    },
-    {
-      question: `What licence do I need to drive this horsebox?`,
-      answer: 'The 3.5 tonne models can be driven on a full category B (car) licence. Heavier horseboxes need at least a C1 licence.'
-    },
-    {
-      question: `What warranty comes with the ${modelName}?`,
-      answer: `Every ${modelName} comes with our comprehensive ${warrantyPhrase} structural warranty covering all manufacturing defects and structural elements. We support customers across the UK and Ireland.`
-    },
-    {
-      question: `Do you deliver the ${modelName} to Ireland?`,
-      answer: `Yes, we deliver directly to customers throughout Ireland. Every delivery includes a comprehensive handover and training session at your door. Delivery is included in the price.`
-    }
-  ]
+  // One list of questions, shown on the page and sent as structured data.
+  const faqModels: Record<string, FaqModel> = {}
+  for (const slug of IRELAND_MODEL_SLUGS) {
+    const m = irelandModel(slug)
+    if (m) faqModels[slug] = { slug, name: m.name, content: m.content, price: m.gbp ? formatPrice(m.gbp, 'IE') : null }
+  }
+  const faqs = buildModelFaqs(faqModels[params.slug], faqModels, 'IE')
 
-  // Schema markup
   const breadcrumbs = [
-    { name: 'Home', url: 'https://jthltd.ie/ireland' },
-    { name: 'Ireland', url: 'https://jthltd.ie/ireland' },
-    { name: modelName, url: `https://jthltd.ie/ireland/models/${params.slug}` }
+    { name: 'Home', url: IE_HOME },
+    { name: modelName, url },
   ]
+
+  const { weights } = content.specifications
+  const grossKg = grossWeightToKg(weights['Gross Weight'])
+  const parsedPayload = payloadToKg(weights['Payload'])
 
   const productSchema = generateProductSchema({
     name: `JTH ${modelName}`,
     description: content.description,
-    image: `https://jthltd.ie${content.heroImage}`,
+    image: ie.gallery.map((src) => `${IE_ORIGIN}${src}`),
     price: eurNumeric,
     sku: `${params.slug.toUpperCase()}-IE`,
-    category: `${modelCategory} Horsebox`,
+    category: '3.5 Tonne Horsebox',
     priceCurrency: 'EUR',
+    url,
+    warrantyMonths,
+    grossWeightKg: grossKg,
+    payloadKg: parsedPayload != null && grossKg != null && parsedPayload < grossKg * 0.6 ? parsedPayload : null,
+    payloadIsMax: payloadIsUpTo(weights['Payload']),
   })
 
   return (
     <>
-      <Schema schema={[generateBreadcrumbSchema(breadcrumbs), productSchema, generateFAQSchema(modelFAQs)]} />
+      <Schema
+        schema={[
+          generateBreadcrumbSchema(breadcrumbs),
+          productSchema,
+          generateFAQSchema(faqs.map(({ question, answer }) => ({ question, answer }))),
+        ]}
+      />
       <main className="bg-white">
       {/* Hero Section */}
       <Hero
-        primarySrc={content.heroImage}
+        primarySrc={ie.heroImage}
         fallbackSrc="/models/professional-35/01.webp"
+        alt={ie.galleryAlts[0] ?? `${modelName} horsebox`}
         height="xl"
         overlay="gradient"
       >
         <div className="w-full self-end pb-16 md:pb-24">
           <div className="max-w-2xl">
-            <h1 className="font-display text-5xl md:text-7xl text-white leading-[1.04] animate-slideUp">
-            {modelName}
-          </h1>
+            <nav aria-label="Breadcrumb" className="mb-6 text-sm text-white/75 animate-slideUp">
+              <Link href="/ireland" className="hover:text-white">Home</Link>
+              <span className="mx-2" aria-hidden="true">/</span>
+              <span aria-current="page">{modelName}</span>
+            </nav>
+            <h1 className="animate-slideUp">
+              <span className="block text-base md:text-lg tracking-wide text-brass-light">3.5 tonne horsebox, delivered to Ireland</span>
+              <span className="mt-2 block font-display text-5xl md:text-7xl text-white leading-[1.04]">{modelName}</span>
+            </h1>
           <p className="mt-6 text-lg md:text-xl text-white/90 leading-relaxed animate-slideUp animation-delay-200">
             {content.description}
           </p>
@@ -328,7 +276,7 @@ export default async function IrelandModelDetailPage({ params }: { params: { slu
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             <div className="text-center">
-              <div className="text-2xl font-bold text-white">{eurPrice}</div>
+              <div className="text-2xl font-bold text-white">{eurPrice ?? 'Price on application'}</div>
               <div className="text-sm text-slate-400 tracking-wide">Body Build · exc. VAT</div>
             </div>
             <div className="text-center">
@@ -356,8 +304,7 @@ export default async function IrelandModelDetailPage({ params }: { params: { slu
                 British Excellence — Delivered to Ireland
               </div>
               <h2 className="font-display text-4xl md:text-5xl text-ink mb-8 leading-[1.1]">
-                Perfect Balance & Performance
-                <span className="block mt-2">Built Without Compromise</span>
+                {content.headline}
               </h2>
               <div className="w-24 h-1 bg-blue-800 mb-8"></div>
               {content.longDescription.map((paragraph, index) => (
@@ -377,8 +324,8 @@ export default async function IrelandModelDetailPage({ params }: { params: { slu
             <div className="relative group">
               <div className="relative image-premium">
                 <Image
-                  src={content.gallery[1] || content.heroImage}
-                  alt={content.galleryAlts?.[1] || `${modelName} interior view — premium horsebox delivered to Ireland`}
+                  src={ie.gallery[1] || ie.heroImage}
+                  alt={ie.galleryAlts[1] ?? `${modelName} horsebox`}
                   width={600}
                   height={400}
                   className="shadow-2xl"
@@ -397,10 +344,10 @@ export default async function IrelandModelDetailPage({ params }: { params: { slu
               Full Specifications
             </div>
             <h2 className="font-display text-4xl md:text-5xl text-white mb-6 leading-[1.1]">
-              {modelName} Technical Details
+              {modelName} specification
             </h2>
             <p className="text-xl text-slate-300 max-w-3xl mx-auto">
-              Every {modelName} is built to the highest standards with premium components throughout.
+              Dimensions, weights and safety equipment for the {modelName}, a 3.5 tonne horsebox built to order in Norfolk.
             </p>
           </div>
 
@@ -461,7 +408,7 @@ export default async function IrelandModelDetailPage({ params }: { params: { slu
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="font-display text-4xl md:text-5xl text-ink mb-6 leading-[1.1]">
-              Key Features & Options
+              What is fitted to the {modelName}
             </h2>
             <p className="text-xl text-slate-600 max-w-3xl mx-auto">
               Every {modelName} comes with its standard specification, and a list of options you can add to it.
@@ -483,171 +430,66 @@ export default async function IrelandModelDetailPage({ params }: { params: { slu
       <section className="py-20 md:py-32 bg-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="font-display text-4xl md:text-5xl text-ink mb-6 leading-[1.1]">
-              Gallery
+            <h2 className="font-display text-4xl md:text-5xl text-ink leading-[1.1]">
+              {modelName} gallery
             </h2>
-            <p className="text-xl text-slate-600 max-w-3xl mx-auto">
-              Explore the {modelName} in detail
-            </p>
           </div>
 
           <LightboxGallery
-            images={content.gallery.map((image, index) => ({
+            images={ie.gallery.map((image, index) => ({
               src: image,
-              alt: content.galleryAlts?.[index] || `${modelName} view ${index + 1} — 3.5t horsebox Ireland`,
+              alt: ie.galleryAlts[index] ?? `${modelName} horsebox`,
             }))}
           />
         </div>
       </section>
 
-      {/* Testimonial Section */}
-      {content.testimonial && (
-        <section className="py-20 md:py-32 bg-ink">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <div className="flex justify-center mb-8">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-6 h-6 text-yellow-400 fill-current" />
-              ))}
-            </div>
-            <blockquote className="font-display text-2xl md:text-3xl text-white mb-8 italic leading-[1.1]">
-              &ldquo;{content.testimonial.quote}&rdquo;
-            </blockquote>
-            <div>
-              <p className="text-xl text-white font-semibold">{content.testimonial.name}</p>
-              <p className="text-blue-400">{content.testimonial.role}</p>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* FAQ Section */}
-      <section className="py-20 md:py-32 bg-white">
+      {/* Questions. The same list is sent as FAQPage structured data. */}
+      <section className="py-20 md:py-32 bg-white" aria-labelledby="faq-heading">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="font-display text-3xl md:text-4xl text-ink mb-6 leading-[1.1]">
-              Everything You Need to Know About the {modelName} in Ireland
+          <div className="max-w-2xl mb-14">
+            <h2 id="faq-heading" className="font-display text-3xl md:text-4xl text-ink leading-[1.1]">
+              {modelName} in Ireland: common questions
             </h2>
-            <p className="text-xl text-slate-600 max-w-3xl mx-auto">
-              Common questions about specifications, pricing, and delivery to Ireland
-            </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8 mb-16">
-            <div className="space-y-6">
-              <div className="bg-slate-50 p-6">
-                <h3 className="text-lg font-semibold text-slate-900 mb-3">
-                  What makes the {modelName} different from other {modelCategory.toLowerCase()} horseboxes?
-                </h3>
-                <p className="text-slate-600 leading-relaxed">
-                  {content.longDescription[0]}
-                </p>
+          <div className="grid md:grid-cols-2 gap-x-8 gap-y-6">
+            {faqs.map((faq) => (
+              <div key={faq.question} className="bg-slate-50 p-6">
+                <h3 className="text-lg font-semibold text-slate-900 mb-3">{faq.question}</h3>
+                <p className="text-slate-600 leading-relaxed">{faq.answer}</p>
+                {faq.link && (
+                  <p className="mt-3">
+                    <Link href={faq.link.href} className="font-medium text-blue-700 underline underline-offset-4 hover:text-blue-800">
+                      {faq.link.label}
+                    </Link>
+                  </p>
+                )}
               </div>
-
-              <div className="bg-slate-50 p-6">
-                <h3 className="text-lg font-semibold text-slate-900 mb-3">
-                  How many horses can the {modelName} carry?
-                </h3>
-                <p className="text-slate-600 leading-relaxed">
-                  The {modelName} can safely transport {content.specifications.weights['Horse Capacity']}.
-                  The horse area is {content.specifications.dimensions['Horse Area'] || content.specifications.dimensions['Horse Area Length']}
-                  {' '}with a gross weight capacity of {content.specifications.weights['Gross Weight']}.
-                </p>
-              </div>
-
-              <div className="bg-slate-50 p-6">
-                <h3 className="text-lg font-semibold text-slate-900 mb-3">
-                  What&apos;s included as standard in the {modelName}?
-                </h3>
-                <p className="text-slate-600 leading-relaxed">
-                  Standard features include: {content.features.slice(0, 5).join(', ')}.{' '}
-                  The {modelName} comes with our {warrantyPhrase} warranty and comprehensive handover training.
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              <div className="bg-slate-50 p-6">
-                <h3 className="text-lg font-semibold text-slate-900 mb-3">
-                  Do you deliver the {modelName} to Ireland?
-                </h3>
-                <p className="text-slate-600 leading-relaxed">
-                  Yes! We deliver directly to customers throughout Ireland. Every delivery includes a comprehensive
-                  walkthrough and training session at your door. Our team stays until you are fully confident with
-                  every detail of your new horsebox.
-                </p>
-              </div>
-
-              <div className="bg-slate-50 p-6">
-                <h3 className="text-lg font-semibold text-slate-900 mb-3">
-                  Is finance available?
-                </h3>
-                <p className="text-slate-600 leading-relaxed">
-                  Finance can be arranged through a third party if required. Contact us for more details.
-                </p>
-              </div>
-
-              <div className="bg-slate-50 p-6">
-                <h3 className="text-lg font-semibold text-slate-900 mb-3">
-                  How long does delivery take to Ireland?
-                </h3>
-                <p className="text-slate-600 leading-relaxed">
-                  Build time for the {modelName} is typically 8-12 weeks from order confirmation, depending on
-                  specification and customisation requirements. We deliver directly to your door anywhere in Ireland
-                  with full handover training included.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Buying guide */}
-          <div className="bg-paper p-8 md:p-12">
-            <h3 className="text-2xl font-semibold text-slate-900 mb-6 text-center">
-              Why Choose JTH for Your {modelCategory} Horsebox in Ireland?
-            </h3>
-            <div className="grid md:grid-cols-3 gap-8">
-              <div>
-                <h4 className="font-semibold text-slate-900 mb-3">British Manufacturing Excellence</h4>
-                <p className="text-slate-600">
-                  Every {modelName} is built at our Norfolk facility by skilled craftsmen with decades of experience.
-                  We use only premium materials and components, ensuring your horsebox will provide years of reliable service.
-                </p>
-              </div>
-              <div>
-                <h4 className="font-semibold text-slate-900 mb-3">Direct Delivery to Ireland</h4>
-                <p className="text-slate-600">
-                  We deliver directly to your door anywhere in Ireland. Every delivery includes a comprehensive
-                  handover and training session. Our aftercare team supports customers across Ireland.
-                </p>
-              </div>
-              <div>
-                <h4 className="font-semibold text-slate-900 mb-3">Proven Track Record</h4>
-                <p className="text-slate-600">
-                  Incorporating the heritage of KPH Horseboxes and built in our Norfolk workshop,
-                  JTH is a name you can trust for quality, reliability, and value.
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
+
+      <TrustIndicators variant="alt" />
 
       {/* CTA Section */}
       <section className="py-20 md:py-32 bg-blue-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="font-display text-4xl md:text-5xl text-white mb-8 leading-[1.1]">
-            Ready to Experience the {modelName}?
+            Talk to us about the {modelName}
           </h2>
           <p className="text-xl text-blue-100 mb-12 max-w-3xl mx-auto">
-            Configure your perfect horsebox online or contact our team for a personal consultation.
+            Tell us what you carry and how you travel, and we will specify it with you.
             We deliver direct to Ireland with full handover training included.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-6">
             <Link href="/contact" className="btn-on-dark">
               Get a Quote
             </Link>
-            <a href="tel:01603552109" className="btn-on-dark-outline">
+            <a href="tel:+353872557015" className="btn-on-dark-outline">
               <Phone className="mr-2 w-5 h-5" />
-              Call 01603 552109
+              Call +353 87 255 7015
             </a>
           </div>
 

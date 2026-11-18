@@ -6,6 +6,9 @@ import Image from 'next/image'
 type HeroProps = {
   primarySrc: string
   fallbackSrc?: string
+  /** Describes the photograph. Every hero was "JTH Horsebox" until this
+   *  was added; pass something truer where the page knows what it shows. */
+  alt?: string
   children?: React.ReactNode
   className?: string
   overlay?: 'light' | 'dark' | 'gradient'
@@ -15,6 +18,7 @@ type HeroProps = {
 export default function Hero({ 
   primarySrc, 
   fallbackSrc, 
+  alt = 'JTH Horsebox',
   children, 
   className,
   overlay = 'gradient',
@@ -58,7 +62,7 @@ export default function Hero({
       {!failed && (
         <Image
           src={src}
-          alt="JTH Horsebox"
+          alt={alt}
           fill
           priority
           sizes="100vw"

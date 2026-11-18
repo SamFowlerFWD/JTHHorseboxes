@@ -52,7 +52,7 @@ const models = [
     subtitle: 'For everyday work',
     price: eurPrinciple,
     gbpBase: 19500,
-    description: 'Specified for everyday work: a short list of fittings, and the payload to show for it. Built by hand in Norfolk.',
+    description: 'Specified for everyday work: a short list of fittings, so more of the payload goes to the horse. Built by hand in Norfolk.',
     image: '/ireland/jth-principle-35-horsebox-green-rear-quarter-ireland.webp',
     features: [
       'Reinforced steel bulkhead',

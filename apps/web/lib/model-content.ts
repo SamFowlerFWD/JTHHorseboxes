@@ -14,7 +14,24 @@
  */
 
 export const modelContent: Record<string, {
-  title: string
+  /** Display name. data/pricing.json's name wins where the model is listed
+   *  there; this is the fallback. */
+  name: string
+  /** The whole <title>. The layout's "| JTH Horseboxes" suffix is not added. */
+  metaTitle: string
+  /** Meta description, without a price: the page appends "From £X + VAT,
+   *  body build only." for a model that has one, so the figure cannot drift
+   *  from data/pricing.json. Keep under about 120 characters. */
+  metaDescription: string
+  /** The heading over the introduction. */
+  headline: string
+  /** What sort of horsebox, where it is more than the weight: "crew cab",
+   *  "stallion". Shown with the weight above the model name in the <h1>. */
+  kind?: string
+  /** Questions that apply to this model only. Added to the standard set in
+   *  lib/model-faqs.ts, shown on the page and sent as structured data. */
+  faqs?: { question: string; answer: string; link?: { href: string; label: string } }[]
+  /** Shown under the model name in the hero, and in Product structured data. */
   description: string
   longDescription: string[]
   features: string[]
@@ -37,17 +54,19 @@ export const modelContent: Record<string, {
     role: string
     quote: string
   }
-  seoKeywords: string
   heroImage: string
 }> = {
   'professional-35': {
-    title: 'Professional 35 - Premium 3.5t Horsebox for Serious Competitors',
-    description: 'The JTH Professional 35 is the ultimate 3.5 tonne horsebox for professional riders and serious competitors. Premium features, luxury finish, advanced safety systems. British-built in Norfolk from £22,000.',
+    name: 'Professional 35',
+    metaTitle: 'Professional 35: 3.5 Tonne Competition Horsebox | JTH',
+    metaDescription: 'The Professional 35 is our full-specification 3.5 tonne horsebox: padded, fan-ventilated and driven on a car licence.',
+    headline: 'The full specification, for the rider who is out most weekends',
+    description: 'The full specification at 3.5 tonnes, for the rider who is out most weekends. Driven on a standard car licence, and built to order in Norfolk.',
     longDescription: [
-      'The Professional 35 represents the pinnacle of 3.5 tonne horsebox design and engineering. Built for professional riders, serious competitors, and discerning owners who demand the very best, this model combines luxury, performance, and practicality in a package that can be driven on a standard car licence.',
-      'Every Professional 35 is handcrafted at our Norfolk facility using the finest materials and components. The premium GRP construction ensures exceptional durability while keeping weight to a minimum, maximising your available payload for horses and equipment.',
-      'The living area in the Professional 35 sets new standards for the 3.5 tonne category. Premium upholstery, solid surface worktops, and thoughtful storage solutions create a comfortable environment for competition days. The horse area features our advanced safety systems including reinforced partitions, premium anti-slip flooring, and comprehensive CCTV monitoring.',
-      'Professional riders choose the Professional 35 because it delivers everything needed for successful competition without compromise. From the hydraulic ramp option to the solar power system, every feature has been carefully selected to enhance your equestrian lifestyle. This is more than just transport – it\'s your mobile base for achieving excellence.'
+      'The Professional 35 is the fuller of our two 3.5 tonne specifications, built for riders who compete through the season. It can be driven on a standard car licence (category B), whenever you passed your test.',
+      'The horse area is padded at the head, on the partition and on the top doors, with EVA wall matting up to five feet and a full aluminium bulkhead at the horse\'s head. An electric fan with a temperature and rain sensor keeps air moving, and escape doors give you a way out without passing the horse.',
+      'The groom\'s area has two bench seats with storage. A loading light and a reversing camera are fitted as standard, and the tie rings are adjustable.',
+      'Payload is up to 1 tonne, depending on the extras you choose. That carries one horse or two ponies with their kit. If you travel two horses, look at the Professional 45.',
     ],
     features: [
       'Head padding, partition padding, and top door padding',
@@ -69,7 +88,7 @@ export const modelContent: Record<string, {
       },
       weights: {
         'Gross Weight': '3,500kg',
-        'Payload': 'Minimum 1 tonne',
+        'Payload': 'Up to 1 tonne, depending on extras',
         'Horse Capacity': '1 horse or 2 ponies',
         'Licence': 'Category B (car licence)',
         'Warranty': '2 year build warranty',
@@ -83,14 +102,17 @@ export const modelContent: Record<string, {
       ]
     },
     gallery: ['01.webp', '02.webp', '03.webp', '04.webp', '05.webp'],
-    seoKeywords: '3.5t professional horsebox, Professional 35, premium 3.5 tonne horsebox, competition horsebox, luxury horsebox, British horsebox manufacturer, best 3.5t horsebox UK, professional horse transport',
     heroImage: '/models/professional-35/01.webp'
   },
   'principle-35': {
-    title: 'Principle 35 - Essential Quality 3.5t Horsebox',
-    description: 'The JTH Principle 35 is specified for everyday work: a short list of fittings, and the payload to show for it. British built 3.5 tonne horsebox from £19,500 + VAT.',
+    name: 'Principle 35',
+    metaTitle: 'Principle 35: 3.5 Tonne Horsebox Built to Save Weight | JTH',
+    metaDescription: 'The Principle 35 keeps its specification short to save weight: a 3.5 tonne horsebox driven on a car licence.',
+    headline: 'A short list of fittings, so more of the payload goes to the horse',
+    description: 'The Principle 35 is specified for everyday work: a short list of fittings, so more of the payload goes to the horse. Driven on a standard car licence, and built to order in Norfolk.',
     longDescription: [
-      'The Principle 35 carries a shorter specification, which keeps the payload high and the price down. It draws on both the KPH Aeos QV 35 and the JTH 3.5 tonne range.',
+      'The Principle 35 carries a shorter specification, which keeps the weight and the price down. It draws on both the KPH Aeos QV 35 and the JTH 3.5 tonne range.',
+      'Payload is up to 1 tonne, depending on the extras you choose. That carries one horse or two ponies with their kit, and every extra you add comes off it.',
       'The bespoke design allows us to tailor the horse area length and breast bar height specifically for you. In the groom\'s area you\'ll find an extra wide rear groom\'s door, long seat and internal saddle racks and bridle cups.',
       'Customers can add items from a comprehensive list of colours and extras. 12 month warranty included. For the more advanced specification, see the JTH Professional 35.'
     ],
@@ -129,7 +151,7 @@ export const modelContent: Record<string, {
       },
       weights: {
         'Gross Weight': '3,500kg',
-        'Payload': '1.1 tonnes on average',
+        'Payload': 'Up to 1 tonne, depending on extras',
         'Horse Capacity': '1 horse or 2 ponies',
         'Licence': 'Category B (car licence)',
         'Warranty': '1 year build warranty',
@@ -143,11 +165,14 @@ export const modelContent: Record<string, {
       ]
     },
     gallery: ['01.webp', '02.webp', '03.webp', '04.webp'],
-    seoKeywords: '3.5t horsebox, value horsebox, Principle 35, affordable horsebox, British horsebox, 3.5 tonne horsebox for sale',
     heroImage: '/models/principle-35/01.webp'
   },
   'progeny-35': {
-    title: 'Progeny 35 - Crew Cab 3.5t Horsebox with Up to 7 Seats',
+    name: 'Progeny 35',
+    metaTitle: 'Progeny 35: 3.5 Tonne Crew Cab Horsebox, 7 Seats | JTH',
+    metaDescription: 'The Progeny 35 is a crew cab horsebox seating up to 7. At 3.5 tonnes its payload is minimal; we recommend the Progeny 45.',
+    headline: 'Seats for up to seven, and what that costs in payload',
+    kind: 'crew cab',
     // Payload and horse capacity corrected 17 Nov 2026 (Sam): the 1,200kg and
     // "2 horses" previously stated were wrong, and the real payload is far
     // less. No figure is published until one is weighed; the advice is that
@@ -155,7 +180,7 @@ export const modelContent: Record<string, {
     description: 'The JTH Progeny 35 is a crew cab horsebox with up to 7 seats. At 3.5 tonnes the crew cab leaves minimal payload, so for horses and a full crew we recommend the Progeny 45.',
     longDescription: [
       'The Progeny 35 is our crew cab horsebox, with seating for up to 7: 2-3 in the front and up to 4 in the rear crew cab.',
-      'Building on the Professional 35 platform, the Progeny adds a full crew cab with premium materials throughout, advanced technology features, and bespoke customisation options.',
+      'It builds on the Professional 35, adding a rear crew cab that seats up to four.',
       'Be clear about payload before you choose it. The crew cab, its seats and the people in them take weight that a 3.5 tonne horsebox cannot spare, so the Progeny 35 leaves minimal payload for horses and kit. It can be built, but it is really a 4.5 tonne horsebox: if you will travel horses with a full crew, the Progeny 45 is the one we recommend.'
     ],
     payloadAdvice: 'At 3.5 tonnes the crew cab leaves minimal payload. The Progeny 35 can be built, but for horses and a full crew we recommend the Progeny 45.',
@@ -166,7 +191,7 @@ export const modelContent: Record<string, {
       'Premium leather upholstery',
       'Day living as standard',
       'Premium paint and graphics',
-      'CCTV monitoring system',
+      'Reversing camera and horse area camera',
       'Hydraulic ramp option'
     ],
     specifications: {
@@ -184,20 +209,28 @@ export const modelContent: Record<string, {
         'Seating': 'Up to 7 (2-3 front + up to 4 rear crew cab)'
       },
       safety: [
-        'Advanced CCTV system',
+        'Reversing camera and horse area camera',
         'Emergency exit doors',
         'Premium anti-slip flooring',
         'LED lighting throughout',
-        'Reinforced construction',
-        'GPS tracking system'
+        'Reinforced construction'
       ]
     },
     gallery: ['01.webp', '02.webp', '03.webp', '04.webp', '05.webp'],
-    seoKeywords: '3.5t crew cab horsebox, Progeny 35, crew cab horsebox 7 seats, premium horsebox, top specification horsebox, best 3.5 tonne horsebox, team horsebox',
     heroImage: '/models/progeny-35/01.webp'
   },
   'aeos-edge-45': {
-    title: 'Aeos Edge 45 - Compact 4.5t Horsebox with Generous Payload',
+    name: 'Aeos Edge 45',
+    metaTitle: 'Aeos Edge 45: Compact 4.5 Tonne Horsebox for 2 Horses | JTH',
+    metaDescription: 'The Aeos Edge 45 is a compact 4.5 tonne horsebox stalled for two large horses, with air suspension and about 1.8 tonnes of payload.',
+    headline: 'A compact 4.5 tonne box for two large horses',
+    faqs: [
+      {
+        question: 'Is there a stallion version of the Aeos Edge 45?',
+        answer: 'Yes. The Aeos Edge ST 45 has a fixed stallion stall partition with padding, where the Edge 45 has a sliding partition with padding and a skirt. Both are stalled for two large horses, rear facing.',
+        link: { href: '/models/aeos-edge-st-45', label: 'See the Aeos Edge ST 45' },
+      },
+    ],
     description: 'The Aeos Edge 45 is a compact 4.5 tonne horsebox with a generous payload of approximately 1.8 tonnes. Stalled for 2 large horses with adjustable air suspension. British-built in Norfolk.',
     longDescription: [
       'The Aeos Edge 45 is a compact horsebox with a generous payload. Stalled for two large horses (rear facing) with adjustable air suspension for added stability.',
@@ -262,11 +295,19 @@ export const modelContent: Record<string, {
       ]
     },
     gallery: ['hero.jpg', 'blue-front.jpg', 'layout.jpg'],
-    seoKeywords: '4.5t horsebox, Aeos Edge 45, compact 4.5 tonne horsebox, generous payload horsebox, air suspension horsebox, British horsebox, Norfolk horsebox',
     heroImage: '/models/aeos-edge-45/hero.jpg'
   },
   'aeos-freedom-45': {
-    title: 'Aeos Freedom 45 - Multipurpose 4.5t Horsebox with Day Living',
+    name: 'Aeos Freedom 45',
+    metaTitle: 'Aeos Freedom 45: 4.5 Tonne Horsebox with Day Living | JTH',
+    metaDescription: 'The Aeos Freedom 45 is a 4.5 tonne horsebox for two large horses with a separate day living area, single bed and about 1.6 tonnes of payload.',
+    headline: 'Day living and a bed, in a compact 4.5 tonne horsebox',
+    faqs: [
+      {
+        question: 'Can you stay overnight in the Aeos Freedom 45?',
+        answer: 'Yes. The living area has a long seat that makes a single bed, a wardrobe with two large overhead lockers, a sink, a two-burner glass hob, cold water from a 95 litre tank and a portable toilet stored under the seat. Auxiliary power charges from solar and from the engine, and there is a 240 volt hook-up.',
+      },
+    ],
     description: 'The Aeos Freedom 45 is a new 4.5 tonne multipurpose horsebox with separate day living area, single bed, and large payload of approximately 1.6 tonnes. Stalled for 2 large horses.',
     longDescription: [
       'The latest addition to the Aeos range, evolved from the Aeos Hybrid (our best selling horsebox). The Freedom 45 works equally well across many disciplines.',
@@ -341,11 +382,19 @@ export const modelContent: Record<string, {
       ]
     },
     gallery: ['01.webp', '02.webp', '03.webp', '04.webp'],
-    seoKeywords: '4.5t horsebox with living, Aeos Freedom 45, multipurpose horsebox, day living horsebox, 4.5 tonne horsebox bed, weekend horsebox, Aeos horsebox UK',
     heroImage: '/models/aeos-freedom-45/01.webp'
   },
   'aeos-discovery-45': {
-    title: 'Aeos Discovery 45 - Luxury Living 4.5t Horsebox',
+    name: 'Aeos Discovery 45',
+    metaTitle: 'Aeos Discovery 45: 4.5 Tonne Horsebox with Living | JTH',
+    metaDescription: 'The Aeos Discovery 45 is a 4.5 tonne horsebox with full living: double bed, shower, toilet, fridge and hob, for two large horses.',
+    headline: 'Apartment-style living, for longer stays away',
+    faqs: [
+      {
+        question: 'What living does the Aeos Discovery 45 have?',
+        answer: 'Seats that convert to a double bed, a shower and swivel toilet, hot and cold water from a 95 litre tank, a 60 litre fridge, a two-burner glass hob and sink, a wardrobe and a flat screen TV. Power comes from a 150Ah lithium battery with solar charging, and there is a 240 volt hook-up.',
+      },
+    ],
     description: 'The spectacular Aeos Discovery 45 combines the features of a motorhome with a horsebox. New design, new materials and a new level of luxury. 7.37m overall length with approx. 1.4 tonne payload.',
     longDescription: [
       'The spectacular Aeos Discovery 45 horsebox is here! New design, new materials and a new level of luxury, combining the features of a motorhome with a horsebox.',
@@ -435,11 +484,21 @@ export const modelContent: Record<string, {
       ]
     },
     gallery: ['01.webp', '02.webp', '03.webp', '04.webp', '05.webp', '06.webp'],
-    seoKeywords: '4.5t luxury horsebox, Aeos Discovery 45, luxury living horsebox, motorhome horsebox, 4.5 tonne horsebox shower toilet, premium horsebox UK, Aeos horsebox, horsebox with living area',
     heroImage: '/models/aeos-discovery-45/01.webp'
   },
   'aeos-edge-st-45': {
-    title: 'Aeos Edge ST 45 - Stallion 4.5t Horsebox',
+    name: 'Aeos Edge ST 45',
+    metaTitle: 'Aeos Edge ST 45: 4.5 Tonne Stallion Horsebox | JTH',
+    metaDescription: 'The Aeos Edge ST 45 is a compact 4.5 tonne horsebox with a fixed, padded stallion partition and air suspension.',
+    headline: 'The Edge 45, built around a fixed stallion partition',
+    kind: 'stallion',
+    faqs: [
+      {
+        question: 'What is the difference between the Aeos Edge ST 45 and the Edge 45?',
+        answer: 'The partition. The Edge ST 45 has a fixed stallion stall partition with padding; the Edge 45 has a sliding partition with padding and a skirt. Both are stalled for two large horses, rear facing.',
+        link: { href: '/models/aeos-edge-45', label: 'See the Aeos Edge 45' },
+      },
+    ],
     description: 'The Aeos Edge ST 45 is a compact 4.5 tonne stallion stall horsebox with a generous payload of approximately 1.7 tonnes. Fixed stallion partition with padding.',
     longDescription: [
       'The Aeos Edge ST 45 is a compact 4.5 tonne stallion stall horsebox with a generous payload. Stalled for two large horses (rear facing) with adjustable air suspension.',
@@ -503,11 +562,19 @@ export const modelContent: Record<string, {
       ]
     },
     gallery: ['hero.jpg', 'layout.jpg'],
-    seoKeywords: '4.5t stallion horsebox, Aeos Edge ST 45, stallion transport horsebox, fixed partition horsebox, stallion stall horsebox UK',
     heroImage: '/models/aeos-edge-st-45/hero.jpg'
   },
   'aeos-discovery-72': {
-    title: 'Aeos Discovery 72 - Flagship Luxury Living 7.2t Horsebox',
+    name: 'Aeos Discovery 72',
+    metaTitle: 'Aeos Discovery 72: 7.2 Tonne Horsebox with Living | JTH',
+    metaDescription: 'The Aeos Discovery 72 is a 7.2 tonne horsebox with a 3 tonne payload and full living: double bed, shower, fridge and TV.',
+    headline: '7.2 tonnes, with apartment-quality living quarters',
+    faqs: [
+      {
+        question: 'What living does the Aeos Discovery 72 have?',
+        answer: 'A double bed, a shower and swivel toilet, hot and cold water from a 95 litre tank, a 60 litre fridge, a two-burner glass hob and sink, a wardrobe and a flat screen TV. Power comes from a 150Ah lithium battery charged by a 410 watt solar panel, and there is a 240 volt hook-up.',
+      },
+    ],
     description: 'The flagship Aeos Discovery 72 horsebox — combining the best features of a motorhome and a horsebox with a 3 tonne payload.',
     longDescription: [
       'The flagship Aeos Discovery 72 horsebox — combining the best features of a motorhome and a horsebox with a 3 tonne payload.',
@@ -608,14 +675,16 @@ export const modelContent: Record<string, {
     // confirms which box they are of — this page sells on the living quarters,
     // so it is thinner without them.
     gallery: ['04.webp', '05.webp', '08.webp'],
-    seoKeywords: '7.2t horsebox, 7.2 tonne horsebox, Aeos Discovery 72, luxury horsebox, 3 tonne payload horsebox, professional horsebox, motorhome horsebox',
     // hero.jpg in this folder is a 4.5t, not a 72 (confirmed by JTH,
     // 8 Nov 2026). 08.webp is badged "Discovery 72" on the body.
     heroImage: '/models/aeos-discovery-72/08.webp'
   },
   'jth-principle-45': {
-    title: 'JTH Principle 45 - 4.5t Horsebox | Four-Piece Back End | Norfolk',
-    description: 'JTH Principle 45 - 4.5 tonne horsebox with a four-piece back end, built in Norfolk from £28,950. Driven on a car licence with C1.',
+    name: 'JTH Principle 45',
+    metaTitle: 'JTH Principle 45: 4.5 Tonne Horsebox Built in Norfolk',
+    metaDescription: 'The JTH Principle 45 is a 4.5 tonne horsebox with a four-piece back end and 1,800kg of payload, for everyday work.',
+    headline: 'The 4.5 tonne box for everyday work, with a four-piece back end',
+    description: 'The Principle at 4.5 tonnes: a four-piece back end, and the payload that comes with the heavier chassis. Driven on a C1 licence, and built to order in Norfolk.',
     longDescription: [
       'The Principle 45 takes the Principle into the 4.5 tonne category, with our four-piece back end and the increased payload that comes with the heavier chassis.',
       'It suits riders who need the extra capacity for a longer day or a bigger pair of horses. The four-piece back end keeps access and maintenance straightforward.',
@@ -657,16 +726,18 @@ export const modelContent: Record<string, {
       ]
     },
     gallery: ['01.webp', '02.webp', '03.webp', '04.webp'],
-    seoKeywords: 'Principle 45 horsebox, 4.5t basic horsebox, 4.5 tonne entry level, affordable 4.5t horsebox, JTH Principle 45, 4 piece back end, British 4.5t horsebox, Norfolk horsebox builder',
     heroImage: '/models/jth-principle-45/01.webp'
   },
   'jth-professional-45': {
-    title: 'JTH Professional 45 - Premium 4.5t Horsebox | Included Extras | Norfolk',
-    description: 'JTH Professional 45 - Premium 4.5 tonne horsebox with metallic paint, reversing camera, climate control, and luxury features included. From £31,500. British-built in Norfolk.',
+    name: 'JTH Professional 45',
+    metaTitle: 'JTH Professional 45: 4.5 Tonne Competition Horsebox',
+    metaDescription: 'The JTH Professional 45 is a 4.5 tonne horsebox with metallic paint, reversing camera and climate control fan included.',
+    headline: 'The full Professional specification, at 4.5 tonnes',
+    description: 'The full Professional specification at 4.5 tonnes, with metallic paint, a reversing camera and a climate control roof fan included. Built to order in Norfolk.',
     longDescription: [
-      'The Professional 45 takes luxury to the next level with an extensive list of premium features included as standard. Metallic paint, reversing camera, climate control roof fan, and more.',
-      'Designed for professional riders who demand the best. Every Professional 45 includes features that competitors charge thousands extra for.',
-      'Built with meticulous attention to detail, this model combines luxury, performance, and practicality in the 4.5 tonne category.'
+      'The Professional 45 is the fuller specification at 4.5 tonnes. Metallic paint, a reversing camera and monitor, loading area lights and a climate control roof fan are included, not added as options.',
+      'The horse area is padded and lit with LEDs. There is a bench seat with storage, and an overhead shelf with hanging space.',
+      'The 4.5 tonne chassis gives a payload of 1,800kg. It is driven on a C1 licence.',
     ],
     features: [
       'Metallic paint included',
@@ -696,27 +767,35 @@ export const modelContent: Record<string, {
         'Chassis': 'Sourced to your requirements'
       },
       safety: [
-        'CCTV monitoring system',
+        'Reversing camera and horse area camera',
         'Emergency exit doors',
         'Premium anti-slip flooring',
         'Internal and external LED lighting',
         'Reinforced partitions',
         'Secure multi-point locks',
-        'Fire extinguisher and first aid',
-        'Reversing camera system'
+        'Fire extinguisher and first aid'
       ]
     },
     gallery: ['01.webp', '02.webp', '03.webp', '04.webp', '05.webp'],
-    seoKeywords: 'Professional 45 horsebox, premium 4.5t horsebox, luxury 4.5 tonne, JTH Professional 45, metallic paint horsebox, reversing camera, climate control horsebox, professional competition horsebox',
     heroImage: '/models/jth-professional-45/01.webp'
   },
   'jth-progeny-45': {
-    title: 'JTH Progeny 45 - Crew Cab 4.5t Horsebox | Team Transport | Norfolk',
-    description: 'JTH Progeny 45 - Crew cab 4.5 tonne horsebox with single front seat and side windows. Optional external crew cab doors (£240 each). Perfect for teams from £36,500.',
+    name: 'JTH Progeny 45',
+    metaTitle: 'JTH Progeny 45: 4.5 Tonne Crew Cab Horsebox',
+    metaDescription: 'The JTH Progeny 45 is a crew cab 4.5 tonne horsebox: seats for the team, and 1,700kg of payload for two horses.',
+    headline: 'Crew cab seating, with the payload to carry horses as well',
+    kind: 'crew cab',
+    faqs: [
+      {
+        question: 'How many people does the JTH Progeny 45 seat?',
+        answer: 'The Progeny 45 seats 3 to 4 people.',
+      },
+    ],
+    description: 'A crew cab horsebox at 4.5 tonnes, where there is payload for the crew and the horses. Single front seat and side windows, with external crew cab doors as an option.',
     longDescription: [
-      'The Progeny 45 Crew Cab is designed for teams and families. With additional seating, side windows for visibility, and optional external crew cab doors.',
-      'Transport your entire team in comfort. The crew cab configuration provides extra seating while maintaining full horse transport capabilities.',
-      'Perfect for riding schools, competition teams, and families who need to transport both horses and passengers safely and comfortably.'
+      'The Progeny 45 is our crew cab horsebox at 4.5 tonnes, for teams and families who travel together.',
+      'The crew cab has a single front seat and side windows, with external crew cab doors available as an option on either side.',
+      'A crew cab and the people in it are weight. At 4.5 tonnes the Progeny has a payload of 1,700kg and is stalled for two horses, which is why we recommend it over the Progeny 35 for anyone carrying horses with a full crew. It is driven on a C1 licence.',
     ],
     features: [
       'Crew cab configuration',
@@ -755,12 +834,14 @@ export const modelContent: Record<string, {
       ]
     },
     gallery: ['01.webp', '02.webp', '03.webp', '04.webp'],
-    seoKeywords: 'Progeny 45 horsebox, crew cab horsebox, 4.5t team horsebox, JTH Progeny 45, crew cab horse transport, family horsebox, side windows horsebox, external doors option',
     heroImage: '/models/jth-progeny-45/01.webp'
   },
   'helios-75': {
-    title: 'Helios 75 - Premium 7.5 Tonne Horsebox',
-    description: 'The JTH Helios 75 is our flagship 7.5 tonne horsebox with luxury apartment-style living, 3 stalls, wet room, full kitchen, and premium specification throughout. British-built in Norfolk.',
+    name: 'Helios 75',
+    metaTitle: 'Helios 75: 7.5 Tonne Horsebox for 3 Horses with Living | JTH',
+    metaDescription: 'The Helios 75 is a 7.5 tonne horsebox with three stalls and full living: double bed, wet room with shower and toilet, kitchen and fridge.',
+    headline: 'Three stalls, a wet room and a kitchen, at 7.5 tonnes',
+    description: 'Our flagship 7.5 tonne horsebox: three stalls, with a wet room, a kitchen and a double bed in the luton.',
     longDescription: [
       'The Helios 75 is the ultimate horsebox for those who demand the very best. This flagship 7.5 tonne model combines apartment-quality living with professional horse transport capabilities, featuring a full wet room, kitchen, and generous living space.',
       'With accommodation for up to 3 horses and luxury living that includes a double bed in the luton, L-shaped seating, full shower/toilet wet room, hob, sink, fridge, and extensive storage — the Helios 75 is designed for extended stays at events and competitions.',
@@ -801,7 +882,6 @@ export const modelContent: Record<string, {
       ]
     },
     gallery: ['hero.jpg', 'layout.webp'],
-    seoKeywords: '7.5t horsebox, Helios 75, luxury horsebox, 3 horse horsebox, 7.5 tonne horsebox with living, premium horsebox, horsebox with shower, horsebox with kitchen',
     heroImage: '/models/helios-75/hero.jpg'
   },
 }

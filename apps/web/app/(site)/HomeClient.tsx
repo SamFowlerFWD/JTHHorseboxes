@@ -70,7 +70,7 @@ export default function HomeClient() {
       src: '/gallery/principle-02.webp',
       alt: 'JTH Principle - Detail View',
       title: 'Principle',
-      description: 'A short list of fittings, and the payload to show for it'
+      description: 'A short list of fittings, so more of the payload goes to the horse'
     },
     {
       src: '/gallery/progeny-02.webp',
@@ -131,7 +131,7 @@ export default function HomeClient() {
       priceNote: 'body build only · exc. VAT',
       images: ['/models/professional-35/02.webp', '/models/professional-35/03.webp', '/models/professional-35/01.webp'],
       features: [
-        { label: 'Payload', value: 'Minimum 1 tonne' },
+        { label: 'Payload', value: 'Up to 1 tonne, depending on extras' },
         { label: 'Horse Capacity', value: '1 horse or 2 ponies' },
         { label: 'Living', value: 'Premium specification' },
         { label: 'Warranty', value: '2 years structural' }
@@ -144,12 +144,12 @@ export default function HomeClient() {
       id: 'principle-35',
       title: 'Principle 35',
       subtitle: '3.5 Tonne · For everyday work',
-      description: 'A short list of fittings, and the payload to show for it.',
+      description: 'A short list of fittings, so more of the payload goes to the horse.',
       price: '£19,500',
       priceNote: 'body build only · exc. VAT',
       images: ['/models/principle-35/cover.webp', '/models/principle-35/02.webp', '/models/principle-35/03.webp', '/models/principle-35/01.webp'],
       features: [
-        { label: 'Payload', value: '1.1 tonnes on average' },
+        { label: 'Payload', value: 'Up to 1 tonne, depending on extras' },
         { label: 'Horse Capacity', value: '1 horse or 2 ponies' },
         { label: 'Living', value: "Fitted groom's area" },
         { label: 'Warranty', value: '12 months' }

@@ -8,7 +8,7 @@ import Schema, { generateBreadcrumbSchema, generateFAQSchema } from '@/component
 import PayloadChecker from '@/components/range/PayloadChecker'
 import RangeModelCards from '@/components/range/RangeModelCards'
 import RangeFaq, { overweightFaq, uprateFaq, type FaqItem } from '@/components/range/RangeFaq'
-import { loadRange, payloadSpan, formatKg, formatGBP, SOURCES } from '@/lib/range'
+import { loadRange, payloadSpan, payloadRangeText, formatKg, formatGBP, SOURCES } from '@/lib/range'
 
 /*
  * The page built to rank for "4.5 tonne horsebox(es)", and the answer to the
@@ -48,19 +48,18 @@ export default function FourPointFiveTonnePage() {
   const aeos = models.filter((m) => m.family === 'Aeos')
   const jth = models.filter((m) => m.family === 'JTH')
   const span = payloadSpan(models)
-  const lighterSpan = payloadSpan(lighter)
 
   const spanText = span ? `${formatKg(span.min)} to ${formatKg(span.max)}` : null
-  const lighterSpanText = lighterSpan
-    ? lighterSpan.min === lighterSpan.max ? formatKg(lighterSpan.min) : `${formatKg(lighterSpan.min)} to ${formatKg(lighterSpan.max)}`
-    : null
+  // "up to 1,000kg, depending on extras" for the 3.5 tonne range.
+  const lighterSpanText = payloadRangeText(lighter)
+  const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
   const jthFrom = Math.min(...jth.map((m) => m.priceGBP ?? Infinity))
 
   // The checker opens on the 4.5t box with the most payload and two horses,
   // the load that most often outgrows a 3.5 tonne box.
   const checkerBoxes = [...models, ...lighter]
     .filter((m) => m.payloadKg != null)
-    .map((m) => ({ slug: m.slug, name: m.name, payloadKg: m.payloadKg as number }))
+    .map((m) => ({ slug: m.slug, name: m.name, payloadKg: m.payloadKg as number, upTo: m.payloadUpTo }))
   const initialSlug = [...models].filter((m) => m.payloadKg != null).sort((a, b) => (b.payloadKg ?? 0) - (a.payloadKg ?? 0))[0]?.slug
 
   const faqs: FaqItem[] = [
@@ -101,12 +100,12 @@ export default function FourPointFiveTonnePage() {
     },
     {
       question: 'How many horses can a 4.5 tonne horsebox carry?',
-      answerText: `Most 4.5 tonne horseboxes are built for two horses, and payload is what makes two full-size horses realistic. ${spanText ? `Our 4.5 tonne boxes carry ${spanText}` : 'A 4.5 tonne box carries more'}${lighterSpanText ? `, against ${lighterSpanText} on our 3.5 tonne range` : ''}. Living, water and passengers all come out of the same figure, so check your own load.`,
+      answerText: `Most 4.5 tonne horseboxes are built for two horses, and payload is what makes two full-size horses realistic. ${spanText ? `Our 4.5 tonne boxes carry ${spanText}` : 'A 4.5 tonne box carries more'}${lighterSpanText ? `, where our 3.5 tonne range carries ${lighterSpanText}` : ''}. Living, water and passengers all come out of the same figure, so check your own load.`,
       answer: (
         <p>
           Most 4.5 tonne horseboxes are built for two horses, and payload is what makes two full-size horses realistic.{' '}
           {spanText ? <>Our 4.5 tonne boxes carry {spanText}</> : <>A 4.5 tonne box carries more</>}
-          {lighterSpanText ? <>, against {lighterSpanText} on our 3.5 tonne range</> : null}. Living, water and passengers all
+          {lighterSpanText ? <>, where our 3.5 tonne range carries {lighterSpanText}</> : null}. Living, water and passengers all
           come out of the same figure, so <a href="#payload" className={ext}>check your own load</a>.
         </p>
       ),
@@ -164,7 +163,7 @@ export default function FourPointFiveTonnePage() {
   const comparison: { label: string; light: string; heavy: string }[] = [
     { label: 'Maximum authorised mass', light: '3,500kg', heavy: '4,500kg' },
     { label: 'Licence', light: 'Category B, a standard car licence, whenever you passed', heavy: 'C1. Usually already held if you passed your car test before 1 January 1997' },
-    { label: 'Payload, our range', light: lighterSpanText ?? 'See each model', heavy: spanText ?? 'See each model' },
+    { label: 'Payload, our range', light: lighterSpanText ? sentenceCase(lighterSpanText) : 'See each model', heavy: spanText ?? 'See each model' },
     { label: 'Horses, typically', light: 'One horse, or two ponies', heavy: 'Two horses' },
     { label: '5% over the plate (DVSA warning limit)', light: '175kg', heavy: '225kg' },
     { label: 'Annual test, tachographs, operator licence', light: 'Rules as for a large van', heavy: 'Annual test for vehicles over 3,500kg; tachograph and operator licence rules can apply' },
@@ -203,7 +202,7 @@ export default function FourPointFiveTonnePage() {
                 <h2 className="font-display text-3xl md:text-4xl text-ink leading-[1.1]">Why riders move up from 3.5 tonnes</h2>
                 <p className="mt-6 text-lg text-slate-700 leading-relaxed">
                   Most people buy a 3.5 tonne horsebox for the licence, then find out about payload.
-                  {lighterSpanText ? <> Ours carry {lighterSpanText}</> : <> A 3.5 tonne box carries around a tonne</>}: one horse
+                  {lighterSpanText ? <> Ours carry {lighterSpanText}</> : <> A 3.5 tonne box carries a tonne at best</>}: one horse
                   and a day&apos;s kit, or two ponies. Add a second full-size horse, a full water tank and a passenger, and the
                   sums stop working, whoever built the box.
                 </p>
