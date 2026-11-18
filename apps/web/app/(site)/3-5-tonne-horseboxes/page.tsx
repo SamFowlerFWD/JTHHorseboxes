@@ -393,7 +393,7 @@ export default function ThreePointFiveTonnePage() {
                   box hides.
                 </p>
                 <p className="mt-5 text-lg text-slate-700 leading-relaxed">
-                  Kevin Parker, whose designs JTH acquired in 2025, has written at length on horsebox strength, ventilation
+                  <Link href="/authors/kevin-parker" className="text-blue-700 underline underline-offset-4 hover:text-blue-800">Kevin Parker</Link>, whose designs JTH acquired in 2025, has written at length on horsebox strength, ventilation
                   and ramp grip. Those articles are on this site to read before you talk to anyone, us included.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-4">

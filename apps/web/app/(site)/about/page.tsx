@@ -245,6 +245,11 @@ export default function AboutPage() {
                   The KPH range represents years of refinement and customer feedback, and we're proud
                   to carry this legacy forward while adding our own innovations to the designs.
                 </p>
+                <p className="mt-4">
+                  <Link href="/authors/kevin-parker" className="font-medium text-blue-700 underline underline-offset-4 hover:text-blue-800">
+                    Read Kevin Parker&apos;s articles on payload and safety
+                  </Link>
+                </p>
               </div>
 
               <div className="bg-slate-50 p-8">

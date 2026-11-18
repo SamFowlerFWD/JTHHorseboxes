@@ -50,6 +50,7 @@ function ukEntries(): Entry[] {
     { loc: `${UK_ORIGIN}/coat-x` },
     { loc: `${UK_ORIGIN}/contact` },
     { loc: `${UK_ORIGIN}/blog` },
+    { loc: `${UK_ORIGIN}/authors/kevin-parker` },
     ...posts,
     { loc: `${UK_ORIGIN}/privacy-policy` },
     { loc: `${UK_ORIGIN}/terms-conditions` },

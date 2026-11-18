@@ -371,27 +371,48 @@ export function generateEventSchema(event: {
 export function generateArticleSchema(article: {
   headline: string
   description: string
-  datePublished: string
-  dateModified: string
-  image: string
-  author: string
-  publisher: string
+  /** The article's own address. */
+  url: string
+  datePublished?: string
+  dateModified?: string
+  /** Absolute image URL. */
+  image?: string
+  /** The category the article is filed under. */
+  section?: string
+  /** The person who wrote it. Without one, the company is the author. */
+  author?: { name: string; url: string; personId: string } | null
 }) {
+  // This used to name the company as author of every article, although each
+  // opens "Written by Kevin Parker", and gave the homepage as the page the
+  // article lives on. Both told search engines the wrong thing about who is
+  // speaking and where.
+  const organisation = {
+    "@type": "Organization",
+    "@id": "https://jthltd.co.uk/#organization",
+    "name": "J Taylor Horseboxes",
+    "url": "https://jthltd.co.uk"
+  }
+
   return {
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": article.headline,
     "description": article.description,
-    "image": article.image,
-    "datePublished": article.datePublished,
-    "dateModified": article.dateModified,
-    "author": {
-      "@type": "Organization",
-      "name": article.author
-    },
+    "inLanguage": "en-GB",
+    ...(article.image && { "image": [article.image] }),
+    ...(article.datePublished && { "datePublished": article.datePublished }),
+    ...(article.dateModified && { "dateModified": article.dateModified }),
+    ...(article.section && { "articleSection": article.section }),
+    "author": article.author
+      ? {
+          "@type": "Person",
+          "@id": article.author.personId,
+          "name": article.author.name,
+          "url": article.author.url
+        }
+      : organisation,
     "publisher": {
-      "@type": "Organization",
-      "name": article.publisher,
+      ...organisation,
       "logo": {
         "@type": "ImageObject",
         "url": "https://jthltd.co.uk/logo.png"
@@ -399,7 +420,33 @@ export function generateArticleSchema(article: {
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": "https://jthltd.co.uk"
+      "@id": article.url
+    }
+  }
+}
+
+/** An author's own page: who they are, and where else they publish. */
+export function generateProfilePageSchema(author: {
+  name: string
+  url: string
+  personId: string
+  summary: string
+  sameAs: string[]
+  knowsAbout: string[]
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "url": author.url,
+    "inLanguage": "en-GB",
+    "mainEntity": {
+      "@type": "Person",
+      "@id": author.personId,
+      "name": author.name,
+      "url": author.url,
+      "description": author.summary,
+      "knowsAbout": author.knowsAbout,
+      ...(author.sameAs.length > 0 && { "sameAs": author.sameAs })
     }
   }
 }
