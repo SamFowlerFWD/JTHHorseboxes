@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     default: 'Horsebox Builders in Norfolk | 3.5t & 4.5t Horseboxes | JTH',
     template: '%s | JTH Horseboxes'
   },
-  description: 'Horsebox builders in Beeston, Norfolk. 3.5, 4.5 and 7.2 tonne horseboxes, with payload and safety equipment published for every model. From £19,500 + VAT.',
+  description: 'Horsebox builders in Great Dunham, Norfolk. 3.5, 4.5 and 7.2 tonne horseboxes, with payload and safety equipment published for every model. From £19,500 + VAT.',
   authors: [{ name: 'J Taylor Horseboxes' }],
   creator: 'J Taylor Horseboxes',
   publisher: 'J Taylor Horseboxes',

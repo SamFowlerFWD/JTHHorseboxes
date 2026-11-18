@@ -11,7 +11,7 @@ type Variant = 'default' | 'alt'
 const FACTS = [
   {
     lead: 'Built in Norfolk',
-    detail: 'Every body is built at our workshop in Beeston.',
+    detail: 'Every body is built at our workshop in Great Dunham.',
   },
   {
     // KPH is what the business was called before James Taylor took it over

@@ -1,3 +1,5 @@
+import { WORKSHOP } from '@/lib/workshop'
+
 interface SchemaProps {
   schema: Record<string, any> | Record<string, any>[]
 }
@@ -23,6 +25,20 @@ export default function Schema({ schema }: SchemaProps) {
   )
 }
 
+/**
+ * The workshop address, laid out the way Royal Mail and Google write a
+ * village address: farm, road and village on the street line, the post town
+ * as the locality. One object, used by both schemas below.
+ */
+const workshopPostalAddress = {
+  "@type": "PostalAddress",
+  "streetAddress": `${WORKSHOP.street}, ${WORKSHOP.village}`,
+  "addressLocality": WORKSHOP.postTown,
+  "addressRegion": WORKSHOP.county,
+  "postalCode": WORKSHOP.postcode,
+  "addressCountry": "GB"
+}
+
 // Reusable schema generators
 export const organizationSchema = {
   "@context": "https://schema.org",
@@ -35,16 +51,12 @@ export const organizationSchema = {
   "url": "https://jthltd.co.uk",
   "logo": "https://jthltd.co.uk/logo.png",
   "image": "https://jthltd.co.uk/og-image.jpg",
-  "description": "Horsebox builders in Beeston, Norfolk. 3.5, 4.5, 7.2 and 7.5 tonne horseboxes, built to order in our own workshop. Formerly Kevin Parker Horseboxes (KPH).",
+  "description": "Horsebox builders in Great Dunham, Norfolk. 3.5, 4.5, 7.2 and 7.5 tonne horseboxes, built to order in our own workshop. Formerly Kevin Parker Horseboxes (KPH).",
   // No foundingDate: it said 2024, which fits neither account of how KPH
   // became JTH. Add it back when JTH confirms the date.
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Beeston",
-    "addressRegion": "Norfolk",
-    "addressCountry": "GB",
-    "postalCode": "NR12"
-  },
+  // Was "Beeston, NR12": the wrong village, with a postcode from a different
+  // Beeston north of Norwich. See lib/workshop.ts.
+  "address": workshopPostalAddress,
   "contactPoint": {
     "@type": "ContactPoint",
     "telephone": "+44-1603-552109",
@@ -67,12 +79,7 @@ export const localBusinessSchema = {
   "name": "J Taylor Horseboxes",
   // Was /showroom.jpg, a file that has never existed.
   "image": "https://jthltd.co.uk/og-image.jpg",
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Beeston",
-    "addressRegion": "Norfolk",
-    "addressCountry": "GB"
-  },
+  "address": workshopPostalAddress,
   "url": "https://jthltd.co.uk",
   "telephone": "+441603552109",
   "priceRange": "£££",
@@ -90,8 +97,10 @@ export const localBusinessSchema = {
     "@type": "GeoCircle",
     "geoMidpoint": {
       "@type": "GeoCoordinates",
-      "latitude": 52.7598,
-      "longitude": 1.2152
+      // Tucks Farm, as Google Maps places it. Was 52.7598, 1.2152, which is
+      // north of Norwich, about 18 miles from the workshop.
+      "latitude": WORKSHOP.latitude,
+      "longitude": WORKSHOP.longitude
     },
     "geoRadius": "300000"
   }
@@ -458,7 +467,7 @@ export const websiteSchema = {
   "@id": "https://jthltd.co.uk/#website",
   "url": "https://jthltd.co.uk",
   "name": "JTH Horseboxes",
-  "description": "Horsebox builders in Beeston, Norfolk: 3.5, 4.5, 7.2 and 7.5 tonne horseboxes, built to order",
+  "description": "Horsebox builders in Great Dunham, Norfolk: 3.5, 4.5, 7.2 and 7.5 tonne horseboxes, built to order",
   "publisher": {
     "@id": "https://jthltd.co.uk/#organization"
   },

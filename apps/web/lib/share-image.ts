@@ -14,7 +14,7 @@ export const SHARE_IMAGE = {
   url: '/og-image.jpg',
   width: 1200,
   height: 630,
-  alt: 'A JTH Principle 35 horsebox in light grey outside the workshop in Beeston, Norfolk',
+  alt: 'A JTH Principle 35 horsebox in light grey outside the workshop in Great Dunham, Norfolk',
 }
 
 /** The photograph at the head of the articles index and the author page. */

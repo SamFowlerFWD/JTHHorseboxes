@@ -15,6 +15,7 @@ import { modelContent as sharedModelContent, type ModelContent } from '@/lib/mod
 import { buildModelFaqs, type FaqModel } from '@/lib/model-faqs'
 import { grossWeightToKg, payloadIsUpTo, payloadToKg } from '@/lib/range'
 import { IE_HOME, IE_ORIGIN, IRELAND_MODEL_SLUGS, regionAlternates } from '@/lib/regions'
+import { WORKSHOP } from '@/lib/workshop'
 
 export const runtime = 'edge'
 
@@ -499,8 +500,9 @@ export default async function IrelandModelDetailPage({ params }: { params: { slu
                 <h3 className="text-white font-semibold mb-4">Norfolk Workshop</h3>
                 <p className="text-blue-100">
                   <MapPin className="inline w-4 h-4 mr-2" />
-                  J Taylor Horseboxes<br />
-                  Beeston, Norfolk<br />
+                  {WORKSHOP.name}<br />
+                  {WORKSHOP.street}<br />
+                  {WORKSHOP.village}, {WORKSHOP.county} {WORKSHOP.postcode}<br />
                   United Kingdom
                 </p>
               </div>

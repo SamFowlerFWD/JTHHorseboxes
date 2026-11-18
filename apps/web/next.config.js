@@ -83,6 +83,16 @@ const legacyRedirects = {
   // /showcase was a design demo, never in the nav, carrying stale payloads
   // and warranties that contradicted the model pages. Retired 2026-11-07.
   '/showcase': '/models',
+
+  // --- KPH-era addresses that other websites still link to ---
+  // None was in the WordPress sitemap at cutover, so the original map missed
+  // them, and each returned 404 here. Backlink data on 18 Nov 2026 showed a
+  // live link from another site to each one, all pointing at kphltd.co.uk.
+  // They start counting once kphltd.co.uk forwards path for path instead of
+  // serving the old site; see docs/OFFSITE_SEO_PLAN.md.
+  '/check-horsebox-floors': '/blog/horsebox-safety-checks',
+  '/coat-x-protective-coating': '/coat-x',
+  '/helios-7-5-tonne-horseboxes/helios-75': '/models/helios-75',
 }
 
 /**

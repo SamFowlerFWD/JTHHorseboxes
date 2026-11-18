@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Hero from '@/components/Hero'
 import Link from 'next/link'
 import { getRegionFromCookie } from '@/lib/configurator/region'
+import { WORKSHOP, WORKSHOP_DIRECTIONS_URL } from '@/lib/workshop'
 
 const SOCIAL_LINKS = {
   facebook: 'https://www.facebook.com/JTaylorHorseboxesLtd/',
@@ -262,13 +263,14 @@ export default function ContactPageClient() {
                     <div>
                       <h3 className="text-lg font-semibold text-slate-900 mb-2">Workshop Address</h3>
                       <p className="text-slate-600">
-                        J Taylor Horseboxes<br />
-                        Beeston<br />
-                        Norfolk<br />
-                        United Kingdom
+                        {WORKSHOP.name}<br />
+                        {WORKSHOP.street}<br />
+                        {WORKSHOP.village}<br />
+                        {WORKSHOP.postTown}, {WORKSHOP.county}<br />
+                        {WORKSHOP.postcode}
                       </p>
                       <a
-                        href="https://maps.google.com/?q=J+Taylor+Horseboxes+Beeston+Norfolk"
+                        href={WORKSHOP_DIRECTIONS_URL}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-blue-700 hover:text-blue-800 font-semibold mt-2 inline-flex items-center"

@@ -10,6 +10,7 @@ import TrustIndicators from '@/components/TrustIndicators'
 import Link from 'next/link'
 import Image from 'next/image'
 import { modelImageAlt } from '@/lib/model-images'
+import { WORKSHOP_ADDRESS_LINE } from '@/lib/workshop'
 
 // What is true of which model is on the Wording sheet of the master spec
 // sheet (rows 27 and 28). Until JTH signs those off, the two lines that
@@ -229,7 +230,7 @@ export default function HomeClient() {
         // The page's only <h1>. "Horsebox builders" is the trade people search
         // for before they know a maker's name.
         title="British Horsebox Builders"
-        subtitle="J Taylor Horseboxes, formerly KPH. Built to order in Beeston, Norfolk."
+        subtitle="J Taylor Horseboxes, formerly KPH. Built to order in Great Dunham, Norfolk."
         description="3.5, 4.5, 7.2 and 7.5 tonne horseboxes, built in our own workshop. From £19,500 + VAT for the body build."
         primaryCTA={{
           text: "See the horseboxes",
@@ -517,14 +518,14 @@ export default function HomeClient() {
             <div>
               <p className="mb-5 flex items-center gap-3 text-sm text-slate-400">
                 <span className="block h-px w-8 bg-brass" />
-                Beeston, Norfolk
+                Great Dunham, Norfolk
               </p>
               <h2 id="builders-heading" className="font-display text-3xl md:text-5xl text-white leading-[1.1]">
                 Horsebox builders, in one Norfolk workshop
               </h2>
               <p className="mt-8 text-lg text-slate-300 leading-relaxed">
                 J Taylor Horseboxes builds 3.5, 4.5, 7.2 and 7.5 tonne horseboxes to order. Every one is built by
-                our own team, in our own workshop in Beeston.
+                our own team, in our own workshop in Great Dunham.
               </p>
               <p className="mt-5 text-lg text-slate-300 leading-relaxed">
                 The business was Kevin Parker Horseboxes (KPH) until 2025, when James Taylor took it over and gave
@@ -575,7 +576,7 @@ export default function HomeClient() {
               <div className="border-b border-line p-6">
                 <dt className="text-sm text-slate-600">Where</dt>
                 <dd className="mt-1 text-lg text-ink">
-                  <address className="not-italic">J Taylor Horseboxes, Beeston, Norfolk</address>
+                  <address className="not-italic">{WORKSHOP_ADDRESS_LINE}</address>
                 </dd>
               </div>
               <div className="border-b border-line p-6">

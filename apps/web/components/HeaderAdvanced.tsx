@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
+import { WORKSHOP_ADDRESS_SHORT } from '@/lib/workshop'
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
 import {
   Menu,
@@ -579,7 +580,7 @@ export default function HeaderAdvanced() {
                         </a>
                         <div className="flex items-start gap-3 text-slate-600">
                           <MapPin className="w-4 h-4 mt-0.5" />
-                          <span className="text-sm">Beeston, Norfolk, UK</span>
+                          <span className="text-sm">{WORKSHOP_ADDRESS_SHORT}</span>
                         </div>
                       </div>
                     </div>

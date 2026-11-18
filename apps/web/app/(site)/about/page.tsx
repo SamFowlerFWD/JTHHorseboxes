@@ -24,10 +24,10 @@ import {
 export const metadata: Metadata = {
   // A whole title: the site template would add the brand a second time.
   title: { absolute: 'About J Taylor Horseboxes: Horsebox Builders in Norfolk' },
-  description: 'J Taylor Horseboxes is the business Kevin Parker ran as KPH, taken over by James Taylor in 2025. Meet the family team building horseboxes in Beeston, Norfolk.',
+  description: 'J Taylor Horseboxes is the business Kevin Parker ran as KPH, taken over by James Taylor in 2025. A family team building horseboxes in Great Dunham, Norfolk.',
   openGraph: {
     title: 'About J Taylor Horseboxes',
-    description: 'The family team building horseboxes in Beeston, Norfolk, in the business Kevin Parker ran as KPH.',
+    description: 'The family team building horseboxes in Great Dunham, Norfolk, in the business Kevin Parker ran as KPH.',
     type: 'website',
     url: 'https://jthltd.co.uk/about',
     images: [SHARE_IMAGE],
@@ -41,7 +41,7 @@ const breadcrumbs = [
 
 const serviceSchema = generateServiceSchema({
   name: 'Horsebox building',
-  description: 'Horseboxes from 3.5 to 7.5 tonnes, built to order in Beeston, Norfolk.',
+  description: 'Horseboxes from 3.5 to 7.5 tonnes, built to order in Great Dunham, Norfolk.',
   serviceType: 'Vehicle Manufacturing',
   areaServed: ['GB', 'IE']
 })
@@ -111,7 +111,7 @@ const team = [
 ]
 
 const stats = [
-  { value: 'British', label: 'Built', description: 'In Beeston, Norfolk' },
+  { value: 'British', label: 'Built', description: 'In Great Dunham, Norfolk' },
   { value: 'KPH', label: 'Until 2025', description: "Kevin Parker's designs" },
   { value: 'Family', label: 'Run', description: 'Personal service' },
   { value: 'Custom', label: 'Options', description: 'Built to your spec' }
@@ -178,7 +178,7 @@ export default function AboutPage() {
               <div className="fade-in-up">
                 <p className="mb-5 flex items-center gap-3 text-sm text-slate-500">
                   <span className="block h-px w-8 bg-brass" />
-                  Beeston, Norfolk
+                  Great Dunham, Norfolk
                 </p>
                 <h2 className="font-display text-4xl md:text-5xl text-ink leading-[1.1] mb-8">
                   Horsebox builders:
@@ -187,7 +187,7 @@ export default function AboutPage() {
                 <div className="w-28 h-[2px] bg-brass mb-8"></div>
                 <p className="text-lg text-slate-600 mb-6 leading-relaxed">
                   J Taylor Horseboxes builds horseboxes from 3.5 to 7.5 tonnes, to order, in our own
-                  workshop in Beeston, Norfolk.
+                  workshop in Great Dunham, Norfolk.
                 </p>
                 <p className="text-lg text-slate-600 mb-6 leading-relaxed">
                   The business was Kevin Parker Horseboxes (KPH). In 2025 James Taylor, who has built
@@ -353,7 +353,7 @@ export default function AboutPage() {
                     <CheckCircle className="w-5 h-5 text-brass mt-1 mr-4 flex-shrink-0" strokeWidth={1.5} />
                     <div>
                       <h3 className="text-lg font-semibold text-slate-900 mb-2">See It Being Built</h3>
-                      <p className="text-slate-600">Visit the workshop in Beeston and see a horsebox at every stage of its build.</p>
+                      <p className="text-slate-600">Visit the workshop in Great Dunham and see a horsebox at every stage of its build.</p>
                     </div>
                   </div>
                   <div className="flex items-start">
@@ -381,7 +381,7 @@ export default function AboutPage() {
                     <CheckCircle className="w-5 h-5 text-brass mt-1 mr-4 flex-shrink-0" strokeWidth={1.5} />
                     <div>
                       <h3 className="text-lg font-semibold text-slate-900 mb-2">British Built</h3>
-                      <p className="text-slate-600">Every horsebox is built at our workshop in Beeston, Norfolk, by our own team.</p>
+                      <p className="text-slate-600">Every horsebox is built at our workshop in Great Dunham, Norfolk, by our own team.</p>
                     </div>
                   </div>
                 </div>
@@ -406,7 +406,7 @@ export default function AboutPage() {
               Visit Our Norfolk Workshop
             </h2>
             <p className="text-xl text-blue-100 mb-12 max-w-3xl mx-auto">
-              Come and see our craftsmanship firsthand in Beeston, Norfolk.
+              Come and see our craftsmanship firsthand in Great Dunham, Norfolk.
               We'd love to show you around and discuss your horsebox requirements.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-6">
