@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Image from 'next/image'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useInView } from 'framer-motion'
 import useEmblaCarousel from 'embla-carousel-react'
 import { 
   ChevronLeft, 
@@ -20,6 +20,9 @@ import {
 
 interface GalleryImage {
   src: string
+  /** A small copy for the thumbnail strip. Without one the strip loads the
+   *  full photograph for a 96px tile. */
+  thumb?: string
   alt: string
   title?: string
   description?: string
@@ -72,6 +75,11 @@ export default function DissolveGallery({
   const [isPaused, setIsPaused] = useState(false)
   const [imageLoaded, setImageLoaded] = useState<boolean[]>(new Array(images.length).fill(false))
   const galleryRef = useRef<HTMLDivElement>(null)
+  // The gallery sits well down the homepage. It used to fetch its first
+  // three photographs the moment the page loaded, and a fourth every five
+  // seconds, competing with the hero image for the connection. Nothing is
+  // fetched now, and the slides do not advance, until it is nearly on screen.
+  const nearView = useInView(galleryRef, { once: true, margin: '400px' })
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
   
   // Embla carousel for thumbnails
@@ -83,6 +91,7 @@ export default function DissolveGallery({
 
   // Preload the next 2 images relative to current index
   useEffect(() => {
+    if (!nearView) return
     const indicesToPreload = [
       currentIndex,
       (currentIndex + 1) % images.length,
@@ -102,12 +111,12 @@ export default function DissolveGallery({
         }
       }
     })
-  }, [currentIndex, images, imageLoaded])
+  }, [currentIndex, images, imageLoaded, nearView])
 
   // Auto-play functionality. Reading an open hotspot holds the slide: having
   // the image change out from under a tapped detail is worse than a pause.
   useEffect(() => {
-    if (autoPlay && !isPaused && !isFullscreen && openHotspot === null) {
+    if (autoPlay && nearView && !isPaused && !isFullscreen && openHotspot === null) {
       intervalRef.current = setInterval(() => {
         handleNext()
       }, autoPlayInterval)
@@ -118,7 +127,7 @@ export default function DissolveGallery({
         clearInterval(intervalRef.current)
       }
     }
-  }, [currentIndex, autoPlay, autoPlayInterval, isPaused, isFullscreen, openHotspot])
+  }, [currentIndex, autoPlay, autoPlayInterval, isPaused, isFullscreen, openHotspot, nearView])
 
   // Keyboard navigation
   useEffect(() => {
@@ -264,7 +273,6 @@ export default function DissolveGallery({
                   alt={currentImage.alt}
                   fill
                   quality={95}
-                  priority={currentIndex === 0}
                   className={`object-contain transition-transform duration-300 ${
                     isZoomed ? 'cursor-move' : 'cursor-pointer'
                   }`}
@@ -487,7 +495,7 @@ export default function DissolveGallery({
                     whileTap={{ scale: 0.95 }}
                   >
                     <Image
-                      src={image.src}
+                      src={image.thumb ?? image.src}
                       alt={`Thumbnail ${index + 1}`}
                       fill
                       quality={50}

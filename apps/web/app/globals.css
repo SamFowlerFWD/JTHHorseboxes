@@ -401,7 +401,16 @@ html {
 }
 
 .animate-slideUp {
-  animation: slideUp 0.8s ease-out;
+  /* `both`: an element with an animation-delay holds the first frame until
+     it starts. Without it the element was drawn in place, vanished when the
+     delay ran out, and then faded in. */
+  animation: slideUp 0.8s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slideUp {
+    animation: none;
+  }
 }
 
 @keyframes slideUp {

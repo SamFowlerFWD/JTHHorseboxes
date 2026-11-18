@@ -63,54 +63,63 @@ export default function HomeClient() {
   const galleryImages = [
     {
       src: '/gallery/principle-01.webp',
+      thumb: '/gallery/thumbs/principle-01.webp',
       alt: 'JTH Principle horsebox in blue, front three-quarter view on a country lane',
       title: 'Principle',
       description: 'The box that goes out every weekend of the season'
     },
     {
       src: '/gallery/progeny-01.webp',
+      thumb: '/gallery/thumbs/progeny-01.webp',
       alt: 'Black quilted crew cab seats embroidered with the JTH Progeny name',
       title: 'Progeny',
       description: 'Crew cab seating for up to seven'
     },
     {
       src: '/gallery/freedom-01.webp',
+      thumb: '/gallery/thumbs/freedom-01.webp',
       alt: 'Aeos Freedom 45 horsebox in silver and black, side view beside a field',
       title: 'Aeos Freedom 45',
       description: 'The weekender, with a family-friendly layout'
     },
     {
       src: '/gallery/discovery45-01.webp',
+      thumb: '/gallery/thumbs/discovery45-01.webp',
       alt: 'Aeos Discovery 45 horsebox in blue, front three-quarter view',
       title: 'Aeos Discovery 45',
       description: 'Apartment-style living for longer stays away'
     },
     {
       src: '/gallery/discovery72-01.webp',
+      thumb: '/gallery/thumbs/discovery72-01.webp',
       alt: 'Aeos Discovery 72 horsebox in pale green with the side ramp lowered',
       title: 'Aeos Discovery 72',
       description: '7.2 tonnes, with living'
     },
     {
       src: '/gallery/professional-02.webp',
+      thumb: '/gallery/thumbs/professional-02.webp',
       alt: 'JTH Professional horsebox in dark green, front view',
       title: 'Professional',
       description: 'The full specification at 3.5 tonnes'
     },
     {
       src: '/gallery/principle-02.webp',
+      thumb: '/gallery/thumbs/principle-02.webp',
       alt: 'JTH Principle horsebox in red, front three-quarter view in a yard',
       title: 'Principle',
       description: 'A short list of fittings, so more of the payload goes to the horse'
     },
     {
       src: '/gallery/progeny-02.webp',
+      thumb: '/gallery/thumbs/progeny-02.webp',
       alt: 'Inside a JTH Progeny, looking past a quilted seat to the side windows',
       title: 'Progeny',
       description: 'Inside the Progeny'
     },
     {
       src: '/gallery/discovery45-02.webp',
+      thumb: '/gallery/thumbs/discovery45-02.webp',
       alt: 'Living area of an Aeos Discovery 45, with a wood-effect floor, overhead lockers and green seating',
       title: 'Aeos Discovery 45',
       description: 'The living area'

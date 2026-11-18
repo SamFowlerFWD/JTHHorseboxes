@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from 'react'
-import { motion, useScroll, useTransform, AnimatePresence, useInView, Variants } from 'framer-motion'
+import { motion, useScroll, useTransform, AnimatePresence, Variants } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ChevronDown, Play, Volume2, VolumeX } from 'lucide-react'
@@ -67,7 +67,6 @@ export default function HeroAdvanced({
   const [isPlaying, setIsPlaying] = useState(autoplay)
   const containerRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
-  const isInView = useInView(containerRef, { once: false, amount: 0.3 })
   
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -168,7 +167,11 @@ export default function HeroAdvanced({
         className="absolute inset-0 w-full h-full"
         style={{ y, scale }}
       >
-        <AnimatePresence mode="wait">
+        {/* initial={false}: the first photograph is in the HTML at full
+            opacity. It used to be sent at opacity 0 and faded in once the
+            JavaScript had loaded, which on a phone put seven seconds between
+            the image arriving and anyone seeing it. Later slides still fade. */}
+        <AnimatePresence mode="wait" initial={false}>
           {media.map((item, index) => (
             index === currentMediaIndex && (
               <motion.div
@@ -218,37 +221,26 @@ export default function HeroAdvanced({
       <div className="relative z-10 h-full flex flex-col justify-center px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto w-full">
           {children || (
-            <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              animate={isInView ? "visible" : "hidden"}
-              className="max-w-5xl pt-32"
-            >
+            /* The heading, line and buttons rise in with CSS, which starts
+               with the first paint. They were driven by JavaScript and so
+               stayed invisible until it had loaded. */
+            <div className="max-w-5xl pt-32">
 
               {/* Title */}
-              <motion.h1 
-                variants={itemVariants}
-                className="text-fluid-5xl md:text-fluid-7xl font-light text-white mb-6 leading-tight"
-              >
+              <h1 className="text-fluid-5xl md:text-fluid-7xl font-light text-white mb-6 leading-tight animate-slideUp">
                 {title}
                 {subtitle && (
                   <span className="block text-amber-400 mt-2 text-2xl md:text-3xl">{subtitle}</span>
                 )}
-              </motion.h1>
+              </h1>
 
               {/* Description */}
-              <motion.p 
-                variants={itemVariants}
-                className="text-fluid-lg md:text-fluid-xl text-slate-200 mb-12 max-w-3xl font-light leading-relaxed"
-              >
+              <p className="text-fluid-lg md:text-fluid-xl text-slate-200 mb-12 max-w-3xl font-light leading-relaxed animate-slideUp animation-delay-200">
                 {description}
-              </motion.p>
+              </p>
 
               {/* CTAs */}
-              <motion.div 
-                variants={itemVariants}
-                className="flex flex-wrap items-center gap-4"
-              >
+              <div className="flex flex-wrap items-center gap-4 animate-slideUp animation-delay-400">
                 {primaryCTA && (
                   <Link href={primaryCTA.href}>
                     <motion.button
@@ -277,7 +269,7 @@ export default function HeroAdvanced({
                     </motion.button>
                   </Link>
                 )}
-              </motion.div>
+              </div>
 
               {/* Media Controls (for video) */}
               {media.some(m => m.type === 'video') && (
@@ -306,7 +298,7 @@ export default function HeroAdvanced({
                   </motion.button>
                 </motion.div>
               )}
-            </motion.div>
+            </div>
           )}
         </div>
       </div>

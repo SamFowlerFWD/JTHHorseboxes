@@ -12,6 +12,8 @@
  *  - headings are renumbered. Most articles went h1 -> h3 -> h4 or
  *    h1 -> h4, which gives search engines and screen readers no outline.
  *    The levels an article uses are mapped, in order, onto h2, h3, h4;
+ *  - pictures whose files were never migrated are left out, so no article
+ *    shows a broken image;
  *  - links the migration flattened to /models are pointed at the page they
  *    name;
  *  - a few plain mentions ("3.5 tonnes") are linked, once each.
@@ -35,6 +37,41 @@ const key = (text: string) => plain(text).toLowerCase().replace(/[^a-z0-9]/g, ''
 function dropTitleHeading(html: string, title: string): string {
   const first = html.match(/^\s*<h([2-6])\b[^>]*>([\s\S]*?)<\/h\1>\s*/)
   return first && key(first[2]) === key(title) ? html.slice(first[0].length) : html
+}
+
+/**
+ * Pictures the articles point at that were never brought across from the
+ * old site. Each returns 404, so a reader saw a broken-image icon and the
+ * browser made a wasted request: sixteen of them, ten in the payloads
+ * article alone.
+ *
+ * They are left out of the page until the files are found. To restore one,
+ * put the file at this path under public/ and delete its line here.
+ */
+const MISSING_IMAGES = new Set([
+  '/images/blog/aeos-discovery-45-horse-area-protected-by-coat-x-300x169.webp',
+  '/images/blog/coat-x-seamless-protection-in-helios-horsebox-300x169.webp',
+  '/images/blog/equi-travel-safe-300x225.webp',
+  '/images/blog/coat-x-400-1-300x150.webp',
+  '/images/blog/amazing-coat-x-protective-coating-from-kph-1024x640.webp',
+  '/images/blog/aeos-discovery-72-horse-area.webp',
+  '/images/blog/horse-small.webp',
+  '/images/blog/fuel-small.webp',
+  '/images/blog/water-small.webp',
+  '/images/blog/saddle-small.webp',
+  '/images/blog/people-small.webp',
+  '/images/blog/hay-small.webp',
+  '/images/blog/shavings-small.webp',
+  '/images/blog/equipment-small.webp',
+  '/images/blog/axle-loading-3-5-and-4-5-tonne-1024x571.webp',
+  '/images/blog/axle-loading-for-7-5-tonnes-1024x534.webp',
+])
+
+function dropMissingImages(html: string): string {
+  return html
+    .replace(/<img\b[^>]*\bsrc="([^"]+)"[^>]*>/g, (tag, src: string) => (MISSING_IMAGES.has(src) ? '' : tag))
+    .replace(/<a\b[^>]*>\s*<\/a>/g, '')
+    .replace(/<(p|figure|div)>\s*<\/\1>/g, '')
 }
 
 function renumberHeadings(source: string): string {
@@ -113,6 +150,7 @@ export function prepareArticleHtml(
 ): string {
   let html = stripByline(content)
   html = dropTitleHeading(html, options.title)
+  html = dropMissingImages(html)
   html = renumberHeadings(html)
   html = repointLinks(html, options.repoint)
   html = addInlineLinks(html, options.inline)
