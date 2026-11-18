@@ -6,8 +6,8 @@ Nothing in this plan has been done on JTH's behalf. Each item needs someone with
 
 ## The short version
 
-1. **Use one workshop address everywhere.** It is Tucks Farm, Beeston Road, Great Dunham, King's Lynn PE32 2LX, confirmed on 18 November. Six different addresses for JTH are in circulation, and JTH's own Google profile sends customers to the next village.
-2. **Remove the "Permanently closed" duplicate on Google Maps**, then fill in the real profile and ask customers for reviews. JTH has 5 Google reviews. The two businesses beside it in Google's map results have 23 and 31, and four of the named rivals have 27 to 65.
+1. **Use one workshop address everywhere.** It is Tucks Farm, Beeston Road, Great Dunham, King's Lynn PE32 2LX, confirmed on 18 November. Six different addresses for JTH are in circulation, and until 18 November JTH's own Google profile sent customers to the next village. The website and the Google profile both carry the right address now.
+2. **Remove the "Permanently closed" duplicate on Google Maps** (reported to Google on 18 November; awaiting its review), then fill in the real profile and ask customers for reviews. JTH has 5 Google reviews. The two businesses beside it in Google's map results have 23 and 31, and four of the named rivals have 27 to 65.
 3. **Make kphltd.co.uk forward every page.** Only its homepage forwards today. Every other page still shows the old WordPress site.
 4. **Correct the seven listings that already exist**, then add the ones rivals have.
 5. **Earn links.** On the one measure available, only Bloomfields is clearly ahead of JTH, with about three times as many websites linking to it. Section 5 lists where its links come from and which of them JTH can get.
@@ -48,11 +48,11 @@ What was online on 18 November:
 
 | Where | Address it gives |
 |---|---|
-| Google Business Profile (the real one, which JTH manages) | Beeston, King's Lynn PE32 2ND. The pin is on The Street, Beeston |
+| Google Business Profile (the real one, which JTH manages) | Was Beeston, King's Lynn PE32 2ND, with the pin on The Street, Beeston. Changed to Tucks Farm on 18 November (see below) |
 | Bing | May House, The Street, King's Lynn. Category: "Pets" |
 | Thomson Local | Tucks Farm, Great Dunham, King's Lynn PE32 2LX. The right place, without the road |
 | Yell and Yardd | Hill Farm, Langham Road, Dereham NR19 2NR |
-| Google Maps, second listing | 24e Norwich Street, Dereham NR19 1BX. Marked "Permanently closed" |
+| Google Maps, second listing | 24e Norwich Street, Dereham NR19 1BX. Marked "Permanently closed". Reported as a duplicate on 18 November |
 | Facebook | Dereham |
 | jthltd.co.uk | "Beeston, Norfolk", with the postcode NR12 in its data for search engines. That postcode belongs to a different Beeston, north of Norwich. Changed to the Tucks Farm address on 18 November, not yet deployed |
 
@@ -60,7 +60,9 @@ What was online on 18 November:
 
 Three things follow:
 
-- **Google's pin is in the wrong village.** It sits on The Street in Beeston, about a mile and a half from Tucks Farm. Anyone following Google's directions to JTH arrives there today. Changing the address on the profile is the most important single fix in this plan. Google may ask for the profile to be verified again after an address change, usually by a short video of the premises and signage, and the profile can be hidden while that is pending. Do it on a day when someone at the workshop can film it.
+- **Google's pin was in the wrong village, and has been moved.** It sat on The Street in Beeston, about a mile and a half from Tucks Farm, so anyone following Google's directions to JTH arrived there. On 18 November the address on the profile was changed to Tucks Farm, Beeston Road, Great Dunham, King's Lynn PE32 2LX. Google could not find that address by itself, so the pin was placed by hand on the farm buildings beside Google's own "Tucks Farm" marker on Beeston Road. Google approved the change within a few minutes and did not ask for the profile to be verified again. For the first few hours Google wrote the address with a second "Beeston" in it and headed the profile "Horse transport supplier in Beeston, England". By the evening both had gone: Google Search and Google Maps show "Tucks Farm, Beeston Rd, Great Dunham, King's Lynn PE32 2LX", and the heading reads "Horse transport supplier in England". Two things to check:
+  - **The pin.** If the workshop is in a different building on the farm, move the pin onto it: Edit profile, Location, Adjust.
+  - **Verification.** Google can still ask for a profile to be verified again some days after an address change, usually by a short video of the premises and signage, and it can hide the profile until that is done. If the request comes, someone at the workshop needs to film it promptly.
 - **The website's wording.** The site said the workshop was in Beeston in 18 places: "built to order in Beeston", "our workshop in Beeston". Tucks Farm is on Beeston Road but in the parish of Great Dunham, so the wording now says Great Dunham (Sam's decision, 18 November). Use Great Dunham on every profile and listing too.
 - **A planning application to check.** Breckland Council received an outline application in July 2023 (3PL/2023/0725/O) to demolish the Tucks Farm house and its outbuildings and build two houses. Its outcome was not looked up, and it may not touch the workshop. If JTH expects to move, say so before this address goes onto a dozen listings.
 
@@ -70,7 +72,9 @@ Use one phone number as well. The site and Google give 01603 552109. The main Fa
 
 Google Maps has a second, unclaimed listing called "J. Taylor Horseboxes Ltd" at the registered office, marked "Permanently closed". It appears under the real profile in map searches near Dereham, and on its own when someone searches the company's full legal name.
 
-To remove it: open that listing while signed in to the Google account that manages the real profile, choose "Suggest an edit", then "Close or remove", then "Duplicate of another place", and pick the real profile. Do not claim it. Claiming creates a second profile to look after.
+It was reported to Google on 18 November from the account that manages the real profile: "Suggest an edit", "Operating status changed", "Duplicate of another place", with "J.Taylor Horseboxes LTD (JTH)" at Tucks Farm picked as the right location. Google replied that it will email when the suggestion has been reviewed. The listing stays up until Google acts, and Google does not always agree.
+
+If the email says the suggestion was not applied, or the listing is still there after two weeks, send the same report again and add a photo of the workshop signage as evidence. Do not claim the listing. Claiming creates a second profile to look after.
 
 ### 2.3 kphltd.co.uk still shows the old website
 
@@ -109,7 +113,7 @@ The new site is ready for this. All 52 addresses in the old WordPress sitemap al
 
 | Listing | What is wrong | Fix |
 |---|---|---|
-| Google Maps duplicate | "Permanently closed", registered office address | Section 2.2 |
+| Google Maps duplicate | "Permanently closed", registered office address | Reported 18 November. Section 2.2 |
 | Bing | Category "Pets"; the address is May House, The Street | Claim it at bingplaces.com. Bing can import the details from the Google profile once that is right |
 | Yell | Hill Farm address, no website link, no reviews | Claim the free listing at yell.com and correct it |
 | Thomson Local | The address lacks the road; the Website button goes nowhere | Claim and correct |
@@ -130,30 +134,30 @@ Ask whether anyone at JTH, or a past supplier, paid for a link package. If so, s
 
 ## 3. Google Business Profile
 
-The real profile is "J.Taylor Horseboxes LTD (JTH)". It is claimed, open, and linked to jthltd.co.uk. Google reports 2,376 views. The public profile shows no description, products or services, and Google's own checklist for it says the social links and a photo of the outside of the building are missing. None of its five reviews has a reply.
+The real profile is "J.Taylor Horseboxes LTD (JTH)". It is claimed, open, and linked to jthltd.co.uk. Google reports 2,376 views. It has no products or services, and Google's own checklist for it says the social links and a photo of the outside of the building are missing. None of its five reviews has a reply.
 
 | Field | Set it to |
 |---|---|
 | Name | Leave as it is. Changing a name can trigger re-verification, and adding search words to it breaks Google's rules |
-| Address and pin | Tucks Farm, Beeston Road, Great Dunham, King's Lynn PE32 2LX, with the pin on the farm. See the note on verification in section 2.1 |
+| Address and pin | Done on 18 November: Tucks Farm, Beeston Road, Great Dunham, King's Lynn PE32 2LX, with the pin on the farm. See the two checks in section 2.1 |
 | Phone | 01603 552109 |
 | Website | https://jthltd.co.uk/ |
-| Hours | Monday to Friday, 9am to 5pm, as now. Say "weekends by appointment" in the description; the hours field cannot |
-| Categories | See below |
-| Description | Draft below |
+| Hours | Leave as they are: Monday to Friday 8am to 5pm, Saturday 9am to 1pm, closed on Sunday. Sam confirmed on 18 November that these are right. The website said 9am to 5pm with weekends by appointment, and has been changed to match (section 7) |
+| Categories | "Manufacturer" added as a second category on 18 November. See below |
+| Description | Added on 18 November and approved by Google. The text is below |
 | Services | New horsebox builds: 3.5 tonne, 4.5 tonne, 7.2 tonne, 7.5 tonne. Uprating a 3.5 tonne horsebox to 4.5 tonnes. Alterations and upgrades, if JTH wants that work |
 | Products | One entry per current model, each with a photo, the "from" price and a link to its page on jthltd.co.uk |
 | Photos | The outside of the workshop first (Google asks for it), then builds in progress and each finished model |
 | Social profiles | Facebook, Instagram, YouTube, LinkedIn |
 | Posts | One a month: a finished build, with a link to that model's page |
 
-Draft description (under Google's 750-character limit):
+The description on the profile since 18 November (502 of the 750 characters Google allows). It replaced "J. Taylor horseboxes specialises in providing a bespoke professional building service, where horse welfare and passenger safety are an absolute priority."
 
-> J Taylor Horseboxes (JTH) builds horseboxes to order in Great Dunham, Norfolk: 3.5 tonne, 4.5 tonne, 7.2 tonne and 7.5 tonne. We publish the payload and the safety equipment for every model, so you can check a box will carry your horses before you buy. JTH builds the Aeos and Helios designs first made by Kevin Parker Horseboxes (KPH). We also uprate 3.5 tonne horseboxes to 4.5 tonnes. You are welcome to visit the workshop Monday to Friday, 9am to 5pm, or at a weekend by appointment. Call 01603 552109.
+> J Taylor Horseboxes (JTH) builds horseboxes to order in Great Dunham, Norfolk: 3.5 tonne, 4.5 tonne, 7.2 tonne and 7.5 tonne. We publish the payload and the safety equipment for every model, so you can check a box will carry your horses before you buy. JTH builds the Aeos and Helios designs first made by Kevin Parker Horseboxes (KPH). We also uprate 3.5 tonne horseboxes to 4.5 tonnes. You are welcome to visit the workshop Monday to Friday, 8am to 5pm, or on Saturday, 9am to 1pm. Call 01603 552109.
 
 ### Categories
 
-Google has no category for a horsebox builder or a coachbuilder. The profile's main category is "Horse transport supplier". Bloomfields, Boss, Owens, Liberty and Warwickshire all use the same one, so keep it. Add "Manufacturer" as a second category; Chaigley and Maneline use that. Leave out "Horse trailer dealer" and the truck dealer categories unless JTH sells those.
+Google has no category for a horsebox builder or a coachbuilder. The profile's main category is "Horse transport supplier". Bloomfields, Boss, Owens, Liberty and Warwickshire all use the same one, so keep it. "Manufacturer" was added as a second category on 18 November; Chaigley and Maneline use that. Leave out "Horse trailer dealer" and the truck dealer categories unless JTH sells those.
 
 ### Reviews
 
@@ -254,7 +258,7 @@ jthltd.ie has no links from any other website in the database, and no Irish eque
 
 ## 7. Changed on the website on 18 November
 
-These are in the code and tested locally. None is deployed yet.
+These went live on jthltd.co.uk and jthltd.ie on 18 November.
 
 - **Three forwarding rules** for old KPH addresses that other websites still link to and which returned "not found":
   - `/check-horsebox-floors` now goes to `/blog/horsebox-safety-checks`
@@ -266,10 +270,14 @@ These are in the code and tested locally. None is deployed yet.
   - in the "Where" box on the homepage, in the phone menu, and on the Irish model pages
 - **The wording.** "Beeston, Norfolk" became "Great Dunham, Norfolk" in 18 places: the homepage and About page descriptions that search engines show, the headings and body text on both pages, and the description of the photograph used when a page is shared. "Beeston" now appears only as the road name.
 
+A second change went live on both sites later on 18 November:
+
+- **Opening hours.** The site said Monday to Friday 9am to 5pm, with weekends by appointment. The Google profile says Monday to Friday 8am to 5pm, Saturday 9am to 1pm, closed on Sunday, and Sam confirmed Google's are right. The site now gives those hours on the homepage, the contact page, the foot of every model page, in the "Can I see one before I order?" answer, and in the data it gives search engines. They are kept in one place (`apps/web/lib/workshop.ts`), beside the address, so a future change is made once. The "Contact Hours" a visitor sees on the Irish contact page are Paul Morton's, not the workshop's, and were left at Monday to Friday 9am to 5pm, weekends by appointment: check them with Paul.
+
 ## 8. Order of work, and how to measure it
 
-1. Put the new address on the live website. Check jthltd.co.uk is set to renew.
-2. Change the address and pin on the Google profile. Report the duplicate on Google Maps. Fill in the rest of the profile.
+1. Put the new address on the live website (done 18 November). Check jthltd.co.uk is set to renew.
+2. Change the address and pin on the Google profile (done 18 November). Report the duplicate on Google Maps (done 18 November; check Google removed it). Second category and description added (done 18 November). Still to fill in: services, products, photos, social links.
 3. Add the forwarding rule for kphltd.co.uk. Find out who holds that address.
 4. Correct the seven existing listings. Add the free ones in section 4.
 5. Send the review link to past customers. Reply to the five reviews.
