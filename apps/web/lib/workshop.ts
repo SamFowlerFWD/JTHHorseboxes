@@ -26,6 +26,42 @@ export const WORKSHOP = {
   longitude: 0.7883,
 } as const
 
+/**
+ * When the workshop is open: Monday to Friday 8am to 5pm, Saturday 9am to
+ * 1pm, closed on Sunday.
+ *
+ * These are the hours on JTH's Google Business Profile, which Sam confirmed
+ * as the right ones on 18 Nov 2026. Until then this site said 9am to 5pm with
+ * weekends by appointment, in six places, each typed by hand. Every page,
+ * and the data the site gives search engines, now reads the hours from here.
+ *
+ * If the hours change, change them here and on the Google profile together.
+ */
+export const WORKSHOP_HOURS = [
+  {
+    days: 'Monday to Friday',
+    schemaDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: '08:00',
+    closes: '17:00',
+    times: '8am to 5pm',
+  },
+  {
+    days: 'Saturday',
+    schemaDays: ['Saturday'],
+    opens: '09:00',
+    closes: '13:00',
+    times: '9am to 1pm',
+  },
+] as const
+
+/** The day the workshop is shut. */
+export const WORKSHOP_CLOSED_DAY = 'Sunday'
+
+/** The hours as part of a sentence: "We are open ...". */
+export const WORKSHOP_HOURS_SENTENCE = WORKSHOP_HOURS.map(
+  (h) => `${h.days}, ${h.times}`
+).join(', and ')
+
 /** The whole address on one line. */
 export const WORKSHOP_ADDRESS_LINE = `${WORKSHOP.street}, ${WORKSHOP.village}, ${WORKSHOP.postTown}, ${WORKSHOP.county} ${WORKSHOP.postcode}`
 

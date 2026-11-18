@@ -6,7 +6,7 @@ import { SHARE_IMAGE } from '@/lib/share-image'
 export const metadata: Metadata = {
   // A whole title: the site template added the brand a second time.
   title: { absolute: 'Contact J Taylor Horseboxes | Visit Our Norfolk Workshop' },
-  description: 'Contact J Taylor Horseboxes: visit our Norfolk workshop, call 01603 552109 or email sales@jthltd.co.uk. Open Monday to Friday, weekends by appointment.',
+  description: 'Contact J Taylor Horseboxes: visit our Norfolk workshop, call 01603 552109 or email sales@jthltd.co.uk. Open Monday to Friday, and Saturday mornings.',
   openGraph: {
     title: 'Contact J Taylor Horseboxes',
     description: 'Get in touch with JTH. Visit our workshop, arrange a viewing, or discuss your requirements with our team.',

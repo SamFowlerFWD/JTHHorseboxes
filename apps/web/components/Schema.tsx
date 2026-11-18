@@ -1,4 +1,4 @@
-import { WORKSHOP } from '@/lib/workshop'
+import { WORKSHOP, WORKSHOP_HOURS } from '@/lib/workshop'
 
 interface SchemaProps {
   schema: Record<string, any> | Record<string, any>[]
@@ -83,16 +83,15 @@ export const localBusinessSchema = {
   "url": "https://jthltd.co.uk",
   "telephone": "+441603552109",
   "priceRange": "£££",
-  "openingHoursSpecification": [
-    {
-      "@type": "OpeningHoursSpecification",
-      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-      "opens": "09:00",
-      "closes": "17:00"
-    }
-    // Weekends are by appointment. The entry that tried to say so gave
-    // 00:00 to 00:00, which search engines read as open all day.
-  ],
+  // Sunday has no entry: a day left out is a day closed. An earlier entry
+  // that tried to say "closed" gave 00:00 to 00:00, which search engines
+  // read as open all day.
+  "openingHoursSpecification": WORKSHOP_HOURS.map((h) => ({
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": [...h.schemaDays],
+    "opens": h.opens,
+    "closes": h.closes
+  })),
   "areaServed": {
     "@type": "GeoCircle",
     "geoMidpoint": {

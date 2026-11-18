@@ -15,6 +15,7 @@ import { buildModelFaqs, type FaqModel } from '@/lib/model-faqs'
 import { modelImageAlt } from '@/lib/model-images'
 import { formatGBP, grossWeightToKg, payloadIsUpTo, payloadToKg, relatedModels } from '@/lib/range'
 import { regionAlternates } from '@/lib/regions'
+import { WORKSHOP_CLOSED_DAY, WORKSHOP_HOURS } from '@/lib/workshop'
 
 export const runtime = 'edge'
 
@@ -514,8 +515,13 @@ export default async function ModelDetailPage({ params }: { params: { slug: stri
                   <h3 className="text-white font-semibold mb-4">Opening Hours</h3>
                   <p className="text-blue-100">
                     <Clock className="inline w-4 h-4 mr-2" aria-hidden="true" />
-                    Monday - Friday: 9am - 5pm<br />
-                    Saturday &amp; Sunday: By appointment only
+                    {WORKSHOP_HOURS.map((h) => (
+                      <span key={h.days}>
+                        {h.days}: {h.times}
+                        <br />
+                      </span>
+                    ))}
+                    {WORKSHOP_CLOSED_DAY}: Closed
                   </p>
                 </div>
               </div>

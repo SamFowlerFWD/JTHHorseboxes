@@ -10,7 +10,7 @@ import TrustIndicators from '@/components/TrustIndicators'
 import Link from 'next/link'
 import Image from 'next/image'
 import { modelImageAlt } from '@/lib/model-images'
-import { WORKSHOP_ADDRESS_LINE } from '@/lib/workshop'
+import { WORKSHOP_ADDRESS_LINE, WORKSHOP_HOURS } from '@/lib/workshop'
 
 // What is true of which model is on the Wording sheet of the master spec
 // sheet (rows 27 and 28). Until JTH signs those off, the two lines that
@@ -581,8 +581,11 @@ export default function HomeClient() {
               </div>
               <div className="border-b border-line p-6">
                 <dt className="text-sm text-slate-600">Open</dt>
-                <dd className="mt-1 text-lg text-ink">Monday to Friday, 9am to 5pm</dd>
-                <dd className="mt-1 text-sm text-slate-600">Weekends by appointment</dd>
+                {WORKSHOP_HOURS.map((h) => (
+                  <dd key={h.days} className="mt-1 text-lg text-ink">
+                    {h.days}, {h.times}
+                  </dd>
+                ))}
               </div>
               <div className="border-b border-line p-6">
                 <dt className="text-sm text-slate-600">Call</dt>

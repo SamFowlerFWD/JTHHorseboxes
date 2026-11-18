@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import Hero from '@/components/Hero'
 import Link from 'next/link'
 import { getRegionFromCookie } from '@/lib/configurator/region'
-import { WORKSHOP, WORKSHOP_DIRECTIONS_URL } from '@/lib/workshop'
+import { WORKSHOP, WORKSHOP_CLOSED_DAY, WORKSHOP_DIRECTIONS_URL, WORKSHOP_HOURS } from '@/lib/workshop'
 
 const SOCIAL_LINKS = {
   facebook: 'https://www.facebook.com/JTaylorHorseboxesLtd/',
@@ -311,10 +311,21 @@ export default function ContactPageClient() {
                     <h3 className="text-lg font-semibold text-slate-900 mb-2">
                       {isIreland ? 'Contact Hours' : 'Opening Hours'}
                     </h3>
-                    <div className="text-slate-600 space-y-1">
-                      <p><span className="font-semibold">Monday - Friday:</span> 9:00 AM - 5:00 PM</p>
-                      <p><span className="font-semibold">Saturday & Sunday:</span> By appointment only</p>
-                    </div>
+                    {isIreland ? (
+                      // Paul Morton's contact hours in Ireland, not the
+                      // Norfolk workshop's opening hours.
+                      <div className="text-slate-600 space-y-1">
+                        <p><span className="font-semibold">Monday - Friday:</span> 9:00 AM - 5:00 PM</p>
+                        <p><span className="font-semibold">Saturday & Sunday:</span> By appointment only</p>
+                      </div>
+                    ) : (
+                      <div className="text-slate-600 space-y-1">
+                        {WORKSHOP_HOURS.map((h) => (
+                          <p key={h.days}><span className="font-semibold">{h.days}:</span> {h.times}</p>
+                        ))}
+                        <p><span className="font-semibold">{WORKSHOP_CLOSED_DAY}:</span> Closed</p>
+                      </div>
+                    )}
                   </div>
                 </div>
 

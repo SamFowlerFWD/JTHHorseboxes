@@ -14,6 +14,7 @@
  * printed above it.
  */
 import type { ModelContent } from './model-content'
+import { WORKSHOP_HOURS_SENTENCE } from './workshop'
 
 export type ModelFaq = {
   question: string
@@ -201,7 +202,7 @@ export function buildModelFaqs(
         }
       : {
           question: `Can I see a ${name} before I order?`,
-          answer: `You are welcome to visit our Norfolk workshop. We can't guarantee to have a ${name} in when you visit, but there will always be horseboxes to view. We are open Monday to Friday, 9am to 5pm, and at weekends by appointment. Call 01603 552109 to arrange a visit.`,
+          answer: `You are welcome to visit our Norfolk workshop. We can't guarantee to have a ${name} in when you visit, but there will always be horseboxes to view. We are open ${WORKSHOP_HOURS_SENTENCE}. Call 01603 552109 to arrange a visit.`,
         },
     {
       question: 'Is finance available?',
