@@ -119,7 +119,7 @@ The new site is ready for this. All 52 addresses in the old WordPress sitemap al
 | Thomson Local | The address lacks the road; the Website button goes nowhere | Claim and correct |
 | Yardd | Hill Farm address; the Website link goes to jtaylorhorseboxes.co.uk, which no longer exists | Ask Yardd to correct both |
 | Moving Manes | Two thin entries for JTH, neither with a website link. One says "We don't know much about J.Taylor Horseboxes yet" | Claim one on the free plan, fill it in, ask for the other to be removed. Bloomfields, Boss, Liberty, Warwickshire and both Stephex sellers are on this site |
-| Facebook | Two pages: "J.Taylor Horseboxes Ltd" (27,700 followers) and "JT HBH" (2,500). Location "Dereham" | Same address, phone and website on both, or close the smaller one |
+| Facebook | Two pages: "J.Taylor Horseboxes Ltd" (27,700 followers, facebook.com/JTaylorHorseboxesLtd) and "JT HBH" (2,500, facebook.com/JTAYLORhorseboxes). "JT HBH" is the old one: it last posted in August 2025 and its own description sends people to the new page. Location "Dereham" | Same address, phone and website on both, or close the old one |
 
 Also worth a look:
 
@@ -134,7 +134,7 @@ Ask whether anyone at JTH, or a past supplier, paid for a link package. If so, s
 
 ## 3. Google Business Profile
 
-The real profile is "J.Taylor Horseboxes LTD (JTH)". It is claimed, open, and linked to jthltd.co.uk. Google reports 2,376 views. It has no products or services, and Google's own checklist for it says the social links and a photo of the outside of the building are missing. None of its five reviews has a reply.
+The real profile is "J.Taylor Horseboxes LTD (JTH)". It is claimed, open, and linked to jthltd.co.uk. Google reports 2,376 views. Google's own checklist for it says a photo of the outside of the building is missing. It has no products: they were tried on 19 November, ran into Google's rule against vehicles, and were taken off the same day (see the Products row). None of its five reviews has a reply.
 
 | Field | Set it to |
 |---|---|
@@ -145,10 +145,10 @@ The real profile is "J.Taylor Horseboxes LTD (JTH)". It is claimed, open, and li
 | Hours | Leave as they are: Monday to Friday 8am to 5pm, Saturday 9am to 1pm, closed on Sunday. Sam confirmed on 18 November that these are right. The website said 9am to 5pm with weekends by appointment, and has been changed to match (section 7) |
 | Categories | "Manufacturer" added as a second category on 18 November. See below |
 | Description | Added on 18 November and approved by Google. The text is below |
-| Services | New horsebox builds: 3.5 tonne, 4.5 tonne, 7.2 tonne, 7.5 tonne. Uprating a 3.5 tonne horsebox to 4.5 tonnes. Alterations and upgrades, if JTH wants that work |
-| Products | One entry per current model, each with a photo, the "from" price and a link to its page on jthltd.co.uk |
+| Services | Cannot be done. Google gives this profile no services list (checked 19 November: no "Edit services" button and no services section in the editor). It offers one only for some categories. The builds and the uprating work are in the description; photos and posts are the way to show each model |
+| Products | Tried on 19 November: one entry per model page (12), each with a photo, a short description and a link to its page, no prices. Google does not allow motor vehicles in product listings. Within minutes it rejected three under "Vehicles" (Professional 35, Principle 35, Aeos Edge ST 45); the other nine were approved. Sam chose to take all twelve off, and they were deleted the same day. Do not add products again, and do not dispute a rejection: a horsebox is a vehicle. Show the models through photos and posts instead |
 | Photos | The outside of the workshop first (Google asks for it), then builds in progress and each finished model |
-| Social profiles | Facebook, Instagram, YouTube, LinkedIn |
+| Social profiles | Corrected on 19 November and approved by Google: facebook.com/JTaylorHorseboxesLtd and instagram.com/jth_horseboxes, the two the website links to. Google had filled these in by itself with the old "JT HBH" Facebook page and an Instagram address that no longer exists (instagram.com/j.taylorhorseboxes). Add YouTube and LinkedIn only when JTH confirms it has accounts |
 | Posts | One a month: a finished build, with a link to that model's page |
 
 The description on the profile since 18 November (502 of the 750 characters Google allows). It replaced "J. Taylor horseboxes specialises in providing a bespoke professional building service, where horse welfare and passenger safety are an absolute priority."
@@ -277,7 +277,7 @@ A second change went live on both sites later on 18 November:
 ## 8. Order of work, and how to measure it
 
 1. Put the new address on the live website (done 18 November). Check jthltd.co.uk is set to renew.
-2. Change the address and pin on the Google profile (done 18 November). Report the duplicate on Google Maps (done 18 November; check Google removed it). Second category and description added (done 18 November). Still to fill in: services, products, photos, social links.
+2. Change the address and pin on the Google profile (done 18 November). Report the duplicate on Google Maps (done 18 November; check Google removed it). Second category and description added (done 18 November). Social links corrected (done 19 November). Google gives this profile no services list, and its product listings do not allow vehicles (tried 19 November, three of twelve rejected, all twelve removed). Still to fill in: photos.
 3. Add the forwarding rule for kphltd.co.uk. Find out who holds that address.
 4. Correct the seven existing listings. Add the free ones in section 4.
 5. Send the review link to past customers. Reply to the five reviews.
@@ -302,5 +302,5 @@ Check once a month:
 5. **Has anyone paid for links** to jthltd.co.uk since July 2026?
 6. **Which shows is JTH doing in 2027**, and does it want Badminton? The deadline is 1 December.
 7. **Is there a budget for one sponsorship?** A rider, Pony Club Area 8 or NSEA.
-8. **Does JTH want alterations and upgrade work?** One Google review praises a trailer upgrade. If so it goes in the profile's services.
+8. **Does JTH want alterations and upgrade work?** One Google review praises a trailer upgrade. If so it goes in the profile's description, since Google gives the profile no services list.
 9. **In Ireland, can customers meet the representative in person?**
