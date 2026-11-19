@@ -229,7 +229,7 @@ export default async function IrelandModelDetailPage({ params }: { params: { slu
       <Schema
         schema={[
           generateBreadcrumbSchema(breadcrumbs),
-          productSchema,
+          ...(productSchema ? [productSchema] : []),
           generateFAQSchema(faqs.map(({ question, answer }) => ({ question, answer }))),
         ]}
       />

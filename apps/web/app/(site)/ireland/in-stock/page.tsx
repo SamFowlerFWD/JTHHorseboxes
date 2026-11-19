@@ -36,7 +36,13 @@ export const metadata: Metadata = {
   },
 }
 
+/**
+ * A listing saved with no price says "Price on application", on the page and
+ * in the data sent to search engines. It used to print "€0" and tell Google
+ * the horsebox cost nothing: one listing did, on 19 Nov 2026.
+ */
 function formatEur(price: number): string {
+  if (!(price > 0)) return 'Price on application'
   return new Intl.NumberFormat('en-IE', {
     style: 'currency',
     currency: 'EUR',
@@ -93,7 +99,9 @@ function StockCard({ listing }: { listing: StockListing }) {
           </div>
           <div className="text-right">
             <span className="text-2xl font-bold text-slate-900">{formatEur(listing.price)}</span>
-            <p className="text-xs text-slate-500">complete vehicle · exc. VAT</p>
+            {listing.price > 0 && (
+              <p className="text-xs text-slate-500">complete vehicle · exc. VAT</p>
+            )}
           </div>
         </div>
 
@@ -127,20 +135,29 @@ export default async function IrelandInStockPage() {
     itemListElement: listings.map((listing, i) => ({
       '@type': 'ListItem',
       position: i + 1,
-      item: {
-        '@type': 'Product',
-        name: `${listing.model} - ${listing.year}`,
-        description: listing.description,
-        offers: {
-          '@type': 'Offer',
-          price: listing.price,
-          priceCurrency: 'EUR',
-          availability: listing.status === 'available'
-            ? 'https://schema.org/InStock'
-            : 'https://schema.org/SoldOut',
-        },
-        url: `https://jthltd.ie/ireland/in-stock/${listing.id}`,
-      },
+      // A listing with no price is named and linked, and nothing more: a
+      // Product needs an offer, and an offer needs a real price.
+      ...(listing.price > 0
+        ? {
+            item: {
+              '@type': 'Product',
+              name: `${listing.model} - ${listing.year}`,
+              description: listing.description,
+              offers: {
+                '@type': 'Offer',
+                price: listing.price,
+                priceCurrency: 'EUR',
+                availability: listing.status === 'available'
+                  ? 'https://schema.org/InStock'
+                  : 'https://schema.org/SoldOut',
+              },
+              url: `https://jthltd.ie/ireland/in-stock/${listing.id}`,
+            },
+          }
+        : {
+            name: `${listing.model} - ${listing.year}`,
+            url: `https://jthltd.ie/ireland/in-stock/${listing.id}`,
+          }),
     })),
   } : null
 

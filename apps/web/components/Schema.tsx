@@ -111,7 +111,8 @@ export function generateProductSchema(product: {
   /** One absolute image URL, or several. */
   image: string | string[]
   /** Omit, or pass null, for models sold on application — never publish a
-   *  placeholder price, Google treats it as the real one. */
+   *  placeholder price, Google treats it as the real one. With no price the
+   *  function returns null and the page sends no product data at all. */
   price?: number | null
   sku: string
   category?: string
@@ -129,8 +130,18 @@ export function generateProductSchema(product: {
   /** True where the page gives payload as "up to": it is then published as
    *  a maximum, not as the payload of every box built. */
   payloadIsMax?: boolean
-}) {
+}): Record<string, any> | null {
+  // A model sold on application gets no product data. Google will not show a
+  // product without a price, a review or a rating, and reports each one in
+  // Search Console as an invalid item ("Either offers, review or
+  // aggregateRating should be specified"): four model pages were, on
+  // 19 Nov 2026. Dropping "Product" and keeping "Vehicle" does not help,
+  // Google's Rich Results Test reads a Vehicle as a product too. The page
+  // itself still gives the weights and the specification. Give the model a
+  // price in data/pricing.json and its product data comes back.
   const hasPrice = typeof product.price === 'number' && product.price > 0
+  if (!hasPrice) return null
+
   const kg = (value: number) => ({ "@type": "QuantitativeValue", "value": value, "unitCode": "KGM" })
 
   return {
@@ -161,44 +172,45 @@ export function generateProductSchema(product: {
         ? { "@type": "QuantitativeValue", "maxValue": product.payloadKg, "unitCode": "KGM" }
         : kg(product.payloadKg)
     }),
-    // Offers are omitted entirely where there is no confirmed price, rather
-    // than published with a stand-in figure.
+    // `availability` is BackOrder: not in stock, orders taken. Every
+    // horsebox is built to order, and Google's list of ten availability
+    // values has none for that. schema.org's own value, MadeToOrder, is not
+    // on the list, and Google's Rich Results Test reports it as an invalid
+    // value (tested 19 Nov 2026). Leaving the field out, as this did until
+    // then, is reported in Search Console as a missing field. It must never
+    // say InStock: it once did, and it was not true.
     //
-    // No `availability`: every horsebox is built to order, and this used to
-    // say InStock. Google's list of availability values has none for "made
-    // to order", so the lead time is stated in the offer's description
-    // instead of claimed with the wrong value. No `priceValidUntil` either:
-    // it was today's date plus a year, invented on each request.
-    ...(hasPrice && {
-      "offers": {
-        "@type": "Offer",
+    // No `priceValidUntil`: it was today's date plus a year, invented on
+    // each request.
+    "offers": {
+      "@type": "Offer",
+      "price": product.price,
+      "priceCurrency": product.priceCurrency || "GBP",
+      "availability": "https://schema.org/BackOrder",
+      ...(product.url && { "url": product.url }),
+      "priceSpecification": {
+        "@type": "UnitPriceSpecification",
         "price": product.price,
         "priceCurrency": product.priceCurrency || "GBP",
-        ...(product.url && { "url": product.url }),
-        "priceSpecification": {
-          "@type": "UnitPriceSpecification",
-          "price": product.price,
-          "priceCurrency": product.priceCurrency || "GBP",
-          "valueAddedTaxIncluded": false
-        },
-        "description": "Starting price for the body build only, excluding VAT. The base vehicle is sourced separately. Built to order.",
-        "seller": {
-          "@type": "Organization",
-          "@id": "https://jthltd.co.uk/#organization",
-          "name": "J Taylor Horseboxes"
-        },
-        ...(product.warrantyMonths && {
-          "warranty": {
-            "@type": "WarrantyPromise",
-            "durationOfWarranty": {
-              "@type": "QuantitativeValue",
-              "value": product.warrantyMonths,
-              "unitCode": "MON"
-            }
+        "valueAddedTaxIncluded": false
+      },
+      "description": "Starting price for the body build only, excluding VAT. The base vehicle is sourced separately. Built to order.",
+      "seller": {
+        "@type": "Organization",
+        "@id": "https://jthltd.co.uk/#organization",
+        "name": "J Taylor Horseboxes"
+      },
+      ...(product.warrantyMonths && {
+        "warranty": {
+          "@type": "WarrantyPromise",
+          "durationOfWarranty": {
+            "@type": "QuantitativeValue",
+            "value": product.warrantyMonths,
+            "unitCode": "MON"
           }
-        })
-      }
-    })
+        }
+      })
+    }
     // No aggregateRating — see organizationSchema above.
   }
 }

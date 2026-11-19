@@ -161,7 +161,8 @@ export default async function ModelDetailPage({ params }: { params: { slug: stri
       <Schema
         schema={[
           generateBreadcrumbSchema(breadcrumbs),
-          productSchema,
+          // Null for a model sold on application: see generateProductSchema.
+          ...(productSchema ? [productSchema] : []),
           generateFAQSchema(faqs.map(({ question, answer }) => ({ question, answer }))),
         ]}
       />

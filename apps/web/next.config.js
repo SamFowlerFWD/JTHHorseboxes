@@ -93,6 +93,24 @@ const legacyRedirects = {
   '/check-horsebox-floors': '/blog/horsebox-safety-checks',
   '/coat-x-protective-coating': '/coat-x',
   '/helios-7-5-tonne-horseboxes/helios-75': '/models/helios-75',
+
+  // --- Addresses Search Console listed as "Not found (404)", 19 Nov 2026 ---
+  // /home was the WordPress front page's own address. /horsebox-passenger-
+  // is a link to the seatbelts article that somebody cut short.
+  '/home': '/',
+  '/horsebox-passenger-': '/blog/horsebox-passenger-seatbelts',
+  '/aeos-3-5-tonne-horseboxes/aeos-qv-35': '/3-5-tonne-horseboxes',
+
+  // --- Retired models, at this site's own /models/<slug> addresses ---
+  // Search Console listed four of these as "Soft 404" on 19 Nov 2026: Google
+  // read them in the days after launch, when an unknown model still answered
+  // 200 with "Model Not Found". They are in data/pricing.json as inactive and
+  // have no page. Each goes where its WordPress address already goes, above.
+  '/models/aeos-qv-45': '/4-5-tonne-horseboxes',
+  '/models/aeos-qv-st-45': '/4-5-tonne-horseboxes',
+  '/models/aeos-freedom-st-45': '/4-5-tonne-horseboxes',
+  '/models/zenos-72': '/models',
+  '/models/zenos-xl-72': '/models',
 }
 
 /**
@@ -119,6 +137,26 @@ const legacyCategories = [
   '/category/horsebox-advice',
   '/category/knowledge-trivia',
   '/author/infosam-fowler-com',
+]
+
+/**
+ * WordPress gave every page, post and category its own RSS feed at
+ * `<address>/feed`. Google still asks for them, and each was a 404: four in
+ * Search Console's "Not found" list on 19 Nov 2026, with a dozen more feeds
+ * on its books from before the move.
+ *
+ * An article's feed goes to the article and the rest go to the blog index,
+ * each in one step. The last rule catches a feed under any other address and
+ * sends it to that address, which then follows its own rule above.
+ *
+ * Order matters: the first match wins, so the catch-all is last.
+ */
+const legacyFeeds = [
+  ...localBlogSlugs.map((slug) => ({ source: `/${slug}/feed`, destination: `/blog/${slug}` })),
+  ...legacyCategories.map((source) => ({ source: `${source}/feed`, destination: '/blog' })),
+  { source: '/feed', destination: '/blog' },
+  { source: '/comments/feed', destination: '/blog' },
+  { source: '/:path+/feed', destination: '/:path+' },
 ]
 
 /** @type {import('next').NextConfig} */
@@ -150,6 +188,11 @@ const nextConfig = {
       ...legacyCategories.map((source) => ({
         source,
         destination: '/blog',
+        statusCode: 301,
+      })),
+      ...legacyFeeds.map(({ source, destination }) => ({
+        source,
+        destination,
         statusCode: 301,
       })),
     ]

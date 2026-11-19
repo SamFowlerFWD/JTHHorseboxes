@@ -85,8 +85,8 @@ export default function IrelandPage() {
     { name: 'Ireland', url: 'https://jthltd.ie/ireland' },
   ]
 
-  const productSchemas = models.map((model) =>
-    generateProductSchema({
+  const productSchemas = models.flatMap((model) => {
+    const schema = generateProductSchema({
       name: `JTH ${model.name}`,
       description: `JTH ${model.name} - Premium 3.5 tonne horsebox delivered to Ireland. ${model.description}`,
       image: `https://jthltd.co.uk${model.image}`,
@@ -95,7 +95,8 @@ export default function IrelandPage() {
       category: '3.5 Tonne Horsebox',
       priceCurrency: 'EUR',
     })
-  )
+    return schema ? [schema] : []
+  })
 
   return (
     <>

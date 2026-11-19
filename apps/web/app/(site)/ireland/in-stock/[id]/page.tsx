@@ -18,17 +18,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // A listing that has sold and been removed is a 404; see app/not-found.tsx.
   if (!listing) notFound()
 
-  const price = new Intl.NumberFormat('en-IE', {
-    style: 'currency',
-    currency: 'EUR',
-    minimumFractionDigits: 0,
-  }).format(listing.price)
+  // A listing saved with no price leaves the price out of the title; it used
+  // to read "Professional 35 2026 - €0".
+  const price = listing.price > 0 ? ` - ${formatEur(listing.price)}` : ''
 
   return {
-    title: { absolute: `${listing.model} ${listing.year} - ${price} | Horsebox For Sale Ireland | JTH` },
+    title: { absolute: `${listing.model} ${listing.year}${price} | Horsebox For Sale Ireland | JTH` },
     description: `${listing.model} ${listing.year} in ${listing.color}. ${listing.mileage.toLocaleString('en-IE')} km. ${listing.description}. Available for delivery to Ireland.`,
     openGraph: {
-      title: `${listing.model} ${listing.year} For Sale - ${price} | JTH Ireland`,
+      title: `${listing.model} ${listing.year} For Sale${price} | JTH Ireland`,
       description: listing.description,
       images: listing.images.length > 0 ? [listing.images[listing.primaryImage || 0] || listing.images[0]] : [],
       type: 'website',
@@ -45,7 +43,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
+/** "Price on application" for a listing saved with no price, never "€0". */
 function formatEur(price: number): string {
+  if (!(price > 0)) return 'Price on application'
   return new Intl.NumberFormat('en-IE', {
     style: 'currency',
     currency: 'EUR',
@@ -155,7 +155,9 @@ export default async function IrelandStockDetailPage({ params }: Props) {
                 <span className="font-display text-4xl text-ink leading-[1.1]">
                   {formatEur(listing.price)}
                 </span>
-                <p className="text-sm text-slate-500 mt-1">complete vehicle · exc. VAT</p>
+                {listing.price > 0 && (
+                  <p className="text-sm text-slate-500 mt-1">complete vehicle · exc. VAT</p>
+                )}
               </div>
 
               {/* Description */}
