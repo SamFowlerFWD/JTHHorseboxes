@@ -8,6 +8,12 @@
 
 export const LEGAL_LAST_UPDATED = '21 July 2026'
 
+/**
+ * The privacy and cookie policies changed on this date, when visit counting
+ * was added (lib/visit-counter.ts). The terms did not, and keep the date above.
+ */
+export const PRIVACY_LAST_UPDATED = '20 November 2026'
+
 export const COMPANY = {
   name: 'J Taylor Horseboxes Ltd',
   tradingAs: 'JTH Horseboxes',

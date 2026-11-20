@@ -1,13 +1,16 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { rateLimit, getSecurityHeaders } from '@/lib/security'
 
+// static.cloudflareinsights.com and cloudflareinsights.com are Cloudflare Web
+// Analytics: the first serves the script components/VisitCounter.tsx loads,
+// the second receives its report. Remove both if visit counting is removed.
 const CSP_HEADER =
   `default-src 'self'; ` +
-  `script-src 'self' 'unsafe-inline'; ` +
+  `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; ` +
   `style-src 'self' 'unsafe-inline'; ` +
   `img-src 'self' data: https: http: blob:; ` +
   `font-src 'self' data:; ` +
-  `connect-src 'self' https://*.sanity.io; ` +
+  `connect-src 'self' https://*.sanity.io https://cloudflareinsights.com; ` +
   `frame-src 'self'; ` +
   `frame-ancestors 'none'; ` +
   `base-uri 'self'; ` +

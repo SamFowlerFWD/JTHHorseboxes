@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { COMPANY, LEGAL_LAST_UPDATED, orPlaceholder } from '@/lib/legal'
+import { COMPANY, PRIVACY_LAST_UPDATED, orPlaceholder } from '@/lib/legal'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -13,7 +13,7 @@ export default function PrivacyPolicyPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-16 md:py-20">
       <h1 className="font-display text-3xl md:text-4xl text-ink mb-3 leading-[1.1]">Privacy Policy</h1>
-      <p className="text-sm text-slate-500 mb-10">Last updated: {LEGAL_LAST_UPDATED}</p>
+      <p className="text-sm text-slate-500 mb-10">Last updated: {PRIVACY_LAST_UPDATED}</p>
 
       <div className="space-y-8 text-slate-700 leading-relaxed [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-slate-900 [&_h2]:mb-3 [&_h3]:font-semibold [&_h3]:text-slate-900 [&_h3]:mb-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1 [&_a]:text-blue-600 [&_a]:underline">
         <section>
@@ -60,6 +60,12 @@ export default function PrivacyPolicyPage() {
             Our hosting provider processes your IP address and basic request information in order to
             serve the site and protect it from abuse. We do not use this to identify you.
           </p>
+          <p className="mt-3">
+            On jthltd.co.uk we also count visits with Cloudflare Web Analytics: the page viewed,
+            the website that linked to it, the country, the type of browser and device, and how
+            quickly the page loaded. It sets no cookies and is not used to identify you. Our{' '}
+            <Link href="/cookie-policy">Cookie Policy</Link> explains how to switch it off.
+          </p>
         </section>
 
         <section>
@@ -92,8 +98,8 @@ export default function PrivacyPolicyPage() {
               <strong>Resend</strong> — delivers enquiry emails from the website to our sales inbox.
             </li>
             <li>
-              <strong>Cloudflare</strong> — hosts the website and provides security and content
-              delivery.
+              <strong>Cloudflare</strong> — hosts the website, provides security and content
+              delivery, and counts visits to jthltd.co.uk.
             </li>
           </ul>
           <p className="mt-3">
@@ -160,8 +166,9 @@ export default function PrivacyPolicyPage() {
         <section>
           <h2>8. Cookies</h2>
           <p>
-            We use one functional cookie and no analytics or advertising cookies. Our{' '}
-            <Link href="/cookie-policy">Cookie Policy</Link> explains it in full.
+            We use one functional cookie and no analytics or advertising cookies. Visits to
+            jthltd.co.uk are counted without cookies. Our{' '}
+            <Link href="/cookie-policy">Cookie Policy</Link> explains both in full.
           </p>
         </section>
 

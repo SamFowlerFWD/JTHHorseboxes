@@ -2,6 +2,7 @@ import './globals.css'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import ReviewMode from '@/components/review/ReviewMode'
+import VisitCounter from '@/components/VisitCounter'
 import { Archivo, Libre_Caslon_Display } from 'next/font/google'
 import type { Metadata } from 'next'
 import { SHARE_IMAGE } from '@/lib/share-image'
@@ -100,6 +101,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <Footer />
         <ReviewMode />
+        <VisitCounter />
       </body>
     </html>
   )
