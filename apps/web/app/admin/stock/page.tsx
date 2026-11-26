@@ -4,9 +4,19 @@ import { useEffect, useState, useCallback, useRef } from 'react'
 import { useAdmin } from '../admin-context'
 import { Plus, Pencil, Trash2, X, Loader2, Star, Upload, ImageIcon } from 'lucide-react'
 import Image from 'next/image'
-import type { StockListing, CreateStockInput, UpdateStockInput } from '@/lib/stock/types'
+import { regionOf, vatOf, type StockListing, type StockRegion, type StockVat, type CreateStockInput, type UpdateStockInput } from '@/lib/stock/types'
+import { formatStockPrice, mileageUnit } from '@/lib/stock/format'
+import pricingData from '@/data/pricing.json'
+
+/** JTH model names to suggest in the Model box. Any make can be typed, for used stock. */
+const MODEL_SUGGESTIONS = (pricingData as { models: { name: string; active?: boolean }[] }).models
+  .filter((m) => m.active)
+  .map((m) => m.name)
 
 type FormData = {
+  region: StockRegion
+  condition: 'new' | 'used'
+  vat: StockVat
   model: string
   year: string
   mileage: string
@@ -24,6 +34,9 @@ type ImagePreview = {
 }
 
 const emptyForm: FormData = {
+  region: 'IE',
+  condition: 'new',
+  vat: 'exc',
   model: 'Professional 35',
   year: new Date().getFullYear().toString(),
   mileage: '0',
@@ -48,9 +61,6 @@ function statusBadge(status: string) {
   }
 }
 
-function formatPrice(price: number) {
-  return new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(price)
-}
 
 export default function StockAdminPage() {
   const { token, logout } = useAdmin()
@@ -116,6 +126,10 @@ export default function StockAdminPage() {
   const openEditForm = (listing: StockListing) => {
     setEditingId(listing.id)
     setForm({
+      region: regionOf(listing),
+      // Older listings have no condition saved; they were all new Irish stock.
+      condition: listing.condition ?? 'new',
+      vat: vatOf(listing),
       model: listing.model,
       year: listing.year.toString(),
       mileage: listing.mileage.toString(),
@@ -203,6 +217,9 @@ export default function StockAdminPage() {
     try {
       // Build the listing payload (without images first)
       const payload: CreateStockInput | UpdateStockInput = {
+        region: form.region,
+        condition: form.condition,
+        vat: form.vat,
         model: form.model.trim(),
         year: parseInt(form.year),
         mileage: parseInt(form.mileage),
@@ -411,17 +428,49 @@ export default function StockAdminPage() {
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Model */}
+            {/* Site */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Model *</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Show on *</label>
               <select
-                value={form.model}
-                onChange={e => updateField('model', e.target.value)}
+                value={form.region}
+                onChange={e => updateField('region', e.target.value)}
                 className="w-full border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               >
-                <option value="Professional 35">Professional 35</option>
-                <option value="Principle 35">Principle 35</option>
+                <option value="IE">Ireland site (euro, km)</option>
+                <option value="GB">UK site (pounds, miles)</option>
               </select>
+            </div>
+
+            {/* Condition */}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">New or used *</label>
+              <select
+                value={form.condition}
+                onChange={e => updateField('condition', e.target.value)}
+                className="w-full border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <option value="new">New</option>
+                <option value="used">Used</option>
+              </select>
+            </div>
+
+            {/* Model */}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Model * <span className="text-slate-400 font-normal">(pick one or type any make)</span>
+              </label>
+              <input
+                type="text"
+                list="stock-model-suggestions"
+                value={form.model}
+                onChange={e => updateField('model', e.target.value)}
+                className="w-full border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+              <datalist id="stock-model-suggestions">
+                {MODEL_SUGGESTIONS.map(name => (
+                  <option key={name} value={name} />
+                ))}
+              </datalist>
             </div>
 
             {/* Year */}
@@ -439,7 +488,7 @@ export default function StockAdminPage() {
 
             {/* Mileage */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Mileage (km) *</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Mileage ({form.region === 'GB' ? 'miles' : 'km'}) *</label>
               <input
                 type="number"
                 value={form.mileage}
@@ -463,7 +512,9 @@ export default function StockAdminPage() {
 
             {/* Price */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Price (EUR) *</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Price ({form.region === 'GB' ? '£' : '€'}) * <span className="text-slate-400 font-normal">(0 shows &quot;Price on application&quot;)</span>
+              </label>
               <input
                 type="number"
                 value={form.price}
@@ -485,6 +536,20 @@ export default function StockAdminPage() {
                 <option value="available">Available</option>
                 <option value="reserved">Reserved</option>
                 <option value="sold">Sold</option>
+              </select>
+            </div>
+
+            {/* VAT */}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">VAT</label>
+              <select
+                value={form.vat}
+                onChange={e => updateField('vat', e.target.value)}
+                className="w-full border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <option value="exc">Price is plus VAT</option>
+                <option value="inc">Price includes VAT</option>
+                <option value="none">No VAT to add (e.g. used, margin scheme)</option>
               </select>
             </div>
           </div>
@@ -631,6 +696,7 @@ export default function StockAdminPage() {
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50">
                 <th className="text-left px-4 py-3 font-medium text-slate-600">Image</th>
+                <th className="text-left px-4 py-3 font-medium text-slate-600">Site</th>
                 <th className="text-left px-4 py-3 font-medium text-slate-600">Model</th>
                 <th className="text-left px-4 py-3 font-medium text-slate-600">Color</th>
                 <th className="text-left px-4 py-3 font-medium text-slate-600">Year</th>
@@ -661,11 +727,17 @@ export default function StockAdminPage() {
                       </div>
                     )}
                   </td>
-                  <td className="px-4 py-3 font-medium text-slate-900">{listing.model}</td>
+                  <td className="px-4 py-3 text-slate-600">{regionOf(listing) === 'GB' ? 'UK' : 'Ireland'}</td>
+                  <td className="px-4 py-3 font-medium text-slate-900">
+                    {listing.model}
+                    {listing.condition && (
+                      <span className="ml-2 text-xs font-normal text-slate-500">{listing.condition === 'new' ? 'New' : 'Used'}</span>
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-slate-600">{listing.color}</td>
                   <td className="px-4 py-3 text-slate-600">{listing.year}</td>
-                  <td className="px-4 py-3 text-slate-600">{listing.mileage.toLocaleString()} km</td>
-                  <td className="px-4 py-3 text-slate-900 font-medium">{formatPrice(listing.price)}</td>
+                  <td className="px-4 py-3 text-slate-600">{listing.mileage.toLocaleString()} {mileageUnit(listing)}</td>
+                  <td className="px-4 py-3 text-slate-900 font-medium">{formatStockPrice(listing)}</td>
                   <td className="px-4 py-3">
                     <span className={statusBadge(listing.status)}>{listing.status}</span>
                   </td>

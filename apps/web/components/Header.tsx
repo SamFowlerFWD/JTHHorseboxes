@@ -231,6 +231,11 @@ export default function Header() {
               </div>
 
               {!isIreland && (
+                <Link href="/horseboxes-for-sale" className="text-slate-700 hover:text-blue-600 transition-colors font-medium">
+                  For Sale
+                </Link>
+              )}
+              {!isIreland && (
                 <Link href="/coat-x" className="text-slate-700 hover:text-blue-600 transition-colors font-medium">
                   Coat-X
                 </Link>
@@ -324,6 +329,11 @@ export default function Header() {
                   </Link>
                 </div>
               </div>
+              {!isIreland && (
+                <Link href="/horseboxes-for-sale" className="block text-slate-700 hover:text-blue-600 transition-colors font-medium">
+                  For Sale
+                </Link>
+              )}
               {!isIreland && (
                 <Link href="/coat-x" className="block text-slate-700 hover:text-blue-600 transition-colors font-medium">
                   Coat-X

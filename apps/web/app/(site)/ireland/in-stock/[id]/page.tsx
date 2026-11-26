@@ -6,14 +6,21 @@ import { ArrowLeft, Check, Phone, Truck } from 'lucide-react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getStockById } from '@/lib/stock/kv'
+import { regionOf, vatNote } from '@/lib/stock/types'
 
 type Props = {
   params: Promise<{ id: string }>
 }
 
+/** An Irish listing, or null: UK stock lives at /horseboxes-for-sale. */
+async function getIrishListing(id: string) {
+  const listing = await getStockById(id)
+  return listing && regionOf(listing) === 'IE' ? listing : null
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const listing = await getStockById(id)
+  const listing = await getIrishListing(id)
 
   // A listing that has sold and been removed is a 404; see app/not-found.tsx.
   if (!listing) notFound()
@@ -56,7 +63,7 @@ function formatEur(price: number): string {
 
 export default async function IrelandStockDetailPage({ params }: Props) {
   const { id } = await params
-  const listing = await getStockById(id)
+  const listing = await getIrishListing(id)
 
   if (!listing) {
     notFound()
@@ -113,8 +120,10 @@ export default async function IrelandStockDetailPage({ params }: Props) {
                   </div>
 
                   {/* Thumbnail Grid */}
+                  {/* Four across on phones too: globals.css drops every
+                      grid-cols-N grid to one column under 640px. */}
                   {listing.images.length > 1 && (
-                    <div className="grid grid-cols-4 gap-2">
+                    <div className="grid [grid-template-columns:repeat(4,minmax(0,1fr))] gap-2">
                       {listing.images.slice(1).map((img, i) => (
                         <div key={i} className="relative aspect-square overflow-hidden bg-slate-100">
                           <Image
@@ -156,7 +165,7 @@ export default async function IrelandStockDetailPage({ params }: Props) {
                   {formatEur(listing.price)}
                 </span>
                 {listing.price > 0 && (
-                  <p className="text-sm text-slate-500 mt-1">complete vehicle · exc. VAT</p>
+                  <p className="text-sm text-slate-500 mt-1">complete vehicle · {vatNote(listing)}</p>
                 )}
               </div>
 

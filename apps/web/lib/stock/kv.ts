@@ -1,4 +1,5 @@
-import type { StockListing, CreateStockInput, UpdateStockInput } from './types'
+import type { StockListing, StockRegion, CreateStockInput, UpdateStockInput } from './types'
+import { regionOf } from './types'
 
 /**
  * Stock KV operations.
@@ -58,7 +59,11 @@ async function setIndex(ids: string[]): Promise<void> {
   await kvPut(INDEX_KEY, JSON.stringify(ids))
 }
 
-export async function getAllStock(statusFilter?: string): Promise<StockListing[]> {
+/**
+ * Every listing, newest first. Pass a region to get one site's stock only:
+ * the Irish and UK pages must never show each other's listings.
+ */
+export async function getAllStock(statusFilter?: string, region?: StockRegion): Promise<StockListing[]> {
   const ids = await getIndex()
   const listings: StockListing[] = []
 
@@ -67,7 +72,9 @@ export async function getAllStock(statusFilter?: string): Promise<StockListing[]
     if (raw) {
       try {
         const item: StockListing = JSON.parse(raw)
-        if (!statusFilter || statusFilter === 'all' || item.status === statusFilter) {
+        const statusMatches = !statusFilter || statusFilter === 'all' || item.status === statusFilter
+        const regionMatches = !region || regionOf(item) === region
+        if (statusMatches && regionMatches) {
           listings.push(item)
         }
       } catch {

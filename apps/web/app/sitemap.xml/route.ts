@@ -30,7 +30,24 @@ function isoDate(value: string | undefined | null): string | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString().slice(0, 10)
 }
 
-function ukEntries(): Entry[] {
+/**
+ * One site's stock listings. Stock comes from KV. A sitemap that fails
+ * because KV did is worse than one without the listings, so a failure here
+ * just leaves them out.
+ */
+async function stockEntries(region: 'IE' | 'GB', base: string): Promise<Entry[]> {
+  try {
+    const listings = await getAllStock('available', region)
+    return listings.map((listing) => ({
+      loc: `${base}/${listing.id}`,
+      lastmod: isoDate(listing.updatedAt ?? listing.createdAt),
+    }))
+  } catch {
+    return []
+  }
+}
+
+async function ukEntries(): Promise<Entry[]> {
   const models = (pricingData as PricingConfig).models
     .filter((m) => m.active && modelContent[m.slug])
     .map((m) => ({ loc: `${UK_ORIGIN}/models/${m.slug}` }))
@@ -47,6 +64,8 @@ function ukEntries(): Entry[] {
     { loc: `${UK_ORIGIN}/models` },
     ...models,
     { loc: `${UK_ORIGIN}/about` },
+    { loc: `${UK_ORIGIN}/horseboxes-for-sale` },
+    ...(await stockEntries('GB', `${UK_ORIGIN}/horseboxes-for-sale`)),
     { loc: `${UK_ORIGIN}/coat-x` },
     { loc: `${UK_ORIGIN}/contact` },
     { loc: `${UK_ORIGIN}/blog` },
@@ -59,18 +78,7 @@ function ukEntries(): Entry[] {
 }
 
 async function ieEntries(): Promise<Entry[]> {
-  // Stock comes from KV. A sitemap that fails because KV did is worse than
-  // one without the listings, so a failure here just leaves them out.
-  let stock: Entry[] = []
-  try {
-    const listings = await getAllStock('available')
-    stock = listings.map((listing) => ({
-      loc: `${IE_ORIGIN}/ireland/in-stock/${listing.id}`,
-      lastmod: isoDate(listing.updatedAt ?? listing.createdAt),
-    }))
-  } catch {
-    stock = []
-  }
+  const stock = await stockEntries('IE', `${IE_ORIGIN}/ireland/in-stock`)
 
   return [
     { loc: `${IE_ORIGIN}/ireland` },
@@ -86,7 +94,7 @@ function escapeXml(value: string): string {
 
 export async function GET(request: Request): Promise<Response> {
   const site = siteForHost(request.headers.get('host'))
-  const entries = site === 'ie' ? await ieEntries() : ukEntries()
+  const entries = site === 'ie' ? await ieEntries() : await ukEntries()
 
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',

@@ -108,6 +108,11 @@ export default function Footer() {
                       4.5 Tonne Horseboxes
                     </Link>
                   </li>
+                  <li>
+                    <Link href="/horseboxes-for-sale" className="text-slate-400 hover:text-blue-400 transition-colors">
+                      Horseboxes For Sale
+                    </Link>
+                  </li>
                 </>
               )}
               {isIreland && (

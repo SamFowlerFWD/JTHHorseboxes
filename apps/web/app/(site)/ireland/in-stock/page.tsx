@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { Phone, Truck, Tag } from 'lucide-react'
 import type { Metadata } from 'next'
 import { getAllStock } from '@/lib/stock/kv'
-import type { StockListing } from '@/lib/stock/types'
+import { vatNote, type StockListing } from '@/lib/stock/types'
 import HeroAdvanced from '@/components/HeroAdvanced'
 import Schema, { generateBreadcrumbSchema } from '@/components/Schema'
 
@@ -100,7 +100,7 @@ function StockCard({ listing }: { listing: StockListing }) {
           <div className="text-right">
             <span className="text-2xl font-bold text-slate-900">{formatEur(listing.price)}</span>
             {listing.price > 0 && (
-              <p className="text-xs text-slate-500">complete vehicle · exc. VAT</p>
+              <p className="text-xs text-slate-500">complete vehicle · {vatNote(listing)}</p>
             )}
           </div>
         </div>
@@ -119,7 +119,7 @@ function StockCard({ listing }: { listing: StockListing }) {
 }
 
 export default async function IrelandInStockPage() {
-  const listings = await getAllStock('available')
+  const listings = await getAllStock('available', 'IE')
 
   const breadcrumbs = [
     { name: 'Home', url: 'https://jthltd.ie/ireland' },
