@@ -19,7 +19,7 @@ This directory contains gallery images for each horsebox model. Each model has i
 | aeos-edge-st-45 | 0 images | ⏳ Pending |
 | zenos-72 | 0 images | ⏳ Pending |
 | zenos-xl-72 | 0 images | ⏳ Pending |
-| helios-75 | 0 images | ⏳ Pending |
+| helios-75 | hero.jpg, 18 images (01-18.webp), layout.webp | ✅ Complete |
 
 ## Image Format
 
@@ -64,4 +64,3 @@ The following models need professional photos:
 - Aeos Edge ST 45
 - Zenos 72
 - Zenos XL 72
-- Helios 75
