@@ -257,13 +257,14 @@ export const MODELS: Model[] = [
 ]
 
 export const OPTION_CATEGORIES = [
-  { id: 'exterior', name: 'Exterior', icon: 'palette' },
-  { id: 'storage', name: 'Storage', icon: 'box' },
-  { id: 'interior', name: 'Interior', icon: 'sofa' },
-  { id: 'chassis', name: 'Chassis', icon: 'truck' },
-  { id: 'horse-area', name: 'Horse Area', icon: 'horse' },
-  { id: 'grooms-area', name: 'Grooms Area', icon: 'home' },
-  { id: 'electrical', name: 'Electrical', icon: 'zap' }
+  // Same six sections, in the same order, as the December 2026 optional
+  // extras price list. Option categories live in data/pricing.json.
+  { id: 'exterior', name: 'Paintwork and exterior', icon: 'palette' },
+  { id: 'horse-area', name: 'Horse area and safety', icon: 'horse' },
+  { id: 'electrical', name: 'Lighting, cameras and electrical', icon: 'zap' },
+  { id: 'living-area', name: 'Living and groom’s area', icon: 'home' },
+  { id: 'cab', name: 'Cab upgrades', icon: 'sofa' },
+  { id: 'chassis', name: 'Chassis and weight upgrades', icon: 'truck' }
 ] as const
 
 // Available model codes for pricing options - organized by range

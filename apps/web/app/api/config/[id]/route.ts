@@ -20,7 +20,11 @@ export async function GET(
     const cfg = await loadPricingConfig()
 
     // Check if this is a model slug (e.g. 'professional-35')
-    const model = cfg.models.find(m => m.slug === id || m.id === id)
+    // The configurator asks for 4.5t models as e.g. 'professional-45', but the
+    // price list names them 'jth-professional-45', so try both.
+    const model = cfg.models.find(
+      m => m.slug === id || m.id === id || m.id === `jth-${id}`
+    )
 
     if (model) {
       const pioneer =
