@@ -125,8 +125,7 @@ export default function CustomerInfoStep() {
         {/* Info Box */}
         <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
           <p className="text-sm text-blue-900">
-            <strong>Note:</strong> Your information will be used to generate a formal quote and will be kept confidential.
-            We will contact you within 24 hours to discuss your requirements.
+            <strong>Note:</strong> We use your details to send you a copy of your quote and to contact you about it.
           </p>
         </div>
       </div>

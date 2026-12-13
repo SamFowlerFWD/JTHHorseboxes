@@ -221,9 +221,8 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
           <div className="flex-1">
             <h3 className="font-semibold text-blue-950 mb-2">Ready to Submit</h3>
             <p className="text-sm text-blue-900 mb-4">
-              Please review all details above. Once submitted, you will receive a formal quote 
-              via email within 24 hours. Our team will contact you to discuss your requirements 
-              and answer any questions.
+              Please check the details above. When you submit, we will email you a copy, and our
+              sales team will be in touch to go through it with you.
             </p>
             <button
               onClick={onSubmit}

@@ -33,21 +33,16 @@ function SuccessContent() {
         {/* Success Message */}
         <div className="text-center mb-12">
           <h1 className="font-display text-3xl text-ink mb-4 leading-[1.1]">
-            Configuration Submitted Successfully!
+            Thank you, we have your quote
           </h1>
           <p className="text-lg text-slate-600">
-            Thank you for your interest in J Taylor Horseboxes. Your configuration has been saved and our team will prepare your formal quote.
+            We have emailed you a copy of what you chose. Our sales team will be in touch to go through it with you.
           </p>
-          {leadId && (
-            <p className="mt-4 text-sm text-slate-500">
-              Reference: <span className="font-mono font-medium">{leadId.slice(0, 8).toUpperCase()}</span>
-            </p>
-          )}
         </div>
 
         {/* What Happens Next */}
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 mb-8">
-          <h2 className="text-xl font-semibold text-slate-900 mb-6">What Happens Next?</h2>
+          <h2 className="text-xl font-semibold text-slate-900 mb-6">What happens next</h2>
           
           <div className="space-y-6">
             <div className="flex items-start gap-4">
@@ -55,9 +50,9 @@ function SuccessContent() {
                 <span className="text-blue-700 font-semibold">1</span>
               </div>
               <div>
-                <h3 className="font-semibold text-slate-900 mb-1">Quote Preparation</h3>
+                <h3 className="font-semibold text-slate-900 mb-1">A copy by email</h3>
                 <p className="text-slate-600">
-                  Our team will review your configuration and prepare a detailed formal quote including all specifications and payment terms.
+                  The email lists your horsebox, your extras and the prices. The figures are a guide, not a formal quote. If it hasn't arrived, check your junk folder.
                 </p>
               </div>
             </div>
@@ -67,9 +62,9 @@ function SuccessContent() {
                 <span className="text-blue-700 font-semibold">2</span>
               </div>
               <div>
-                <h3 className="font-semibold text-slate-900 mb-1">Email Confirmation</h3>
+                <h3 className="font-semibold text-slate-900 mb-1">A call from our sales team</h3>
                 <p className="text-slate-600">
-                  You'll receive an email within 24 hours with your formal quote PDF and a link to review your configuration online.
+                  They will go through your choices with you, answer your questions and prepare your formal quote.
                 </p>
               </div>
             </div>
@@ -79,21 +74,9 @@ function SuccessContent() {
                 <span className="text-blue-700 font-semibold">3</span>
               </div>
               <div>
-                <h3 className="font-semibold text-slate-900 mb-1">Personal Consultation</h3>
+                <h3 className="font-semibold text-slate-900 mb-1">Securing your build slot</h3>
                 <p className="text-slate-600">
-                  One of our horsebox specialists will contact you to discuss your requirements, answer questions, and arrange a viewing if desired.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-4">
-              <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                <span className="text-blue-700 font-semibold">4</span>
-              </div>
-              <div>
-                <h3 className="font-semibold text-slate-900 mb-1">Build Slot Reservation</h3>
-                <p className="text-slate-600">
-                  Once you're ready to proceed, your deposit will secure your build slot and we'll begin the exciting journey of creating your custom horsebox.
+                  When you are ready to go ahead, your deposit secures your place in the build schedule.
                 </p>
               </div>
             </div>
@@ -102,7 +85,7 @@ function SuccessContent() {
 
         {/* Contact Information */}
         <div className="bg-blue-50 rounded-xl p-6 mb-8">
-          <h3 className="font-semibold text-slate-900 mb-4">Need Immediate Assistance?</h3>
+          <h3 className="font-semibold text-slate-900 mb-4">Questions in the meantime?</h3>
           <div className="grid sm:grid-cols-2 gap-4">
             <a
               href="tel:+441603552109"

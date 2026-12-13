@@ -211,12 +211,10 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
           error: null
         })
 
-        // Load model specifications for weight and living area calculations
-        // This happens asynchronously but doesn't block the UI
-        get().loadModelSpecification(model.slug).catch(err => {
-          console.warn('Failed to load model specification:', err)
-          // Don't set error - model specs are optional enhancement
-        })
+        // The weight and living-area checks (loadModelSpecification and
+        // lib/configurator/engines.ts) need a model-specs API that was never
+        // built, so they are not called: the failed request put an error on
+        // screen. Call loadModelSpecification here once that API exists.
 
         // Only calculate totals for configurable models with pricing
         if (model.availability === 'configurable' && model.base_price !== null) {

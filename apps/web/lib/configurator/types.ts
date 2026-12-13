@@ -1,3 +1,7 @@
+import pricingData from '@/data/pricing.json'
+import type { PricingConfig } from '@/lib/pricing'
+import { modelContent } from '@/lib/model-content'
+
 // Configurator Types
 
 export interface PricingOption {
@@ -116,144 +120,80 @@ export interface Model {
   badge?: string
 }
 
-export const MODELS: Model[] = [
-  // JTH Range - Fully Configurable
-  {
-    id: 'professional-35',
-    slug: 'professional-35',
-    name: 'Professional 35',
-    description: '3.5 Tonne Premium Model with full customisation options',
-    base_price: 22000,
+/**
+ * The models the configurator offers. Names, prices and descriptions are not
+ * typed here: they come from data/pricing.json and lib/model-content.ts, the
+ * same data the model and range pages use, so the configurator cannot quote
+ * a different price from the website. A model without a price in
+ * pricing.json is offered as contact-only.
+ */
+const CONFIGURATOR_LINEUP: {
+  slug: string
+  range: Model['range']
+  tonnage: Model['tonnage']
+  contactOnly?: boolean
+  pioneer?: boolean
+}[] = [
+  { slug: 'principle-35', range: 'JTH', tonnage: '3.5T' },
+  { slug: 'professional-35', range: 'JTH', tonnage: '3.5T' },
+  { slug: 'progeny-35', range: 'JTH', tonnage: '3.5T' },
+  { slug: 'jth-principle-45', range: 'JTH', tonnage: '4.5T' },
+  { slug: 'jth-professional-45', range: 'JTH', tonnage: '4.5T', pioneer: true },
+  { slug: 'jth-progeny-45', range: 'JTH', tonnage: '4.5T' },
+  { slug: 'aeos-discovery-72', range: 'AEOS', tonnage: '7.2T', contactOnly: true },
+  { slug: 'helios-75', range: 'HELIOS', tonnage: '7.5T', contactOnly: true },
+]
+
+function lineupModel(entry: (typeof CONFIGURATOR_LINEUP)[number]): Model {
+  const priced = (pricingData as PricingConfig).models.find(m => m.slug === entry.slug)
+  const content = modelContent[entry.slug]
+  const pricePence = entry.contactOnly ? null : priced?.basePricePence ?? null
+  const contactOnly = pricePence === null
+
+  return {
+    id: entry.slug,
+    slug: entry.slug,
+    name: priced?.name ?? content?.name ?? entry.slug,
+    description: content?.description ?? '',
+    base_price: contactOnly ? null : pricePence / 100,
     vat_rate: 20,
-    weight_class: '3.5t',
-    range: 'JTH',
-    range_display: 'JTH Range',
-    tonnage: '3.5T',
-    availability: 'configurable',
-    pioneer_package_eligible: false,
-    features: ['Premium build quality', 'Full luxury interior', 'Advanced features']
-  },
-  {
-    id: 'principle-35',
-    slug: 'principle-35',
-    name: 'Principle 35',
-    description: '3.5 Tonne Essential Model with quality construction',
-    base_price: 19500,
-    vat_rate: 20,
-    weight_class: '3.5t',
-    range: 'JTH',
-    range_display: 'JTH Range',
-    tonnage: '3.5T',
-    availability: 'configurable',
-    pioneer_package_eligible: false,
-    features: ['Excellent value', 'Essential features', 'Quality construction']
-  },
-  {
-    id: 'progeny-35',
-    slug: 'progeny-35',
-    name: 'Progeny 35',
-    description: '3.5 Tonne Top-of-the-line Model with maximum space',
-    base_price: 25500,
-    vat_rate: 20,
-    weight_class: '3.5t',
-    range: 'JTH',
-    range_display: 'JTH Range',
-    tonnage: '3.5T',
-    availability: 'configurable',
-    pioneer_package_eligible: false,
-    features: ['Top-of-the-line', 'Maximum space', 'All premium features included']
-  },
-  {
-    id: 'professional-45',
-    slug: 'professional-45',
-    name: 'Professional 45',
-    description: '4.5 Tonne Professional Model with Pioneer Package option',
-    base_price: 28000,
-    vat_rate: 20,
-    weight_class: '4.5t',
-    range: 'JTH',
-    range_display: 'JTH Range',
-    tonnage: '4.5T',
-    availability: 'configurable',
-    pioneer_package_eligible: true,
-    features: [
-      'Large horse area', 
-      'Full tack locker', 
-      'Premium interior', 
-      'Optional Pioneer Package upgrade',
-      'Cabinets & seating options',
-      'Kitchen facilities available'
-    ]
-  },
-  
-  // AEOS Range - Pre-Built with Limited Options
-  {
-    id: 'aeos-45',
-    slug: 'aeos-45',
-    name: 'AEOS 45',
-    description: '4.5 Tonne Pre-Built Package with limited customisation',
-    base_price: null, // Contact for pricing
-    vat_rate: 20,
-    weight_class: '4.5t',
-    range: 'AEOS',
-    range_display: 'AEOS Range',
-    tonnage: '4.5T',
-    availability: 'pre-built',
-    pioneer_package_eligible: false,
-    badge: 'Pre-Built Package',
-    features: [
-      'Pre-configured build',
-      'Limited customisation options',
-      'Faster delivery times',
-      'Fixed specification package'
-    ]
-  },
-  
-  // Premium Range - Contact for Pricing
-  {
-    id: 'zenos-72',
-    slug: 'zenos-72',
-    name: 'Zenos 7.2T',
-    description: '7.2 Tonne Premium Model - Contact for custom quote',
-    base_price: null, // Contact for pricing
-    vat_rate: 20,
-    weight_class: '7.2t',
-    range: 'ZENOS',
-    range_display: 'Zenos Range',
-    tonnage: '7.2T',
-    availability: 'contact-only',
-    pioneer_package_eligible: false,
-    badge: 'Premium Model',
-    features: [
-      'Heavy duty construction',
-      '3-4 horse capacity',
-      'Professional specification',
-      'Custom configuration available',
-      'Contact for detailed pricing'
-    ]
-  },
-  {
-    id: 'helios-75',
-    slug: 'helios-75',
-    name: 'Helios 7.5T',
-    description: '7.5 Tonne Premium Model - Contact for custom quote',
-    base_price: null, // Contact for pricing
-    vat_rate: 20,
-    weight_class: '7.5t',
-    range: 'HELIOS',
-    range_display: 'Helios Range',
-    tonnage: '7.5T',
-    availability: 'contact-only',
-    pioneer_package_eligible: false,
-    badge: 'Premium Model',
-    features: [
-      'Maximum capacity',
-      '4+ horse capacity',
-      'Ultimate specification',
-      'Fully bespoke builds',
-      'Contact for detailed consultation'
-    ]
+    weight_class: entry.tonnage.toLowerCase(),
+    range: entry.range,
+    range_display: entry.range === 'JTH' ? 'JTH Range' : entry.range === 'AEOS' ? 'Aeos Range' : 'Helios Range',
+    tonnage: entry.tonnage,
+    availability: contactOnly ? 'contact-only' : 'configurable',
+    pioneer_package_eligible: entry.pioneer ?? false,
+    features: content ? (content.highlights ?? content.features).slice(0, 3) : [],
+    badge: contactOnly ? 'Premium Model' : undefined,
   }
+}
+
+const AEOS_45: Model = {
+  id: 'aeos-45',
+  slug: 'aeos-45',
+  name: 'AEOS 45',
+  description: '4.5 Tonne Pre-Built Package with limited customisation',
+  base_price: null, // Contact for pricing
+  vat_rate: 20,
+  weight_class: '4.5t',
+  range: 'AEOS',
+  range_display: 'AEOS Range',
+  tonnage: '4.5T',
+  availability: 'pre-built',
+  pioneer_package_eligible: false,
+  badge: 'Pre-Built Package',
+  features: [
+    'Pre-configured build',
+    'Limited customisation options',
+    'Faster delivery times',
+    'Fixed specification package'
+  ]
+}
+
+export const MODELS: Model[] = [
+  ...CONFIGURATOR_LINEUP.filter(e => e.range === 'JTH').map(lineupModel),
+  AEOS_45,
+  ...CONFIGURATOR_LINEUP.filter(e => e.range !== 'JTH').map(lineupModel),
 ]
 
 export const OPTION_CATEGORIES = [

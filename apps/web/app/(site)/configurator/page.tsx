@@ -42,21 +42,22 @@ export default function ConfiguratorPage() {
     setRegion(cookieRegion)
   }, [])
 
-  // Fetch pricing options when model is selected
+  // Fetch pricing options when model is selected. Pre-built and
+  // contact-only models have no extras to choose, and no price-list entry
+  // to fetch, so asking for them only put an error on screen.
   useEffect(() => {
-    if (selectedModel) {
-      fetchPricingOptions(selectedModel.name)
+    if (selectedModel?.availability === 'configurable') {
+      fetchPricingOptions(selectedModel.slug)
+    } else if (selectedModel) {
+      setAvailableOptions([])
     }
   }, [selectedModel])
 
-  const fetchPricingOptions = async (modelName: string) => {
+  const fetchPricingOptions = async (modelSlug: string) => {
     setLoading(true)
     setError(null)
     
     try {
-      // Get model slug from the selected model
-      const modelSlug = modelName.toLowerCase().replace(/\s+/g, '-')
-      
       // Fetch configuration from pricing.json via the config API
       const response = await fetch(`/api/config/${modelSlug}`)
       if (!response.ok) {
@@ -270,7 +271,7 @@ export default function ConfiguratorPage() {
                 onClick={() => {
                   setError(null)
                   if (selectedModel) {
-                    fetchPricingOptions(selectedModel.name)
+                    fetchPricingOptions(selectedModel.slug)
                   }
                 }}
                 className="shrink-0 text-sm font-medium text-red-700 hover:text-red-900 underline underline-offset-2 transition-colors"

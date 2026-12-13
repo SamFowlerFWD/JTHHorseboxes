@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { z } from 'zod'
 import { loadPricingConfig } from '@/lib/pricing'
+import {
+  priceSubmittedQuote,
+  salesQuoteEmail,
+  customerQuoteEmail,
+} from '@/lib/configurator/quote-email'
 
 export const runtime = 'edge'
 
@@ -35,9 +40,12 @@ export async function POST(request: NextRequest) {
     }
 
     const isConfiguratorSubmission = data.source === 'configurator' && data.configuration
+    // Repriced from the price list; null if the model is not one we offer
+    const quote = isConfiguratorSubmission ? priceSubmittedQuote(data.configuration) : null
 
-    // Build email body
-    const configDetails = isConfiguratorSubmission
+    // Build email body. A configurator submission that cannot be repriced
+    // still reaches sales, with the raw details, so nothing is lost.
+    const configDetails = isConfiguratorSubmission && !quote
       ? `\n\n--- CONFIGURATOR DETAILS ---\n${JSON.stringify(data.configuration, null, 2)}`
       : ''
 
@@ -56,31 +64,60 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const subject = isConfiguratorSubmission
-      ? `New Configurator Submission from ${data.name}`
-      : `New Enquiry from ${data.name}`
-
     const agentLine = data.agentName ? `Sales Agent: ${data.agentName}\n` : ''
 
-    // Send notification to JTH sales team (+ agent)
-    await resend.emails.send({
+    const salesEmail = quote
+      ? salesQuoteEmail(quote, {
+          name: data.name,
+          email: data.email,
+          phone: data.phone,
+          agentName: data.agentName,
+        })
+      : {
+          subject: isConfiguratorSubmission
+            ? `New Configurator Submission from ${data.name}`
+            : `New Enquiry from ${data.name}`,
+          text: [
+            `New ${isConfiguratorSubmission ? 'configurator submission' : 'website enquiry'}`,
+            '',
+            `Name: ${data.name}`,
+            `Email: ${data.email}`,
+            `Phone: ${data.phone}`,
+            agentLine,
+            modelLine,
+            `Message: ${data.message}`,
+            '',
+            `Marketing Consent: ${data.marketingConsent ? 'Yes' : 'No'}`,
+            configDetails,
+          ].join('\n'),
+        }
+
+    // Send notification to JTH sales team (+ agent). Resend reports a
+    // refused send as { error } rather than throwing.
+    const sent = await resend.emails.send({
       from: 'JTH Website <noreply@jthltd.ie>',
       to: recipients,
-      subject,
-      text: [
-        `New ${isConfiguratorSubmission ? 'configurator submission' : 'website enquiry'}`,
-        '',
-        `Name: ${data.name}`,
-        `Email: ${data.email}`,
-        `Phone: ${data.phone}`,
-        agentLine,
-        modelLine,
-        `Message: ${data.message}`,
-        '',
-        `Marketing Consent: ${data.marketingConsent ? 'Yes' : 'No'}`,
-        configDetails,
-      ].join('\n'),
+      replyTo: data.email,
+      subject: salesEmail.subject,
+      text: salesEmail.text,
     })
+    if (sent.error) throw new Error(`Sales email not sent: ${sent.error.message}`)
+
+    // The customer's copy. Sales already has the submission, so a failure
+    // here is logged and the customer still sees the thank-you page.
+    if (quote) {
+      const copy = customerQuoteEmail(quote, data.name)
+      const customerSent = await resend.emails.send({
+        from: 'J Taylor Horseboxes <noreply@jthltd.ie>',
+        to: [data.email],
+        replyTo: ADMIN_EMAIL,
+        subject: copy.subject,
+        text: copy.text,
+      })
+      if (customerSent.error) {
+        console.error('Customer quote email not sent:', customerSent.error)
+      }
+    }
 
     return NextResponse.json({ success: true })
   } catch (error) {
