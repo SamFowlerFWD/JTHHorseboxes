@@ -8,9 +8,14 @@ import type { Metadata } from 'next'
 import { SHARE_IMAGE } from '@/lib/share-image'
 
 export const metadata: Metadata = {
+  // The JTH badge from logo.png, without the flag (too wide to read at tab
+  // size). 192px suits Google, which wants a multiple of 48px.
   icons: {
-    icon: '/favicon.svg',
-    apple: '/favicon.svg',
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/icon-192.png', type: 'image/png', sizes: '192x192' },
+    ],
+    apple: '/apple-touch-icon.png',
   },
   metadataBase: new URL('https://jthltd.co.uk'),
   title: {
