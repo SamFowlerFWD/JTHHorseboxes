@@ -114,8 +114,38 @@ export default function Footer() {
                     </Link>
                   </li>
                   <li>
+                    <Link href="/horsebox-payload-calculator" className="text-slate-400 hover:text-blue-400 transition-colors">
+                      Payload Calculator
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/how-much-does-a-horse-weigh" className="text-slate-400 hover:text-blue-400 transition-colors">
+                      Horse Weight Calculator
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/how-much-does-a-horsebox-weigh" className="text-slate-400 hover:text-blue-400 transition-colors">
+                      Horsebox Weight Guide
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/c1-licence" className="text-slate-400 hover:text-blue-400 transition-colors">
+                      C1 Licence Guide
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/horsebox-insurance" className="text-slate-400 hover:text-blue-400 transition-colors">
+                      Horsebox Insurance Guide
+                    </Link>
+                  </li>
+                  <li>
                     <Link href="/horseboxes-for-sale" className="text-slate-400 hover:text-blue-400 transition-colors">
                       Horseboxes For Sale
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/horsebox-repairs" className="text-slate-400 hover:text-blue-400 transition-colors">
+                      Horsebox Repairs
                     </Link>
                   </li>
                 </>

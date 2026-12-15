@@ -188,7 +188,11 @@ export default function PayloadChecker({ boxes, initialSlug, initialHorses = [55
                 <Plus className="h-4 w-4" aria-hidden="true" /> Add a horse
               </button>
             )}
-            <p className={hint}>Use a weighbridge or weigh tape. Most owners guess light.</p>
+            <p className={hint}>
+              Use a weighbridge or weigh tape, or{' '}
+              <a href="/how-much-does-a-horse-weigh" className="text-blue-700 underline underline-offset-2 hover:text-blue-800">work it out from two measurements</a>.
+              Most owners guess light.
+            </p>
           </fieldset>
 
           <div className="mt-7 grid grid-cols-2 gap-4">

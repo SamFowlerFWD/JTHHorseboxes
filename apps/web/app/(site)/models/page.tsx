@@ -9,16 +9,44 @@ import Schema, { generateBreadcrumbSchema } from '@/components/Schema'
 import { modelContent } from '@/lib/model-content'
 import { weightBadge, modelCardImage } from '@/lib/models'
 import { modelImageAlt } from '@/lib/model-images'
+import { loadRange, payloadRangeText, formatGBP, type RangeModel } from '@/lib/range'
+
+/*
+ * Every price, payload and horse count on this page comes from
+ * data/pricing.json and lib/model-content.ts, the same as the model and
+ * range pages, so the three cannot disagree. The page used to carry its own
+ * copies, which drifted: the Professional 35 at £22,950 after it went to
+ * £22,000, "2-4 horses" for the 7.2 and 7.5 tonne boxes, and a "Best for"
+ * column ("Olympic level") that nobody had checked.
+ */
+
+const byPrice = (a: RangeModel, b: RangeModel) => (a.priceGBP ?? Infinity) - (b.priceGBP ?? Infinity)
+const RANGE_35 = loadRange('35').sort(byPrice)
+const RANGE_45 = loadRange('45').sort(byPrice)
+const RANGE_HEAVY = [...loadRange('72'), ...loadRange('75')].sort(byPrice)
+const ALL = [...RANGE_35, ...RANGE_45, ...RANGE_HEAVY]
+const BY_SLUG = new Map(ALL.map((m) => [m.slug, m]))
+
+const prices = ALL.map((m) => m.priceGBP).filter((p): p is number => p != null)
+const LOWEST = Math.min(...prices)
+const FROM_TEXT = formatGBP(LOWEST)
+const TO_TEXT = formatGBP(Math.max(...prices))
+const CHEAPEST = ALL.find((m) => m.priceGBP === LOWEST)
+
+const horsesOf = (slug: string) =>
+  modelContent[slug]?.specifications.weights['Horse Capacity']?.replace(/Horses\b/, 'horses') ?? null
+const licenceOf = (slug: string) => (slug.endsWith('35') ? 'Car licence (category B)' : 'C1')
+const priceOf = (m: RangeModel) => (m.priceGBP != null ? formatGBP(m.priceGBP) : 'Price on application')
 
 export const metadata: Metadata = {
   // The layout template appends "| JTH Horseboxes"; the old title carried the
   // brand as well, so it rendered twice.
   title: 'Horsebox Models: 3.5t, 4.5t, 7.2t & 7.5t Range',
-  description: 'Explore our complete range of 3.5 tonne, 4.5 tonne, 7.2 tonne and 7.5 tonne horseboxes. JTH Professional 35, JTH Principle 35, Aeos Edge, Freedom, Discovery models & Helios 75. Starting from £19,500 + VAT. View specifications, compare models and configure your perfect horsebox.',
+  description: `Every 3.5, 4.5, 7.2 and 7.5 tonne horsebox we build, with payload, horses and price side by side. From ${FROM_TEXT} + VAT, body build only.`,
   keywords: '3.5t horsebox models, 4.5t horsebox range, 7.2t horsebox, 7.5t horsebox, JTH Professional 35, JTH Principle 35, Aeos Edge 45, Aeos Freedom 45, Aeos Discovery 45, Aeos Discovery 72, Helios 75, horsebox comparison, horsebox specifications, British horsebox models',
   openGraph: {
-    title: 'JTH Horsebox Models - Complete 3.5t, 4.5t & 7.2t Range',
-    description: 'View our complete range of British-built horseboxes. 3.5t, 4.5t & 7.2t models from £19,500 + VAT. Compare specifications and configure online.',
+    title: 'JTH Horsebox Models: 3.5t, 4.5t, 7.2t & 7.5t',
+    description: `British-built horseboxes from 3.5 to 7.5 tonnes, built to order in Norfolk. From ${FROM_TEXT} + VAT, body build only.`,
     images: ['/models/professional-35/01.webp'],
     type: 'website',
   },
@@ -27,10 +55,34 @@ export const metadata: Metadata = {
   },
 }
 
+const linkClass = 'text-blue-700 underline underline-offset-4 hover:text-blue-800'
+
+function ClassList({ models }: { models: RangeModel[] }) {
+  return (
+    <ul className="space-y-2 text-sm">
+      {models.map((m) => {
+        const horses = horsesOf(m.slug)
+        return (
+          <li key={m.slug} className="flex items-start">
+            <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0 mt-0.5" />
+            <span>
+              <Link href={`/models/${m.slug}`} className="font-semibold text-ink hover:underline underline-offset-4">{m.name}</Link>
+              : {priceOf(m)}
+              {horses ? <span className="text-slate-500"> · {horses}</span> : null}
+            </span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 export default async function ModelsPage() {
   const cfg = await loadPricingConfig()
   const active = cfg.models.filter(m => m.active)
-  
+  const span35 = payloadRangeText(RANGE_35)
+  const span45 = payloadRangeText(RANGE_45)
+
   const breadcrumbs = [
     { name: 'Home', url: 'https://jthltd.co.uk' },
     { name: 'Models', url: 'https://jthltd.co.uk/models' }
@@ -59,8 +111,8 @@ export default async function ModelsPage() {
       <Schema schema={[generateBreadcrumbSchema(breadcrumbs), itemList]} />
       <main>
       {/* Hero Section */}
-      <Hero 
-        primarySrc="/models/professional-35/01.webp" 
+      <Hero
+        primarySrc="/models/professional-35/01.webp"
         fallbackSrc="/models/professional-35/01.webp"
         height="md"
         overlay="gradient"
@@ -71,8 +123,8 @@ export default async function ModelsPage() {
               3.5t, 4.5t, 7.2t &amp; 7.5t Horsebox Models
             </h1>
             <p className="mt-6 text-lg md:text-xl text-white/90 leading-relaxed">
-              Compare our complete range of British-built horseboxes. From the JTH Principle 35
-              at £19,500 + VAT to the Helios 75.
+              Compare our complete range of British-built horseboxes, from the {CHEAPEST?.name ?? 'Principle 35'} at{' '}
+              {FROM_TEXT} + VAT (body build only) to the Helios 75.
             </p>
             {/* Coachline: the painted stripe down the flank of a coachbuilt body. */}
             <div className="mt-10 flex flex-col gap-[4px]">
@@ -86,7 +138,16 @@ export default async function ModelsPage() {
       {/* Models Grid */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 md:py-24">
         <div className="grid gap-8 md:grid-cols-3">
-          {active.map((model) => (
+          {active.map((model) => {
+            const content = modelContent[model.slug]
+            const range = BY_SLUG.get(model.slug)
+            const horses = horsesOf(model.slug)
+            const facts = [
+              range?.payloadText ? `Payload: ${range.payloadText}` : null,
+              horses ? `Horses: ${horses}` : null,
+              `Licence: ${licenceOf(model.slug)}`,
+            ].filter((f): f is string => f != null)
+            return (
             <div key={model.id} className="group bg-white overflow-hidden border border-line shadow-sm hover:shadow-md transition-all duration-500">
               <div className="relative h-64 bg-paper">
                 {modelCardImage(model.slug) ? (
@@ -109,7 +170,7 @@ export default async function ModelsPage() {
                   </span>
                 </div>
               </div>
-              
+
               <div className="p-6 bg-paper">
                 <div className="flex items-baseline justify-between gap-4 mb-4">
                   <h2 className="font-display text-2xl text-ink leading-tight">{model.name}</h2>
@@ -128,75 +189,26 @@ export default async function ModelsPage() {
                 {model.basePricePence ? (
                   <p className="-mt-3 mb-4 text-right text-xs text-slate-500">body build only · exc. VAT</p>
                 ) : null}
-                
-                <div className="w-full h-px bg-line mb-4"></div>
-                
-                <p className="text-slate-600 mb-6">
-                  {model.slug === 'professional-35' && 'The ultimate in luxury and performance for the professional rider.'}
-                  {model.slug === 'principle-35' && 'A short list of fittings, so more of the payload goes to the horse.'}
-                  {model.slug === 'progeny-35' && 'Up to 7 seats. At 3.5 tonnes the crew cab leaves minimal payload, so for horses and a full crew we recommend the Progeny 45.'}
-                  {model.slug === 'jth-principle-45' && 'The 4.5t box for everyday work, with a four-piece back end.'}
-                  {model.slug === 'jth-professional-45' && 'Premium 4.5t horsebox with luxury features included as standard.'}
-                  {model.slug === 'jth-progeny-45' && 'Crew cab 4.5t horsebox designed for teams and families.'}
-                  {model.slug.includes('aeos') && model.slug.includes('45') && 'Part of our renowned Aeos 4.5t range with superior build quality.'}
-                  {model.slug === 'aeos-discovery-72' && 'The ultimate 7.2t horsebox with apartment-quality living.'}
-                  {model.slug === 'helios-75' && 'Our flagship 7.5t model for professional teams and international competitors.'}
-                </p>
 
-                <div className="space-y-3 mb-6">
-                  {model.slug === 'professional-35' && (
-                    <>
-                      <div className="flex items-center text-sm text-slate-600">
-                        <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0" />
-                        Premium finish and materials
-                      </div>
-                      <div className="flex items-center text-sm text-slate-600">
-                        <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0" />
-                        Advanced features included
-                      </div>
-                      <div className="flex items-center text-sm text-slate-600">
-                        <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0" />
-                        Professional specification
-                      </div>
-                    </>
-                  )}
-                  {model.slug === 'principle-35' && (
-                    <>
-                      <div className="flex items-center text-sm text-slate-600">
-                        <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0" />
-                        A short specification, to save weight
-                      </div>
-                      <div className="flex items-center text-sm text-slate-600">
-                        <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0" />
-                        Fitted groom&apos;s area
-                      </div>
-                      <div className="flex items-center text-sm text-slate-600">
-                        <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0" />
-                        Built to order in Norfolk
-                      </div>
-                    </>
-                  )}
-                  {model.slug === 'progeny-35' && (
-                    <>
-                      <div className="flex items-center text-sm text-slate-600">
-                        <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0" />
-                        Crew cab — up to 7 seats
-                      </div>
-                      <div className="flex items-center text-sm text-slate-600">
-                        <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0" />
-                        3 front + 4 rear crew cab seats
-                      </div>
-                      <div className="flex items-center text-sm text-slate-600">
-                        <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0" />
-                        Minimal payload at 3.5t
-                      </div>
-                    </>
-                  )}
-                </div>
+                <div className="w-full h-px bg-line mb-4"></div>
+
+                {/* The model page's own headline, so the two say the same. */}
+                {content ? <p className="text-slate-600 mb-6">{content.headline}.</p> : null}
+
+                {range ? (
+                  <ul className="space-y-3 mb-6">
+                    {facts.map((f) => (
+                      <li key={f} className="flex items-start text-sm text-slate-600">
+                        <Check className="w-4 h-4 text-brass mr-2 mt-0.5 flex-shrink-0" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
 
                 <div className="flex gap-3">
-                  <Link 
-                    href={`/models/${model.slug}`} 
+                  <Link
+                    href={`/models/${model.slug}`}
                     className="group/btn flex-1 inline-flex items-center justify-center bg-blue-700 px-4 py-3 text-white font-semibold hover:bg-blue-800 transition-all duration-300"
                   >
                     View Details
@@ -210,222 +222,153 @@ export default async function ModelsPage() {
                 </div>
               </div>
             </div>
-          ))}
+            )
+          })}
         </div>
       </section>
 
       {/* Trust Indicators */}
       <TrustIndicators variant="alt" />
 
-      {/* Comprehensive Model Comparison Section */}
+      {/* Choosing a weight */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 md:py-24">
         <div className="text-center mb-16">
           <h2 className="font-display text-3xl md:text-4xl text-ink mb-6 leading-[1.1]">
-            Complete Guide to Choosing Your 3.5t, 4.5t or 7.2t Horsebox
+            Choosing a 3.5, 4.5, 7.2 or 7.5 Tonne Horsebox
           </h2>
-          <p className="text-xl text-slate-600 max-w-4xl mx-auto leading-relaxed">
-            As specialists in horsebox manufacturing, we understand that choosing the right model is crucial.
-            Our comprehensive range covers every need from amateur riders to professional competitors.
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed">
+            The weight decides two things: the licence you need, and how much the horsebox can carry.
           </p>
         </div>
 
-        {/* Detailed Model Information */}
-        <div className="prose prose-lg max-w-none mb-16">
-          <h3 className="text-2xl font-semibold text-slate-900 mb-6">Understanding Horsebox Weight Categories</h3>
-          
+        <div className="mb-16">
           <div className="grid md:grid-cols-3 gap-8 mb-12">
             <div className="bg-white p-6 border-2 border-blue-100">
-              <h4 className="text-xl font-semibold text-blue-700 mb-4">
+              <h3 className="text-xl font-semibold text-blue-700 mb-4">
                 <Link href="/3-5-tonne-horseboxes" className="hover:underline underline-offset-4">3.5 Tonne Horseboxes</Link>
-              </h4>
+              </h3>
               <p className="text-slate-600 mb-4">
-                Our most popular category, 3.5t horseboxes can be driven on a standard car licence, whenever you passed
-                your test. Payload is the limit: they carry one horse, or two ponies. For two horses, look at 4.5 tonnes.
+                Driven on a car licence, whenever you passed your test. Payload is the limit
+                {span35 ? ` (${span35})` : ''}: enough for one horse, or two ponies. For two horses, or living, look at 4.5
+                tonnes.
               </p>
-              <ul className="space-y-2 text-sm">
-                <li className="flex items-start">
-                  <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0 mt-0.5" />
-                  <span><strong>JTH Principle 35:</strong> £19,500 - specified for everyday work, with a short list of fittings to save weight</span>
-                </li>
-                <li className="flex items-start">
-                  <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0 mt-0.5" />
-                  <span><strong>JTH Professional 35:</strong> £22,950 - Premium features, professional specification</span>
-                </li>
-              </ul>
+              <ClassList models={RANGE_35} />
             </div>
-            
+
             <div className="bg-white p-6 border-2 border-blue-100">
-              <h4 className="text-xl font-semibold text-blue-700 mb-4">
+              <h3 className="text-xl font-semibold text-blue-700 mb-4">
                 <Link href="/4-5-tonne-horseboxes" className="hover:underline underline-offset-4">4.5 Tonne Horseboxes</Link>
-              </h4>
+              </h3>
               <p className="text-slate-600 mb-4">
-                Stepping up to 4.5t provides significantly more payload, allowing for enhanced living quarters, additional 
-                equipment storage, and the ability to carry larger horses or three ponies. Requires a C1 licence, which drivers who
-                passed their car test before 1997 usually hold already.
+                The horsebox for two larger horses, or for living{span45 ? `, with ${span45} of payload` : ''}. It needs a C1
+                licence, which drivers who passed their car test before 1997 usually hold already.{' '}
+                <Link href="/c1-licence" className={linkClass}>How to get C1</Link>.
               </p>
-              <ul className="space-y-2 text-sm">
-                <li className="flex items-start">
-                  <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0 mt-0.5" />
-                  <span><strong>Aeos Edge 45:</strong> Price on application - Professional competition specification</span>
-                </li>
-                <li className="flex items-start">
-                  <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0 mt-0.5" />
-                  <span><strong>Aeos Freedom 45:</strong> Price on application - Weekender model with family-friendly design</span>
-                </li>
-                <li className="flex items-start">
-                  <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0 mt-0.5" />
-                  <span><strong>Aeos Discovery 45:</strong> Price on application - Luxury apartment-style living</span>
-                </li>
-              </ul>
+              <ClassList models={RANGE_45} />
             </div>
-            
+
             <div className="bg-white p-6 border-2 border-blue-100">
-              <h4 className="text-xl font-semibold text-blue-700 mb-4">
+              <h3 className="text-xl font-semibold text-blue-700 mb-4">
                 <Link href="/7-5-tonne-horseboxes" className="hover:underline underline-offset-4">7.2 &amp; 7.5 Tonne Horseboxes</Link>
-              </h4>
+              </h3>
               <p className="text-slate-600 mb-4">
-                Our flagship Aeos Discovery 72 and Helios 75 models represent the pinnacle of horsebox luxury. With capacity for 2-4 horses and 
-                apartment-quality living quarters, they're the choice of international competitors and professional teams.
+                Full living: both have a double bed, a shower and toilet, and a kitchen. Both are still driven on a C1
+                licence; 7,500kg is the most it covers.
               </p>
-              <ul className="space-y-2 text-sm">
-                <li className="flex items-start">
-                  <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0 mt-0.5" />
-                  <span><strong>Aeos Discovery 72:</strong> £74,600 - Ultimate 7.2t luxury</span>
-                </li>
-                <li className="flex items-start">
-                  <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0 mt-0.5" />
-                  <span><strong>Helios 75:</strong> Price on application - Flagship 7.5t model</span>
-                </li>
-                <li className="flex items-start">
-                  <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0 mt-0.5" />
-                  <span>Apartment-quality living quarters</span>
-                </li>
-                <li className="flex items-start">
-                  <Check className="w-4 h-4 text-brass mr-2 flex-shrink-0 mt-0.5" />
-                  <span>Fully customisable to your specification</span>
-                </li>
-              </ul>
+              <ClassList models={RANGE_HEAVY} />
             </div>
           </div>
 
           {/* Comparison Table */}
-          <h3 className="text-2xl font-semibold text-slate-900 mb-6">Quick Model Comparison</h3>
-          <div className="overflow-x-auto mb-12">
-            <table className="w-full border-collapse bg-white">
+          <h3 className="text-2xl font-semibold text-slate-900 mb-6">Every model side by side</h3>
+          <div className="overflow-x-auto mb-4">
+            <table className="w-full min-w-[640px] border-collapse bg-white">
+              <caption className="sr-only">Weight, horses, payload and price of every JTH horsebox</caption>
               <thead>
                 <tr className="bg-slate-100">
-                  <th className="text-left p-4 font-semibold text-slate-900">Model</th>
-                  <th className="text-center p-4 font-semibold text-slate-900">Weight</th>
-                  <th className="text-center p-4 font-semibold text-slate-900">Horses</th>
-                  <th className="text-center p-4 font-semibold text-slate-900">Living</th>
-                  <th className="text-center p-4 font-semibold text-slate-900">Price From</th>
-                  <th className="text-center p-4 font-semibold text-slate-900">Best For</th>
+                  <th scope="col" className="text-left p-4 font-semibold text-slate-900">Model</th>
+                  <th scope="col" className="text-center p-4 font-semibold text-slate-900">Weight</th>
+                  <th scope="col" className="text-center p-4 font-semibold text-slate-900">Horses</th>
+                  <th scope="col" className="text-center p-4 font-semibold text-slate-900">Payload</th>
+                  <th scope="col" className="text-center p-4 font-semibold text-slate-900">Price from</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                <tr>
-                  <td className="p-4 font-medium text-blue-700">JTH Principle 35</td>
-                  <td className="p-4 text-center">3.5t</td>
-                  <td className="p-4 text-center">1, or 2 ponies</td>
-                  <td className="p-4 text-center">Fitted</td>
-                  <td className="p-4 text-center font-semibold">£19,500</td>
-                  <td className="p-4 text-center">Everyday owners, regular outings</td>
-                </tr>
-                <tr className="bg-slate-50">
-                  <td className="p-4 font-medium text-blue-700">JTH Professional 35</td>
-                  <td className="p-4 text-center">3.5t</td>
-                  <td className="p-4 text-center">1, or 2 ponies</td>
-                  <td className="p-4 text-center">Comfort</td>
-                  <td className="p-4 text-center font-semibold">£22,950</td>
-                  <td className="p-4 text-center">Regular competitors, professionals</td>
-                </tr>
-                <tr>
-                  <td className="p-4 font-medium text-blue-700">Aeos Edge 45</td>
-                  <td className="p-4 text-center">4.5t</td>
-                  <td className="p-4 text-center">2-3</td>
-                  <td className="p-4 text-center">Extended</td>
-                  <td className="p-4 text-center font-semibold">On application</td>
-                  <td className="p-4 text-center">Serious competitors, multi-day events</td>
-                </tr>
-                <tr className="bg-slate-50">
-                  <td className="p-4 font-medium text-blue-700">Aeos Freedom 45</td>
-                  <td className="p-4 text-center">4.5t</td>
-                  <td className="p-4 text-center">2-3</td>
-                  <td className="p-4 text-center">Weekender</td>
-                  <td className="p-4 text-center font-semibold">On application</td>
-                  <td className="p-4 text-center">Families, weekend trips</td>
-                </tr>
-                <tr>
-                  <td className="p-4 font-medium text-blue-700">Aeos Discovery 45</td>
-                  <td className="p-4 text-center">4.5t</td>
-                  <td className="p-4 text-center">2</td>
-                  <td className="p-4 text-center">Luxury</td>
-                  <td className="p-4 text-center font-semibold">On application</td>
-                  <td className="p-4 text-center">Luxury living, extended stays</td>
-                </tr>
-                <tr>
-                  <td className="p-4 font-medium text-blue-700">Aeos Discovery 72</td>
-                  <td className="p-4 text-center">7.2t</td>
-                  <td className="p-4 text-center">2-4</td>
-                  <td className="p-4 text-center">Ultimate</td>
-                  <td className="p-4 text-center font-semibold">£74,600</td>
-                  <td className="p-4 text-center">International competitors, teams</td>
-                </tr>
-                <tr className="bg-slate-50">
-                  <td className="p-4 font-medium text-blue-700">Helios 75</td>
-                  <td className="p-4 text-center">7.5t</td>
-                  <td className="p-4 text-center">3-4</td>
-                  <td className="p-4 text-center">Flagship</td>
-                  <td className="p-4 text-center font-semibold">On application</td>
-                  <td className="p-4 text-center">Professional teams, Olympic level</td>
-                </tr>
+                {ALL.map((m, i) => (
+                  <tr key={m.slug} className={i % 2 ? 'bg-slate-50' : undefined}>
+                    <th scope="row" className="p-4 text-left font-medium">
+                      <Link href={`/models/${m.slug}`} className="text-blue-700 hover:underline underline-offset-4">{m.name}</Link>
+                    </th>
+                    <td className="p-4 text-center">{weightBadge(m.slug)}</td>
+                    <td className="p-4 text-center">{horsesOf(m.slug) ?? 'Ask us'}</td>
+                    <td className="p-4 text-center">{m.payloadText || 'Ask us'}</td>
+                    <td className="p-4 text-center font-semibold tabular-nums">{m.priceGBP != null ? formatGBP(m.priceGBP) : 'On application'}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
+          <p className="mb-12 text-sm text-slate-500">
+            Prices are for the body build only, exc. VAT. Payload is everything the horsebox may carry on top of its own
+            weight: horses, people, water and kit. Check your own load with the{' '}
+            <Link href="/horsebox-payload-calculator" className={linkClass}>payload calculator</Link>.
+          </p>
 
           {/* Buying Guide */}
-          <h3 className="text-2xl font-semibold text-slate-900 mb-6">How to Choose the Right Horsebox Model</h3>
+          <h3 className="text-2xl font-semibold text-slate-900 mb-6">How to choose</h3>
           <div className="bg-blue-50 p-8 mb-12">
             <div className="grid md:grid-cols-2 gap-8">
               <div>
-                <h4 className="font-semibold text-slate-900 mb-4">Consider Your Needs:</h4>
-                <ul className="space-y-3 text-slate-700">
+                <h4 className="font-semibold text-slate-900 mb-4">Questions to answer first</h4>
+                <ol className="space-y-3 text-slate-700">
                   <li className="flex items-start">
                     <span className="font-semibold mr-2">1.</span>
-                    <span><strong>Licence Type:</strong> Do you have a standard car licence (3.5t) or C1/HGV (4.5t/7.2t)?</span>
+                    <span>
+                      <strong>Licence:</strong> a car licence covers 3.5 tonnes. From 4.5 to 7.5 tonnes you need{' '}
+                      <Link href="/c1-licence" className={linkClass}>C1</Link>.
+                    </span>
                   </li>
                   <li className="flex items-start">
                     <span className="font-semibold mr-2">2.</span>
-                    <span><strong>Horse Size & Number:</strong> How many horses and what size do you need to transport?</span>
+                    <span>
+                      <strong>Horses:</strong> how many, and{' '}
+                      <Link href="/how-much-does-a-horse-weigh" className={linkClass}>how much they weigh</Link>.
+                    </span>
                   </li>
                   <li className="flex items-start">
                     <span className="font-semibold mr-2">3.</span>
-                    <span><strong>Usage Frequency:</strong> Weekend leisure or regular competition schedule?</span>
+                    <span><strong>Living:</strong> day trips only, or nights away?</span>
                   </li>
                   <li className="flex items-start">
                     <span className="font-semibold mr-2">4.</span>
-                    <span><strong>Living Requirements:</strong> Day trips only or overnight accommodation needed?</span>
+                    <span><strong>People:</strong> who travels with the horses, and what they bring.</span>
                   </li>
-                </ul>
+                </ol>
               </div>
               <div>
-                <h4 className="font-semibold text-slate-900 mb-4">Budget Considerations:</h4>
+                <h4 className="font-semibold text-slate-900 mb-4">Cost</h4>
                 <ul className="space-y-3 text-slate-700">
                   <li className="flex items-start">
                     <span className="font-semibold mr-2">•</span>
-                    <span><strong>Purchase Price:</strong> From £19,500 to £74,600+ depending on model</span>
+                    <span>
+                      <strong>Price:</strong> from {FROM_TEXT} to {TO_TEXT} + VAT for the body build, where a model has a
+                      published price. The rest are priced on application.
+                    </span>
                   </li>
                   <li className="flex items-start">
                     <span className="font-semibold mr-2">•</span>
-                    <span><strong>Running Costs:</strong> 3.5t models have lower fuel and insurance costs</span>
+                    <span><strong>Finance:</strong> we can refer you to finance providers on request.</span>
                   </li>
                   <li className="flex items-start">
                     <span className="font-semibold mr-2">•</span>
-                    <span><strong>Finance Options:</strong> We work with excellent finance providers and can provide referrals on request</span>
+                    <span><strong>Part exchange:</strong> we accept trade-ins.</span>
                   </li>
                   <li className="flex items-start">
                     <span className="font-semibold mr-2">•</span>
-                    <span><strong>Part Exchange:</strong> We accept trade-ins to reduce your cost</span>
+                    <span>
+                      <strong>Insurance:</strong>{' '}
+                      <Link href="/horsebox-insurance" className={linkClass}>what to check before you buy a policy</Link>.
+                    </span>
                   </li>
                 </ul>
               </div>
@@ -442,7 +385,7 @@ export default async function ModelsPage() {
               Why Choose JTH Horseboxes?
             </h2>
             <p className="mt-6 text-lg text-slate-600 leading-relaxed">
-              Every JTH horsebox is built with precision, innovation, and the highest quality materials.
+              A family-run builder in Great Dunham, Norfolk, that puts the figures in writing.
             </p>
           </div>
 
@@ -450,23 +393,23 @@ export default async function ModelsPage() {
               without three decorative glyphs saying it instead. */}
           <div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-12">
             <div className="border-t border-ink/15 pt-6">
-              <h3 className="text-lg font-medium text-ink">British Innovation</h3>
+              <h3 className="text-lg font-medium text-ink">Built to order</h3>
               <p className="mt-3 text-slate-600 leading-relaxed">
-                Leading the industry with creative designs and advanced materials technology.
+                Each horsebox is built for its buyer at our workshop in Great Dunham, Norfolk.
               </p>
             </div>
 
             <div className="border-t border-ink/15 pt-6">
-              <h3 className="text-lg font-medium text-ink">Premium Quality</h3>
+              <h3 className="text-lg font-medium text-ink">Payload in writing</h3>
               <p className="mt-3 text-slate-600 leading-relaxed">
-                Stunning finish and premium materials fitted as standard on every horsebox.
+                We publish what each model can carry, so you can check your horses fit before you buy.
               </p>
             </div>
 
             <div className="border-t border-ink/15 pt-6">
-              <h3 className="text-lg font-medium text-ink">Made in Britain</h3>
+              <h3 className="text-lg font-medium text-ink">Safety equipment listed</h3>
               <p className="mt-3 text-slate-600 leading-relaxed">
-                Built in Great Britain with decades of expertise and craftsmanship.
+                Every model page lists the safety equipment fitted as standard.
               </p>
             </div>
           </div>
@@ -478,10 +421,10 @@ export default async function ModelsPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="font-display text-3xl md:text-4xl text-white mb-6 leading-[1.1]">
-              Ready to Find Your Perfect Horsebox?
+              Ready to Find Your Horsebox?
             </h2>
             <p className="text-xl text-blue-100 max-w-3xl mx-auto mb-8">
-              Find your ideal 3.5t, 4.5t or 7.2t horsebox. Contact us for a quote or visit our Norfolk workshop to see our horseboxes being built.
+              Ask us for a quote on any 3.5, 4.5, 7.2 or 7.5 tonne horsebox, or visit our Norfolk workshop to see them being built.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4">
               <Link href="/contact" className="btn-on-dark">
@@ -498,7 +441,7 @@ export default async function ModelsPage() {
             <div className="text-center">
               <MapPin className="w-8 h-8 text-white mx-auto mb-3" />
               <h3 className="text-white font-semibold mb-2">Norfolk Workshop</h3>
-              <p className="text-blue-100 text-sm">Norfolk<br />United Kingdom</p>
+              <p className="text-blue-100 text-sm">Great Dunham<br />Norfolk</p>
             </div>
             <div className="text-center">
               <Phone className="w-8 h-8 text-white mx-auto mb-3" />

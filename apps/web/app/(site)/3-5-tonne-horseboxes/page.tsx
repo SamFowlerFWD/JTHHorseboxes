@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   title: {
     absolute: 'New 3.5 Tonne Horseboxes for Sale, Built to Order | JTH',
   },
-  description: `New 3.5 tonne horseboxes built to order in Norfolk, ${FROM_TEXT}. Driven on a car licence, with the payload published for every model.`,
+  description: `New 3.5 tonne horseboxes and horse lorries, built to order in Norfolk, ${FROM_TEXT}. Driven on a car licence, with the payload published for every model.`,
   alternates: { canonical: PAGE_URL },
   openGraph: {
     title: 'New 3.5 tonne horseboxes, built to order in Norfolk',
@@ -139,7 +139,10 @@ export default function ThreePointFiveTonnePage() {
       answer: (
         <p>
           Buy a 3.5 tonne horsebox if you travel one horse, or two ponies, and want to drive on a car licence. Choose 4.5 tonnes
-          if you travel two horses, want living, or carry more people and water. A 4.5 tonne horsebox needs a C1 licence; if
+          if you travel two horses,{' '}
+          <Link href="/3-5-tonne-horsebox-with-living" className="text-blue-700 underline underline-offset-4">want living</Link>, or
+          carry more people and water. A 4.5 tonne horsebox needs a{' '}
+          <Link href="/c1-licence" className="text-blue-700 underline underline-offset-4">C1 licence</Link>; if
           you passed your car test before 1 January 1997, your licence will usually include C1 already.{' '}
           <Link href="/4-5-tonne-horseboxes" className="text-blue-700 underline underline-offset-4">Compare our 4.5 tonne horseboxes</Link>.
         </p>
@@ -274,13 +277,14 @@ export default function ThreePointFiveTonnePage() {
               <div>
                 <h2 className="font-display text-3xl md:text-4xl text-ink leading-[1.1]">What a 3.5 tonne horsebox is, and what it isn&apos;t</h2>
                 <p className="mt-6 text-lg text-slate-700 leading-relaxed">
-                  A 3.5 tonne horsebox is one whose maximum authorised mass, the box with the horses and everything else in it,
-                  is 3,500kg. In the UK it can be driven on a standard car licence (category B), whenever you passed your test.
+                  A 3.5 tonne horsebox, or 3.5 tonne horse lorry, is one whose maximum authorised mass, the box with the horses
+                  and everything else in it, is 3,500kg. In the UK it can be driven on a standard car licence (category B), whenever you passed your test.
                 </p>
                 <p className="mt-5 text-lg text-slate-700 leading-relaxed">
                   The limit is the catch. Once a body is built on the chassis, what is left for horses, people, water and kit
                   is the payload{spanText ? <>, and on our 3.5 tonne horseboxes that is <strong className="font-semibold text-ink">{spanText}</strong>{minimalNames ? <>, with minimal left on the {minimalNames}</> : null}</> : null}.
-                  That carries one horse and a day&apos;s kit, or two ponies. It does not carry two full-size horses, living
+                  That carries one horse and a day&apos;s kit, or two ponies. It does not carry two full-size horses,{' '}
+                  <Link href="/3-5-tonne-horsebox-with-living" className="text-blue-700 underline underline-offset-4 hover:text-blue-800">living</Link>{' '}
                   and a family, whoever built the box.
                 </p>
                 <p className="mt-5 text-lg text-slate-700 leading-relaxed">

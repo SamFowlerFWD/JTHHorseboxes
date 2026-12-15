@@ -37,10 +37,10 @@ const LIVING_IMAGE = '/models/helios-75/14.webp'
 
 export const metadata: Metadata = {
   title: {
-    absolute: '7.2 & 7.5 Tonne Horseboxes: Living, Payload & C1 Licence | JTH',
+    absolute: 'New 7.2 & 7.5 Tonne Horseboxes for Sale, with Living | JTH',
   },
   description:
-    '7.2 and 7.5 tonne horseboxes with living, built to order in Great Dunham, Norfolk. Payload, horses carried and the C1 licence, model by model.',
+    'New 7.2 and 7.5 tonne horseboxes and horse lorries with living, built to order in Great Dunham, Norfolk. Payload, horses carried and the C1 licence, model by model.',
   alternates: { canonical: PAGE_URL },
   openGraph: {
     title: '7.2 and 7.5 Tonne Horseboxes: two large horses or three, with living',
@@ -110,11 +110,11 @@ export default function SevenPointFiveTonnePage() {
     {
       question: 'How do I get a C1 licence if I passed after 1997?',
       answerText:
-        'Apply for provisional C1 entitlement with a D2 application form and a D4 medical report, then pass the theory and practical tests. GOV.UK sets out the steps. We can recommend training providers.',
+        'Apply for provisional C1 entitlement with a D2 application form and a D4 medical report, then pass the theory and practical tests. Our C1 licence guide sets out the steps and what the tests cost. We can recommend training providers.',
       answer: (
         <p>
           Apply for provisional C1 entitlement with a D2 application form and a D4 medical report, then pass the theory and
-          practical tests. <a href={SOURCES.C1_PROVISIONAL} className={ext} rel="noopener">GOV.UK sets out the steps</a>. We can
+          practical tests. Our <Link href="/c1-licence" className={ext}>C1 licence guide</Link> sets out the steps and what the tests cost. We can
           recommend training providers.
         </p>
       ),
@@ -288,7 +288,7 @@ export default function SevenPointFiveTonnePage() {
                   {fourFiveSpan ? <>Our 4.5 tonne horseboxes carry {fourFiveSpan}: </> : <>A 4.5 tonne horsebox carries </>}
                   enough for two horses, and several of them have living. But the bed, the shower, the kitchen and a full water
                   tank come out of the same payload as the horses, and so does everyone who stays over. A 7.2 or 7.5 tonne
-                  horsebox has room for both.
+                  horsebox, a horse lorry to many, has room for both.
                 </p>
                 <p className="mt-5 text-lg text-slate-700 leading-relaxed">
                   {facts.map((f) => (
@@ -311,7 +311,8 @@ export default function SevenPointFiveTonnePage() {
                 <p className="mt-5 text-lg text-slate-700 leading-relaxed">
                   Both are driven on a C1 licence, the same as a 4.5 tonne box. C1 covers vehicles from 3,500kg to 7,500kg, so
                   7.5 tonnes is as heavy as it goes. If you passed your car test before 1 January 1997, your licence will usually
-                  include C1 already.
+                  include C1 already. If not, our <Link href="/c1-licence" className={ext}>C1 licence guide</Link> shows how to
+                  get it and what the tests cost.
                 </p>
                 <p className="mt-5 text-lg text-slate-700 leading-relaxed">
                   Weighing up the two sizes? Put your own horses into the{' '}
@@ -431,7 +432,7 @@ export default function SevenPointFiveTonnePage() {
         <section className="py-16 md:py-24 bg-white" aria-labelledby="models-heading">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-line pb-4">
-              <h2 id="models-heading" className="font-display text-3xl md:text-4xl text-ink leading-[1.1]">Our 7.2 and 7.5 tonne horseboxes</h2>
+              <h2 id="models-heading" className="font-display text-3xl md:text-4xl text-ink leading-[1.1]">Our 7.2 and 7.5 tonne horseboxes for sale</h2>
               <p className="text-slate-600">Kevin Parker&apos;s designs from KPH, the business that became JTH in 2025.</p>
             </div>
             <p className="mt-6 max-w-2xl text-lg text-slate-600 leading-relaxed">

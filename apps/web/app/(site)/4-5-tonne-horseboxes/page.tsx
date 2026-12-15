@@ -27,10 +27,12 @@ const ext = 'text-blue-700 underline underline-offset-4 hover:text-blue-800'
 
 export const metadata: Metadata = {
   title: {
-    absolute: '4.5 Tonne Horseboxes: Payload, Safety & C1 Licence | JTH',
+    // "for sale": the people searching "4.5t horsebox for sale" are buying, and
+    // the site sat 8th to 10th for those searches in December 2026.
+    absolute: 'New 4.5 Tonne Horseboxes for Sale, Built to Order | JTH',
   },
   description:
-    "4.5 tonne horseboxes for when 3.5 tonnes won't carry enough. Payload and safety kit published for every Aeos and JTH model, and the C1 licence explained.",
+    "New 4.5 tonne horseboxes and horse lorries, built to order in Norfolk, for when 3.5 tonnes won't carry enough. Payload published for every model; C1 licence explained.",
   alternates: { canonical: PAGE_URL },
   openGraph: {
     title: '4.5 Tonne Horseboxes: for when 3.5 tonnes won’t carry enough',
@@ -78,11 +80,11 @@ export default function FourPointFiveTonnePage() {
     {
       question: 'How do I get a C1 licence if I passed after 1997?',
       answerText:
-        'Apply for provisional C1 entitlement with a D2 application form and a D4 medical report, then pass the theory and practical tests. GOV.UK sets out the steps. We can recommend training providers.',
+        'Apply for provisional C1 entitlement with a D2 application form and a D4 medical report, then pass the theory and practical tests. Our C1 licence guide sets out the steps and what the tests cost. We can recommend training providers.',
       answer: (
         <p>
           Apply for provisional C1 entitlement with a D2 application form and a D4 medical report, then pass the theory and
-          practical tests. <a href={SOURCES.C1_PROVISIONAL} className={ext} rel="noopener">GOV.UK sets out the steps</a>. We can
+          practical tests. Our <Link href="/c1-licence" className={ext}>C1 licence guide</Link> sets out the steps and what the tests cost. We can
           recommend training providers.
         </p>
       ),
@@ -207,14 +209,15 @@ export default function FourPointFiveTonnePage() {
                   sums stop working, whoever built the box.
                 </p>
                 <p className="mt-5 text-lg text-slate-700 leading-relaxed">
-                  A 4.5 tonne horsebox has a maximum authorised mass of 4,500kg.
+                  A 4.5 tonne horsebox, or 4.5 tonne horse lorry, has a maximum authorised mass of 4,500kg.
                   {spanText ? <> Our 4.5 tonne horseboxes carry <strong className="font-semibold text-ink">{spanText}</strong>.</> : null}{' '}
                   On most of them that is enough for two average-sized horses, two people, water and kit, with some left
                   over. Full living takes its share, so the more the box has in it, the more carefully to check.
                 </p>
                 <p className="mt-5 text-lg text-slate-700 leading-relaxed">
                   A 4.5 tonne horsebox needs a C1 licence, which covers vehicles from 3,500kg to 7,500kg. If you passed your
-                  car test before 1 January 1997, your licence will usually include C1 already.
+                  car test before 1 January 1997, your licence will usually include C1 already. If not, our{' '}
+                  <Link href="/c1-licence" className={ext}>C1 licence guide</Link> shows how to get it and what the tests cost.
                 </p>
                 <p className="mt-5 text-lg text-slate-700 leading-relaxed">
                   Not sure which you need? Put your own horses into the{' '}
@@ -321,7 +324,7 @@ export default function FourPointFiveTonnePage() {
         <section className="py-16 md:py-24 bg-white" aria-labelledby="models-heading">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
-              <h2 id="models-heading" className="font-display text-3xl md:text-4xl text-ink leading-[1.1]">Our 4.5 tonne horseboxes</h2>
+              <h2 id="models-heading" className="font-display text-3xl md:text-4xl text-ink leading-[1.1]">Our 4.5 tonne horseboxes for sale</h2>
               <p className="mt-5 text-lg text-slate-600 leading-relaxed">
                 Payload and safety equipment for every model, as each model&apos;s own page states them.
               </p>

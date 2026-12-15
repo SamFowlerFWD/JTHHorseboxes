@@ -151,9 +151,9 @@ The real profile is "J.Taylor Horseboxes LTD (JTH)". It is claimed, open, and li
 | Social profiles | Corrected on 19 November and approved by Google: facebook.com/JTaylorHorseboxesLtd and instagram.com/jth_horseboxes, the two the website links to. Google had filled these in by itself with the old "JT HBH" Facebook page and an Instagram address that no longer exists (instagram.com/j.taylorhorseboxes). Add YouTube and LinkedIn only when JTH confirms it has accounts |
 | Posts | One a month: a finished build, with a link to that model's page |
 
-The description on the profile since 18 November (502 of the 750 characters Google allows). It replaced "J. Taylor horseboxes specialises in providing a bespoke professional building service, where horse welfare and passenger safety are an absolute priority."
+The description on the profile since 18 November (502 of the 750 characters Google allows). On 15 December the repairs sentence below was added (677 characters); Google showed it as pending review at the time. It replaced "J. Taylor horseboxes specialises in providing a bespoke professional building service, where horse welfare and passenger safety are an absolute priority."
 
-> J Taylor Horseboxes (JTH) builds horseboxes to order in Great Dunham, Norfolk: 3.5 tonne, 4.5 tonne, 7.2 tonne and 7.5 tonne. We publish the payload and the safety equipment for every model, so you can check a box will carry your horses before you buy. JTH builds the Aeos and Helios designs first made by Kevin Parker Horseboxes (KPH). We also uprate 3.5 tonne horseboxes to 4.5 tonnes. You are welcome to visit the workshop Monday to Friday, 8am to 5pm, or on Saturday, 9am to 1pm. Call 01603 552109.
+> J Taylor Horseboxes (JTH) builds horseboxes to order in Great Dunham, Norfolk: 3.5 tonne, 4.5 tonne, 7.2 tonne and 7.5 tonne. We publish the payload and the safety equipment for every model, so you can check a box will carry your horses before you buy. JTH builds the Aeos and Helios designs first made by Kevin Parker Horseboxes (KPH). We also uprate 3.5 tonne horseboxes to 4.5 tonnes, and repair horseboxes and horse trailers of any make at the workshop: floors and ramps, bodywork and accident damage, servicing, MOT preparation, partitions and living areas. You are welcome to visit the workshop Monday to Friday, 8am to 5pm, or on Saturday, 9am to 1pm. Call 01603 552109.
 
 ### Categories
 
@@ -302,5 +302,9 @@ Check once a month:
 5. **Has anyone paid for links** to jthltd.co.uk since July 2026?
 6. **Which shows is JTH doing in 2027**, and does it want Badminton? The deadline is 1 December.
 7. **Is there a budget for one sponsorship?** A rider, Pony Club Area 8 or NSEA.
-8. **Does JTH want alterations and upgrade work?** One Google review praises a trailer upgrade. If so it goes in the profile's description, since Google gives the profile no services list.
+8. **Does JTH want alterations and upgrade work?** One Google review praises a trailer upgrade. If so it goes in the profile's description, since Google gives the profile no services list. *Answered 15 Dec 2026 (Sam): JTH repairs horseboxes of any make and horse trailers, at the workshop only: floors and ramps, bodywork and accident damage, servicing and MOT preparation, partitions and living. The site has a /horsebox-repairs page (not yet live). Repairs added to the profile description on 15 Dec 2026, with Sam's go-ahead.*
 9. **In Ireland, can customers meet the representative in person?**
+
+### Google's own changes, seen 15 December 2026
+
+The profile manager showed "3 Google updates" on JTH, all already live: the name became "J.Taylor Horseboxes LTD (JTH)" (was "J.Taylor Horseboxes LTD"); the map pin moved slightly (address unchanged, Tucks Farm); and Google added the accessibility attribute "Has wheelchair accessible parking lot". None was accepted or changed. Sam confirmed on 15 December that the parking claim is true, so all three stay.
