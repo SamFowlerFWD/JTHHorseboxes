@@ -22,21 +22,32 @@ import { loadRange, payloadSpan, payloadRangeText, formatKg, formatGBP, SOURCES 
  *
  * Every model figure on this page is read from lib/range.ts (pricing.json +
  * lib/model-content.ts). Nothing model-specific is typed here.
+ *
+ * Reworked for buyers on 15 Dec 2026. Search Console showed that for "3.5
+ * tonne horsebox" searches Google mostly offered the Professional 35 model
+ * page (about 14th) and seldom this one (about 26th), and that "3.5t
+ * horsebox for sale" searches found the site at 50th to 80th. People
+ * searching these terms want to buy, so the page now opens with new builds,
+ * the three models and their prices, and the payload argument follows.
+ * Prices are for the body build: say so wherever one is printed.
  */
 
 const PAGE_URL = 'https://jthltd.co.uk/3-5-tonne-horseboxes'
 
+// The cheapest 3.5 tonne body build, for the description. Read from
+// data/pricing.json like every other figure here.
+const RANGE_FROM = Math.min(...loadRange('35').map((m) => m.priceGBP ?? Infinity))
+const FROM_TEXT = Number.isFinite(RANGE_FROM) ? `from ${formatGBP(RANGE_FROM)} + VAT for the body build` : 'priced on application'
+
 export const metadata: Metadata = {
   title: {
-    absolute: '3.5 Tonne Horseboxes: Safety, Payload & Build Quality | JTH',
+    absolute: 'New 3.5 Tonne Horseboxes for Sale, Built to Order | JTH',
   },
-  description:
-    '3.5 tonne horseboxes built in Norfolk and driven on a car licence. Payload and safety kit published for every model, plus a checker for what yours will carry.',
+  description: `New 3.5 tonne horseboxes built to order in Norfolk, ${FROM_TEXT}. Driven on a car licence, with the payload published for every model.`,
   alternates: { canonical: PAGE_URL },
   openGraph: {
-    title: '3.5 Tonne Horseboxes, and what they will really carry',
-    description:
-      'Built in Norfolk, driven on a car licence. Payload and safety equipment for every model, and a checker for your own load.',
+    title: 'New 3.5 tonne horseboxes, built to order in Norfolk',
+    description: `Three models, ${FROM_TEXT}. Driven on a car licence, with payload and safety equipment published for each.`,
     url: PAGE_URL,
     type: 'website',
     images: ['/models/professional-35/02.webp'],
@@ -61,12 +72,29 @@ export default function ThreePointFiveTonnePage() {
   const minimalNames = minimal.map((m) => m.name).join(' and ')
   const progeny35 = models.find((m) => m.slug === 'progeny-35' && m.payloadKg == null)
   const heavierSpanText = heavierSpan ? `${formatKg(heavierSpan.min)} to ${formatKg(heavierSpan.max)}` : null
+  const priced = [...models].filter((m) => m.priceGBP != null).sort((a, b) => (a.priceGBP as number) - (b.priceGBP as number))
+  const pricedParts = priced.map((m) => `${formatGBP(m.priceGBP as number)} for the ${m.name}`)
+  const pricedText =
+    pricedParts.length > 1 ? `${pricedParts.slice(0, -1).join(', ')} and ${pricedParts[pricedParts.length - 1]}` : pricedParts[0] ?? null
+  const modelCount = models.length
+  const countWord = ['no', 'one', 'two', 'three', 'four', 'five'][modelCount] ?? String(modelCount)
 
   const checkerBoxes = [...models, ...heavier]
     .filter((m) => m.payloadKg != null)
     .map((m) => ({ slug: m.slug, name: m.name, payloadKg: m.payloadKg as number, upTo: m.payloadUpTo }))
 
   const faqs: FaqItem[] = [
+    {
+      question: 'How much does a new 3.5 tonne horsebox cost?',
+      answerText: `${pricedText ? `Our 3.5 tonne horseboxes start at ${pricedText}, for the body build, excluding VAT.` : 'Each model is priced on application.'} The base vehicle is sourced separately to your requirements, so the final figure depends on the chassis and the options you choose.`,
+      answer: (
+        <p>
+          {pricedText ? <>Our 3.5 tonne horseboxes start at {pricedText}, for the body build, excluding VAT.</> : <>Each model is priced on application.</>}{' '}
+          The base vehicle is sourced separately to your requirements, so the final figure depends on the chassis and the
+          options you choose. <Link href="/contact" className="text-blue-700 underline underline-offset-4">Ask us for a quote</Link>.
+        </p>
+      ),
+    },
     {
       question: 'Can I drive a 3.5 tonne horsebox on a car licence?',
       answerText:
@@ -104,17 +132,6 @@ export default function ThreePointFiveTonnePage() {
       ),
     },
     overweightFaq(3500, { dvsa: SOURCES.DVSA_SANCTIONS, payloadsArticle: '/blog/horsebox-payloads' }),
-    {
-      question: 'How much does a new 3.5 tonne horsebox cost?',
-      answerText: `Our 3.5 tonne range starts at ${Number.isFinite(fromPrice) ? formatGBP(fromPrice) : 'the price shown on each model page'} for the body build, excluding VAT. The base vehicle is sourced separately to your requirements, so the final figure depends on the chassis and the options you choose.`,
-      answer: (
-        <p>
-          Our 3.5 tonne range starts at {Number.isFinite(fromPrice) ? formatGBP(fromPrice) : 'the price shown on each model page'}{' '}
-          for the body build, excluding VAT. The base vehicle is sourced separately to your requirements, so the final figure
-          depends on the chassis and the options you choose. <Link href="/contact" className="text-blue-700 underline underline-offset-4">Ask us for a quote</Link>.
-        </p>
-      ),
-    },
     {
       question: 'Should I buy a 3.5 tonne or a 4.5 tonne horsebox?',
       answerText:
@@ -204,18 +221,51 @@ export default function ThreePointFiveTonnePage() {
                 <span className="mx-2" aria-hidden="true">/</span>
                 <span aria-current="page">3.5 Tonne Horseboxes</span>
               </nav>
-              <h1 className="font-display text-4xl md:text-6xl text-white leading-[1.06]">3.5 Tonne Horseboxes</h1>
+              <h1 className="font-display text-4xl md:text-6xl text-white leading-[1.06]">New 3.5 Tonne Horseboxes</h1>
               <p className="mt-6 text-lg md:text-xl text-white/90 leading-relaxed">
-                Driven on a standard car licence, whenever you passed your test. Built by hand in Norfolk, and plain about how
-                much they can carry.
+                {countWord.charAt(0).toUpperCase() + countWord.slice(1)} models, built to order in Great Dunham, Norfolk
+                {Number.isFinite(fromPrice) ? <>, from {formatGBP(fromPrice)} + VAT for the body build</> : null}. Driven on a
+                standard car licence, whenever you passed your test.
               </p>
-              <div className="mt-10 flex flex-col gap-[4px]">
-                <span className="block h-[2px] w-32 bg-brass-light" />
-                <span className="block h-px w-20 bg-brass-light/60" />
+              <div className="mt-10 flex flex-wrap gap-4">
+                <a href="#models" className="btn-on-dark">See the {countWord} models</a>
+                <Link href="/contact" className="btn-on-dark-outline">Get a quote</Link>
               </div>
             </div>
           </div>
         </Hero>
+
+        {/* The models, first: people searching "3.5 tonne horsebox" are buying */}
+        <section id="models" className="scroll-mt-24 py-16 md:py-24 bg-white" aria-labelledby="models-heading">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl">
+              <h2 id="models-heading" className="font-display text-3xl md:text-4xl text-ink leading-[1.1]">
+                Our 3.5 tonne horseboxes for sale
+              </h2>
+              <p className="mt-5 text-lg text-slate-600 leading-relaxed">
+                {countWord.charAt(0).toUpperCase() + countWord.slice(1)} models, each built new to your order in our workshop.
+                Prices are for the body we build, excluding VAT. The base vehicle is sourced separately to your requirements,
+                so <Link href="/contact" className="text-blue-700 underline underline-offset-4 hover:text-blue-800">ask us for a quote</Link>{' '}
+                for the whole horsebox.
+              </p>
+              <p className="mt-4 text-lg text-slate-600 leading-relaxed">
+                Payload and safety equipment are as each model&apos;s own page states them.
+                {progeny35 && (
+                  <>
+                    {' '}The crew-cab Progeny 35 leaves minimal payload at 3.5 tonnes; for horses and a full crew we recommend
+                    the <Link href="/models/jth-progeny-45" className="text-blue-700 underline underline-offset-4 hover:text-blue-800">Progeny 45</Link>.
+                  </>
+                )}{' '}
+                Want one sooner than a build allows? <a href="tel:01603552109" className="text-blue-700 underline underline-offset-4 hover:text-blue-800">Call us</a> and
+                ask what we have ready.
+              </p>
+            </div>
+            <div className="mt-12">
+              {/* Cheapest first, so the first card matches the "from" price above. */}
+              <RangeModelCards models={[...models].sort((a, b) => (a.priceGBP ?? Infinity) - (b.priceGBP ?? Infinity))} />
+            </div>
+          </div>
+        </section>
 
         {/* The short answer: the paragraph Google lifts for "what is a 3.5 tonne horsebox". */}
         <section className="bg-paper py-16 md:py-24">
@@ -234,7 +284,7 @@ export default function ThreePointFiveTonnePage() {
                   and a family, whoever built the box.
                 </p>
                 <p className="mt-5 text-lg text-slate-700 leading-relaxed">
-                  So we publish the payload and the safety equipment of every model below, and the arithmetic to check them
+                  So we publish the payload and the safety equipment of every model above, and the arithmetic to check them
                   against your own horse. If the sums don&apos;t work,{' '}
                   <Link href="/4-5-tonne-horseboxes" className="text-blue-700 underline underline-offset-4 hover:text-blue-800">a 4.5 tonne horsebox</Link>{' '}
                   {heavierSpanText ? <>carries {heavierSpanText}</> : <>carries more</>}.
@@ -266,27 +316,6 @@ export default function ThreePointFiveTonnePage() {
                   </div>
                 )}
               </dl>
-            </div>
-          </div>
-        </section>
-
-        {/* The models */}
-        <section className="py-16 md:py-24 bg-white" aria-labelledby="models-heading">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl">
-              <h2 id="models-heading" className="font-display text-3xl md:text-4xl text-ink leading-[1.1]">Our 3.5 tonne horseboxes</h2>
-              <p className="mt-5 text-lg text-slate-600 leading-relaxed">
-                Three models, each built to order. Payload and safety equipment are as each model&apos;s own page states them.
-                {progeny35 && (
-                  <>
-                    {' '}The crew-cab Progeny 35 leaves minimal payload at 3.5 tonnes; for horses and a full crew we recommend
-                    the <Link href="/models/jth-progeny-45" className="text-blue-700 underline underline-offset-4 hover:text-blue-800">Progeny 45</Link>.
-                  </>
-                )}
-              </p>
-            </div>
-            <div className="mt-12">
-              <RangeModelCards models={models} />
             </div>
           </div>
         </section>
