@@ -1,6 +1,6 @@
 /**
  * The models in one weight class, assembled for a range page
- * (/3-5-tonne-horseboxes, /4-5-tonne-horseboxes).
+ * (/3-5-tonne-horseboxes, /4-5-tonne-horseboxes, /7-5-tonne-horseboxes).
  *
  * Nothing here is typed by hand. Names, prices and which models are on sale
  * come from data/pricing.json; payload, length, licence and the safety list

@@ -56,6 +56,10 @@ const CARD_IMAGE_OVERRIDES: Record<string, string | null> = {
   'aeos-freedom-st-45': null,
   'aeos-edge-st-45': '/models/aeos-edge-st-45/hero.jpg',
   'aeos-qv-st-45': null,
+  // 01.webp is an interior JTH could not tie to this vehicle (8 Nov 2026; see
+  // its gallery in lib/model-content.ts). 08.webp is badged "Discovery 72"
+  // and is the model page's own hero.
+  'aeos-discovery-72': '/models/aeos-discovery-72/08.webp',
   'zenos-72': null,
   'zenos-xl-72': null,
   'helios-75': '/models/helios-75/hero.jpg',

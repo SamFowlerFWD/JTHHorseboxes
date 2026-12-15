@@ -40,6 +40,11 @@ const builderLinks = [
     line: 'The payload for two horses, and the C1 licence explained.',
   },
   {
+    href: '/7-5-tonne-horseboxes',
+    label: '7.2 and 7.5 tonne horseboxes',
+    line: 'Two large horses or three, with living, on the same C1 licence.',
+  },
+  {
     href: '/blog/before-you-buy-a-horsebox',
     label: 'Before you buy a horsebox',
     line: 'Kevin Parker’s checklist for judging any builder, us included.',
@@ -298,11 +303,13 @@ export default function HomeClient() {
                   ))}
                 </ul>
                 <p className="mt-5 text-sm text-white/85">
-                  Equipment varies by model. See it listed for every{' '}
+                  Equipment varies by model. See it listed, model by model, on our{' '}
                   <Link href="/3-5-tonne-horseboxes" className="underline underline-offset-4 hover:text-white">3.5 tonne</Link>
-                  {' '}and{' '}
+                  ,{' '}
                   <Link href="/4-5-tonne-horseboxes" className="underline underline-offset-4 hover:text-white">4.5 tonne</Link>
-                  {' '}horsebox.
+                  {' '}and{' '}
+                  <Link href="/7-5-tonne-horseboxes" className="underline underline-offset-4 hover:text-white">7.2 and 7.5 tonne</Link>
+                  {' '}pages.
                 </p>
               </div>
             </motion.div>

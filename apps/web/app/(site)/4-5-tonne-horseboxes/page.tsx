@@ -219,7 +219,9 @@ export default function FourPointFiveTonnePage() {
                 <p className="mt-5 text-lg text-slate-700 leading-relaxed">
                   Not sure which you need? Put your own horses into the{' '}
                   <a href="#payload" className={ext}>payload checker</a>, or read{' '}
-                  <Link href="/3-5-tonne-horseboxes" className={ext}>what a 3.5 tonne horsebox will carry</Link>.
+                  <Link href="/3-5-tonne-horseboxes" className={ext}>what a 3.5 tonne horsebox will carry</Link>. Taking three
+                  horses, or staying away with full living? See our{' '}
+                  <Link href="/7-5-tonne-horseboxes" className={ext}>7.2 and 7.5 tonne horseboxes</Link>, on the same C1 licence.
                 </p>
               </div>
               <dl className="self-start border border-line bg-white">
@@ -309,6 +311,7 @@ export default function FourPointFiveTonnePage() {
                 boxes={checkerBoxes}
                 initialSlug={initialSlug}
                 initialHorses={[550, 550]}
+                heavierRange={{ label: 'See what a 7.2 or 7.5 tonne horsebox carries', href: '/7-5-tonne-horseboxes' }}
               />
             </div>
           </div>

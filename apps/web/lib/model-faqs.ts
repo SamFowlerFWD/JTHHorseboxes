@@ -103,6 +103,8 @@ function carryFaq({ slug, name, content }: FaqModel, region: FaqRegion): ModelFa
       ? { href: '/3-5-tonne-horseboxes#payload', label: 'Check your own load' }
       : cls === '45'
       ? { href: '/4-5-tonne-horseboxes#payload', label: 'Check your own load' }
+      : payload
+      ? { href: '/7-5-tonne-horseboxes#payload', label: 'Check your own load' }
       : undefined
 
   return { question, answer, link }

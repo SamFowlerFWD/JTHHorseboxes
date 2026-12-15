@@ -77,7 +77,7 @@ export const articleSeo: Record<string, ArticleSeo> = {
       { anchor: '4.5 tonne horsebox', href: R45 },
       { anchor: 'Aeos 3.5 tonne', href: R35 },
       { anchor: 'Aeos 4.5 tonne', href: R45 },
-      { anchor: 'KPH 7.5 tonne Helios horsebox range', href: '/models/helios-75' },
+      { anchor: 'KPH 7.5 tonne Helios horsebox range', href: '/7-5-tonne-horseboxes' },
     ],
   },
   'before-you-buy-a-horsebox': {

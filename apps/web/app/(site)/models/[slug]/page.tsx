@@ -45,6 +45,7 @@ function kindOf(slug: string, content: ModelContent): string {
 function rangePageFor(slug: string): { name: string; path: string } | null {
   if (slug.endsWith('35')) return { name: '3.5 Tonne Horseboxes', path: '/3-5-tonne-horseboxes' }
   if (slug.endsWith('45')) return { name: '4.5 Tonne Horseboxes', path: '/4-5-tonne-horseboxes' }
+  if (slug.endsWith('72') || slug.endsWith('75')) return { name: '7.2 and 7.5 Tonne Horseboxes', path: '/7-5-tonne-horseboxes' }
   return null
 }
 
@@ -117,7 +118,8 @@ export default async function ModelDetailPage({ params }: { params: { slug: stri
   const related = relatedModels(slug)
 
   // The breadcrumb names the weight's range page, which is the page built to
-  // rank for "3.5 tonne horsebox" / "4.5 tonne horsebox", and the same trail
+  // rank for "3.5 tonne horsebox" / "4.5 tonne horsebox" / "7.5 tonne
+  // horsebox", and the same trail
   // is shown at the top of the page.
   const breadcrumbs = [
     { name: 'Home', url: SITE, path: '/' },

@@ -109,6 +109,11 @@ export default function Footer() {
                     </Link>
                   </li>
                   <li>
+                    <Link href="/7-5-tonne-horseboxes" className="text-slate-400 hover:text-blue-400 transition-colors">
+                      7.2 &amp; 7.5 Tonne Horseboxes
+                    </Link>
+                  </li>
+                  <li>
                     <Link href="/horseboxes-for-sale" className="text-slate-400 hover:text-blue-400 transition-colors">
                       Horseboxes For Sale
                     </Link>

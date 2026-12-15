@@ -38,9 +38,9 @@ const legacyRedirects = {
   '/aeos-qv-st-45-horsebox': '/4-5-tonne-horseboxes',
   '/aeos-freedom-st-45-horsebox': '/4-5-tonne-horseboxes',
   '/aeos-3-5-tonne-horseboxes/qv-3-5': '/3-5-tonne-horseboxes',
-  '/helios-compact-75-horseboxes': '/models',
+  '/helios-compact-75-horseboxes': '/7-5-tonne-horseboxes',
 
-  // Helios HGV: only one Helios exists now (7.5t, HGV-class licence).
+  // Helios HGV: only one Helios exists now (7.5t, driven on a C1 licence).
   '/helios-hgv': '/models/helios-75',
 
   // --- Category / range pages ---
@@ -49,7 +49,7 @@ const legacyRedirects = {
   // to a page about the same thing rather than to the mixed /models list.
   '/aeos-3-5-tonne-horseboxes': '/3-5-tonne-horseboxes',
   '/aeos-4-5-tonne-horseboxes': '/4-5-tonne-horseboxes',
-  '/helios-7-5-tonne-horseboxes': '/models',
+  '/helios-7-5-tonne-horseboxes': '/7-5-tonne-horseboxes',
 
   // --- Company / informational pages ---
   '/about-jth': '/about',
@@ -106,11 +106,13 @@ const legacyRedirects = {
   // read them in the days after launch, when an unknown model still answered
   // 200 with "Model Not Found". They are in data/pricing.json as inactive and
   // have no page. Each goes where its WordPress address already goes, above.
+  // The two 7.2 tonne Zenos went to /models until the 7.2 and 7.5 tonne page
+  // existed (15 Dec 2026).
   '/models/aeos-qv-45': '/4-5-tonne-horseboxes',
   '/models/aeos-qv-st-45': '/4-5-tonne-horseboxes',
   '/models/aeos-freedom-st-45': '/4-5-tonne-horseboxes',
-  '/models/zenos-72': '/models',
-  '/models/zenos-xl-72': '/models',
+  '/models/zenos-72': '/7-5-tonne-horseboxes',
+  '/models/zenos-xl-72': '/7-5-tonne-horseboxes',
 }
 
 /**

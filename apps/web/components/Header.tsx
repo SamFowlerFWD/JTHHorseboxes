@@ -60,6 +60,7 @@ const navigation = {
       {
         title: '7.5T Models',
         items: [
+          { name: 'All 7.2 and 7.5 tonne horseboxes', href: '/7-5-tonne-horseboxes' },
           { name: 'Helios 75', href: '/models/helios-75', note: 'Contact for Pricing' },
         ]
       }

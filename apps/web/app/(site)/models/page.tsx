@@ -280,7 +280,9 @@ export default async function ModelsPage() {
             </div>
             
             <div className="bg-white p-6 border-2 border-blue-100">
-              <h4 className="text-xl font-semibold text-blue-700 mb-4">7.2 & 7.5 Tonne Horseboxes</h4>
+              <h4 className="text-xl font-semibold text-blue-700 mb-4">
+                <Link href="/7-5-tonne-horseboxes" className="hover:underline underline-offset-4">7.2 &amp; 7.5 Tonne Horseboxes</Link>
+              </h4>
               <p className="text-slate-600 mb-4">
                 Our flagship Aeos Discovery 72 and Helios 75 models represent the pinnacle of horsebox luxury. With capacity for 2-4 horses and 
                 apartment-quality living quarters, they're the choice of international competitors and professional teams.
