@@ -297,6 +297,8 @@ Check once a month:
 | Search Console, Links report | Still processing |
 | Google Business Profile, Performance | 2,376 views; 746 customer interactions |
 
+**Bing Webmaster Tools** (added 17 December 2026). jthltd.co.uk is in Sam's Bing Webmaster account, verified by a tag on every page (`msvalidate.01` in `apps/web/app/layout.tsx`; leave it in, Bing re-checks it). The sitemap was sent the same day. Bing's reports take up to 48 hours to fill. This is separate from the Bing Places business listing in section 2.5.
+
 ## 9. Decisions for JTH
 
 1. **Is the workshop staying at Tucks Farm?** The address and the wording are settled: Tucks Farm, Beeston Road, Great Dunham (section 2.1). The open point is the 2023 planning application there. Also confirm that "Tucks Farm, Beeston Road" is how JTH writes the first line.
