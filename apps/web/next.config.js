@@ -113,6 +113,31 @@ const legacyRedirects = {
   '/models/aeos-freedom-st-45': '/4-5-tonne-horseboxes',
   '/models/zenos-72': '/7-5-tonne-horseboxes',
   '/models/zenos-xl-72': '/7-5-tonne-horseboxes',
+
+  // --- KPH-era addresses the old site's "Page not found" kept serving ---
+  // Google Analytics on kphltd.co.uk (28 days to 16 Dec 2026) showed these
+  // being asked for; each was a 404 there and here. What each page was comes
+  // from its Wayback Machine title. They count once kphltd.co.uk forwards
+  // path for path (docs/OFFSITE_SEO_PLAN.md, section 2.3).
+  '/horsebox-payloads-explained': '/blog/horsebox-payloads',
+  '/aluminium-in-horseboxes': '/blog/horsebox-aluminium',
+  // "Bespoke Horseboxes: A Comprehensive Buying Guide"
+  '/bespoke-horseboxes': '/blog/before-you-buy-a-horsebox',
+  // No battery article in the new blog.
+  '/charging-horsebox-batteries': '/blog',
+  // "Find Your Perfect Horsebox for Sale"; the for-sale page is not live.
+  '/kph-horseboxes-for-sale': '/models',
+  '/helios-hgv-horseboxes': '/models/helios-75',
+  '/helios-7-5-tonne-horseboxes/helios-7.5': '/models/helios-75',
+  '/aeos-4-5-tonne-horseboxes/aeos-discovery-45': '/models/aeos-discovery-45',
+
+  // Any other model page under an old range folder (Weekender 4.5 and ST4.5,
+  // Compact 3.5 and 4.5, QV ST 3.5, and any not seen yet) goes to its
+  // weight's range page, like the retired models above. These come last so
+  // the exact addresses above win.
+  '/aeos-3-5-tonne-horseboxes/:slug': '/3-5-tonne-horseboxes',
+  '/aeos-4-5-tonne-horseboxes/:slug': '/4-5-tonne-horseboxes',
+  '/helios-7-5-tonne-horseboxes/:slug': '/7-5-tonne-horseboxes',
 }
 
 /**
