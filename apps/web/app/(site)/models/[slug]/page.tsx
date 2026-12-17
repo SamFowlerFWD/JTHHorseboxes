@@ -74,7 +74,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
       url,
       type: 'website',
       locale: 'en_GB',
-      siteName: 'JTH Horseboxes',
+      siteName: 'J Taylor Horseboxes',
       images: [content.heroImage],
     },
     twitter: {
@@ -277,8 +277,10 @@ export default async function ModelDetailPage({ params }: { params: { slug: stri
                     alt={modelImageAlt(slug, introImage ?? content.heroImage, modelName)}
                     width={600}
                     height={400}
+                    // One of two columns from md up, the full width below,
+                    // so a phone takes the 960 copy rather than the 1280.
+                    sizes="(min-width: 768px) 600px, 100vw"
                     className="shadow-2xl"
-                    unoptimized
                   />
                 </div>
               </div>

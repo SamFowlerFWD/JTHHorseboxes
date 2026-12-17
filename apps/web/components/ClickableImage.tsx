@@ -96,7 +96,6 @@ export default function ClickableImage({
                 width={1600}
                 height={1200}
                 className="max-w-full max-h-[85vh] object-contain"
-                unoptimized
                 priority
               />
             </motion.div>

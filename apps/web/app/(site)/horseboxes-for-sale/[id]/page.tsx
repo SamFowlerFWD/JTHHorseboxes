@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: listing.images.length > 0 ? [listing.images[listing.primaryImage || 0] || listing.images[0]] : [],
       type: 'website',
       locale: 'en_GB',
-      siteName: 'JTH Horseboxes',
+      siteName: 'J Taylor Horseboxes',
       url,
     },
     alternates: {

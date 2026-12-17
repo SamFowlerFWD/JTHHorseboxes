@@ -36,7 +36,7 @@ const BHS_CHECKS = SOURCES.BHS_WEIGHING
 export const metadata: Metadata = {
   title: { absolute: 'Horsebox Partitions: Types, Checks and Repairs | JTH' },
   description:
-    'Sliding and stallion partitions in our horseboxes, what a partition has to withstand, what to check before you travel, and partition repairs on any make at our Norfolk workshop.',
+    'Sliding and stallion partitions in our horseboxes, what a partition must withstand, checks before you travel, and repairs on any make at our Norfolk workshop.',
   alternates: { canonical: PAGE_URL },
   openGraph: {
     title: 'Horsebox partitions',

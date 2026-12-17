@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     images: ['/gallery/principle-01.webp'],
     type: 'website',
     locale: 'en_GB',
-    siteName: 'JTH Horseboxes',
+    siteName: 'J Taylor Horseboxes',
   },
   twitter: {
     card: 'summary_large_image',

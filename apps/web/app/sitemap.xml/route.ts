@@ -20,9 +20,14 @@ export const runtime = 'edge'
  * old sitemap stamped every URL with the time of the request; a date that
  * is always "now" teaches a crawler to ignore the field. changefreq and
  * priority are left out: Google ignores both.
+ *
+ * Model pages and articles list their photographs (<image:image>), so the
+ * photos can be found through Google Images, where buyers browse horseboxes
+ * by eye. Only <image:loc> is given: Google stopped reading the caption,
+ * title and licence tags in 2022, and the alt text on the page does that job.
  */
 
-type Entry = { loc: string; lastmod?: string }
+type Entry = { loc: string; lastmod?: string; images?: string[] }
 
 function isoDate(value: string | undefined | null): string | undefined {
   if (!value) return undefined
@@ -50,12 +55,24 @@ async function stockEntries(region: 'IE' | 'GB', base: string): Promise<Entry[]>
 async function ukEntries(): Promise<Entry[]> {
   const models = (pricingData as PricingConfig).models
     .filter((m) => m.active && modelContent[m.slug])
-    .map((m) => ({ loc: `${UK_ORIGIN}/models/${m.slug}` }))
+    .map((m) => {
+      // The photos the model page shows: its hero, then its gallery.
+      const content = modelContent[m.slug]
+      const photos = [content.heroImage, ...content.gallery.map((file) => `/models/${m.slug}/${file}`)]
+      return {
+        loc: `${UK_ORIGIN}/models/${m.slug}`,
+        images: Array.from(new Set(photos)).map((src) => `${UK_ORIGIN}${src}`),
+      }
+    })
 
-  const posts = getLocalBlogPosts().map((post) => ({
-    loc: `${UK_ORIGIN}/blog/${post.slug.current}`,
-    lastmod: isoDate(post.updatedAt ?? post.publishedAt),
-  }))
+  const posts = getLocalBlogPosts().map((post) => {
+    const photo = post.featuredImage?.asset?.url
+    return {
+      loc: `${UK_ORIGIN}/blog/${post.slug.current}`,
+      lastmod: isoDate(post.updatedAt ?? post.publishedAt),
+      images: photo?.startsWith('/') ? [`${UK_ORIGIN}${photo}`] : undefined,
+    }
+  })
 
   return [
     { loc: UK_ORIGIN },
@@ -107,9 +124,12 @@ export async function GET(request: Request): Promise<Response> {
 
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
     ...entries.map(
-      (e) => `  <url><loc>${escapeXml(e.loc)}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ''}</url>`
+      (e) =>
+        `  <url><loc>${escapeXml(e.loc)}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ''}${(e.images ?? [])
+          .map((src) => `<image:image><image:loc>${escapeXml(src)}</image:loc></image:image>`)
+          .join('')}</url>`
     ),
     '</urlset>',
     '',

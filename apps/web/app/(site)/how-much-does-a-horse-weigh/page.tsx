@@ -6,6 +6,7 @@ import HorseWeightCalculator from '@/components/tools/HorseWeightCalculator'
 import RangeFaq, { type FaqItem } from '@/components/range/RangeFaq'
 import { loadRange, payloadRangeText, formatKg } from '@/lib/range'
 import { WEIGHT_SOURCES, estimateWeightKg } from '@/lib/horse-weight'
+import { SHARE_IMAGE } from '@/lib/share-image'
 
 /*
  * The page for "how much does a horse weigh" and its neighbours: about 3,150
@@ -35,6 +36,8 @@ export const metadata: Metadata = {
     description: 'Two tape measurements and a formula, and then the question that matters for a horsebox: will it carry them?',
     url: PAGE_URL,
     type: 'website',
+    // This block replaces the layout's, so it names the picture itself.
+    images: [SHARE_IMAGE],
   },
 }
 

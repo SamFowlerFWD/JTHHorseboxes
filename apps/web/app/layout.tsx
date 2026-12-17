@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_GB',
     url: './',
-    siteName: 'JTH Horseboxes',
+    siteName: 'J Taylor Horseboxes',
     images: [SHARE_IMAGE],
   },
   // Title, description and image all fall back to the Open Graph ones.

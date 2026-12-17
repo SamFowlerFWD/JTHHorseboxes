@@ -56,7 +56,6 @@ export default function LightboxGallery({ images, className = '' }: LightboxGall
               width={400}
               height={300}
               className="w-full h-full object-cover"
-              unoptimized
             />
           </button>
         ))}
@@ -125,7 +124,6 @@ export default function LightboxGallery({ images, className = '' }: LightboxGall
                 width={1200}
                 height={800}
                 className="max-w-full max-h-[85vh] object-contain"
-                unoptimized
                 priority
               />
             </motion.div>

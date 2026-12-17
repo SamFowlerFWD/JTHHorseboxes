@@ -166,7 +166,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
       type: 'website',
       images: [model.ie.heroImage],
       locale: 'en_IE',
-      siteName: 'JTH Horseboxes',
+      siteName: 'J Taylor Horseboxes',
     },
     twitter: {
       card: 'summary_large_image',

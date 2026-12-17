@@ -72,6 +72,25 @@ export const organizationSchema = {
   // invented review markup breaches Google's structured data policy.
 }
 
+/**
+ * The name Google puts above the site's results. Google reads it from this,
+ * on the homepage, and from og:site_name (app/layout.tsx). Until 17 Dec 2026
+ * it showed "JTH Horseboxes", the old og:site_name. No SearchAction: the
+ * site has no search page, and the old WordPress one left Google crawling
+ * "?s={search_term_string}".
+ */
+export const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://jthltd.co.uk/#website",
+  "name": "J Taylor Horseboxes",
+  "alternateName": ["JTH Horseboxes", "JTH"],
+  "url": "https://jthltd.co.uk/",
+  "description": "Horsebox builders in Great Dunham, Norfolk: 3.5, 4.5, 7.2 and 7.5 tonne horseboxes, built to order",
+  "inLanguage": "en-GB",
+  "publisher": { "@id": "https://jthltd.co.uk/#organization" }
+}
+
 export const localBusinessSchema = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
@@ -82,6 +101,9 @@ export const localBusinessSchema = {
   "address": workshopPostalAddress,
   "url": "https://jthltd.co.uk",
   "telephone": "+441603552109",
+  // JTH's Google Business Profile: the claimed listing at Tucks Farm, not
+  // the closed duplicate (opened 17 Dec 2026).
+  "hasMap": "https://maps.google.com/?cid=11724816111890781654",
   "priceRange": "£££",
   // Sunday has no entry: a day left out is a day closed. An earlier entry
   // that tried to say "closed" gave 00:00 to 00:00, which search engines
@@ -470,25 +492,4 @@ export function generateProfilePageSchema(author: {
       ...(author.sameAs.length > 0 && { "sameAs": author.sameAs })
     }
   }
-}
-
-export const websiteSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "@id": "https://jthltd.co.uk/#website",
-  "url": "https://jthltd.co.uk",
-  "name": "JTH Horseboxes",
-  "description": "Horsebox builders in Great Dunham, Norfolk: 3.5, 4.5, 7.2 and 7.5 tonne horseboxes, built to order",
-  "publisher": {
-    "@id": "https://jthltd.co.uk/#organization"
-  },
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": {
-      "@type": "EntryPoint",
-      "urlTemplate": "https://jthltd.co.uk/search?q={search_term_string}"
-    },
-    "query-input": "required name=search_term_string"
-  },
-  "inLanguage": "en-GB"
 }

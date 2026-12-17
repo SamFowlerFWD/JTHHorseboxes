@@ -341,7 +341,7 @@ export default function PayloadCalculator({ classes, boxes }: Props) {
             </p>
           </div>
 
-          <p className="mt-8 text-xs text-slate-500 leading-relaxed">
+          <p className="mt-8 text-xs text-slate-600 leading-relaxed">
             A guide, not a weighbridge. Our payloads are as each model page states them; the box you buy should be weighed as
             built, each axle has its own limit too, and the plate is the limit that counts.
           </p>

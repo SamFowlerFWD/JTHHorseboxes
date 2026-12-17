@@ -1,0 +1,7 @@
+{
+  "dir": "_img",
+  "deviceSizes": [640, 960, 1280, 1920],
+  "imageSizes": [256, 384],
+  "source": "^/(?!logo|og-image|apple-touch|icon|favicon|_img/)[^?#]*\\.(webp|jpe?g)$",
+  "quality": 78
+}

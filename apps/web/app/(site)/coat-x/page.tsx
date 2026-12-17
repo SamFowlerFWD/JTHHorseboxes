@@ -17,9 +17,13 @@ import {
 } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Coat-X Protective Coating | Better Than Horsebox Rubber Matting | JTH',
+  // `absolute`: the layout's template would add "| JTH Horseboxes" after the
+  // "| JTH" this already ends with. Was 86 characters, cut off in results.
+  title: { absolute: 'Coat-X: Horsebox Coating Instead of Rubber Mats | JTH' },
+  // No "on all horseboxes": whether Coat-X goes on the Helios 75 is still
+  // open (spec sheet, Wording item 30).
   description:
-    'Coat-X is our high-performance polyurea protective coating, replacing heavy rubber matting and kick sheets. Independently slip tested to British Standards 7976-2. Available as an optional extra on all horseboxes.',
+    'Coat-X is our spray-on polyurea coating for horsebox floors, ramps and walls. It replaces heavy rubber matting and kick sheets, and is slip tested to BS 7976-2.',
   keywords:
     'Coat-X, polyurea protective coating, horsebox rubber matting alternative, horsebox floor coating, slip tested BS 7976-2, horsebox ramp coating, JTH horsebox coating, JTH protective coating',
   openGraph: {
@@ -119,9 +123,10 @@ export default function CoatXPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 items-center">
             <div className="lg:col-span-3">
-              <h1 className="font-display text-3xl md:text-4xl text-ink mb-6 leading-[1.1]">
+              {/* h2: the hero's title is the page's one h1. */}
+              <h2 className="font-display text-3xl md:text-4xl text-ink mb-6 leading-[1.1]">
                 What is Coat-X Polyurea Protective Coating?
-              </h1>
+              </h2>
               <div className="space-y-4 text-slate-600 leading-relaxed">
                 <p>
                   We designed and developed our innovative Coat-X Polyurea as a spray-on protective
@@ -158,7 +163,6 @@ export default function CoatXPage() {
                 width={600}
                 height={426}
                 className="w-full h-auto shadow-lg"
-                unoptimized
               />
             </div>
           </div>

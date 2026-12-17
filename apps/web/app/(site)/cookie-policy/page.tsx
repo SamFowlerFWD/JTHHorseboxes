@@ -7,7 +7,7 @@ import { COMPANY, PRIVACY_LAST_UPDATED } from '@/lib/legal'
 export const metadata: Metadata = {
   title: 'Cookie Policy',
   description:
-    'The cookies J Taylor Horseboxes Ltd uses: one functional cookie to remember your region, and Google Analytics cookies on jthltd.co.uk only if you accept them. No advertising cookies.',
+    'The cookies J Taylor Horseboxes uses: one to remember your region, and Google Analytics on jthltd.co.uk only if you accept them. No advertising cookies.',
   alternates: { canonical: 'https://jthltd.co.uk/cookie-policy' },
 }
 

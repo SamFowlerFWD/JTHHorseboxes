@@ -27,4 +27,6 @@ JTH sales resources/
 
 # Build artifacts
 .wrangler
+# Photo copies made at build time by apps/web/scripts/sized-images.mjs
+apps/web/public/_img/
 *.tsbuildinfo

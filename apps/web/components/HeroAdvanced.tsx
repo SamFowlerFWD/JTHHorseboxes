@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useRef, useState } from 'react'
-import ReactDOM from 'react-dom'
 import { motion, useScroll, useTransform, AnimatePresence, Variants } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -26,10 +25,6 @@ interface HeroAdvancedProps {
     src: string
     alt?: string
     poster?: string
-    // Smaller copies for phones, as an <img> srcset ("/a-960.webp 960w,
-    // /a.webp 1200w"). The site serves images as they are (next.config has
-    // `unoptimized`), so next/image makes no sizes of its own.
-    srcSet?: string
   }[]
   overlay?: 'gradient' | 'dark' | 'light' | 'mesh' | 'none'
   height?: 'full' | 'large' | 'medium'
@@ -72,17 +67,6 @@ export default function HeroAdvanced({
   const [isPlaying, setIsPlaying] = useState(autoplay)
   const containerRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
-
-  // The first photograph is the largest thing on the page, so ask for the
-  // right size of it from the <head>, as next/image does for `priority`.
-  // React's preload is missing from the installed react-dom types.
-  const first = media[0]
-  if (first?.type === 'image' && first.srcSet) {
-    const preload = (ReactDOM as unknown as {
-      preload?: (href: string, opts: Record<string, string>) => void
-    }).preload
-    preload?.(first.src, { as: 'image', imageSrcSet: first.srcSet, imageSizes: '100vw', fetchPriority: 'high' })
-  }
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -198,18 +182,7 @@ export default function HeroAdvanced({
                 transition={{ duration: 0.8, ease: [0.22, 0.61, 0.36, 1] }}
                 className="absolute inset-0 w-full h-full"
               >
-                {item.type === 'image' && item.srcSet ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={item.src}
-                    srcSet={item.srcSet}
-                    sizes="100vw"
-                    alt={item.alt || ''}
-                    fetchPriority={index === 0 ? 'high' : 'auto'}
-                    decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                ) : item.type === 'image' ? (
+                {item.type === 'image' ? (
                   <Image
                     src={item.src}
                     alt={item.alt || ''}

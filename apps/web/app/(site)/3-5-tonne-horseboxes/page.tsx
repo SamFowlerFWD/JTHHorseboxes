@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   title: {
     absolute: 'New 3.5 Tonne Horseboxes for Sale, Built to Order | JTH',
   },
-  description: `New 3.5 tonne horseboxes and horse lorries, built to order in Norfolk, ${FROM_TEXT}. Driven on a car licence, with the payload published for every model.`,
+  description: `New 3.5 tonne horseboxes and horse lorries from Norfolk, ${FROM_TEXT}. Driven on a car licence, payload published for every model.`,
   alternates: { canonical: PAGE_URL },
   openGraph: {
     title: 'New 3.5 tonne horseboxes, built to order in Norfolk',

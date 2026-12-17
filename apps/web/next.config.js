@@ -1,5 +1,6 @@
 const { setupDevPlatform } = require('@cloudflare/next-on-pages/next-dev')
 const blogPosts = require('./lib/blog/posts.json')
+const sizedImages = require('./lib/sized-images.json')
 
 const localBlogSlugs = blogPosts.map((post) => post.slug.current)
 
@@ -189,9 +190,13 @@ const legacyFeeds = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    // Cloudflare Pages doesn't support next/image optimization natively;
-    // use unoptimized images (Cloudflare Images or a loader can be added later)
-    unoptimized: true,
+    // Cloudflare Pages doesn't run Next's image optimiser. Photos are copied
+    // at these widths before the build (scripts/sized-images.mjs) and the
+    // loader points srcset at the copies (lib/image-loader.ts).
+    loader: 'custom',
+    loaderFile: './lib/image-loader.ts',
+    deviceSizes: sizedImages.deviceSizes,
+    imageSizes: sizedImages.imageSizes,
     remotePatterns: [
       {
         protocol: 'https',

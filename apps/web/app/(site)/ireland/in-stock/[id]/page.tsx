@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: listing.images.length > 0 ? [listing.images[listing.primaryImage || 0] || listing.images[0]] : [],
       type: 'website',
       locale: 'en_IE',
-      siteName: 'JTH Horseboxes',
+      siteName: 'J Taylor Horseboxes',
       url: `https://jthltd.ie/ireland/in-stock/${id}`,
     },
     // Stated outright: the root layout's './' canonical resolves against

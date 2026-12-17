@@ -4,7 +4,7 @@ import HeroAdvanced from '@/components/HeroAdvanced'
 import DissolveGallery from '@/components/DissolveGallery'
 import ProductShowcase from '@/components/ProductShowcase'
 import { motion } from 'framer-motion'
-import Schema, { organizationSchema, localBusinessSchema } from '@/components/Schema'
+import Schema, { organizationSchema, localBusinessSchema, websiteSchema } from '@/components/Schema'
 import { Phone, Check, ArrowRight } from 'lucide-react'
 import TrustIndicators from '@/components/TrustIndicators'
 import Link from 'next/link'
@@ -229,7 +229,7 @@ export default function HomeClient() {
 
   return (
     <main>
-      <Schema schema={[organizationSchema, localBusinessSchema]} />
+      <Schema schema={[websiteSchema, organizationSchema, localBusinessSchema]} />
 
       <HeroAdvanced
         // The page's only <h1>. "Horsebox builders" is the trade people search
@@ -249,8 +249,7 @@ export default function HomeClient() {
           href: "#workshop"
         }}
         media={[
-          // 02-960.webp is 02.webp at 960 wide (88 KB against 180 KB), for phones.
-          { type: 'image', src: '/models/professional-35/02.webp', srcSet: '/models/professional-35/02-960.webp 960w, /models/professional-35/02.webp 1200w', alt: modelImageAlt('professional-35', '02.webp', 'Professional 35') },
+          { type: 'image', src: '/models/professional-35/02.webp', alt: modelImageAlt('professional-35', '02.webp', 'Professional 35') },
           { type: 'image', src: '/models/principle-35/01.webp', alt: modelImageAlt('principle-35', '01.webp', 'Principle 35') },
           { type: 'image', src: '/models/progeny-35/02.webp', alt: modelImageAlt('progeny-35', '02.webp', 'Progeny 35') }
         ]}

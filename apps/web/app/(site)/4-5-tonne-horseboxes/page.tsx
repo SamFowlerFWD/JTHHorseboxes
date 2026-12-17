@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     absolute: 'New 4.5 Tonne Horseboxes for Sale, Built to Order | JTH',
   },
   description:
-    "New 4.5 tonne horseboxes and horse lorries, built to order in Norfolk, for when 3.5 tonnes won't carry enough. Payload published for every model; C1 licence explained.",
+    "New 4.5 tonne horseboxes and horse lorries built to order in Norfolk, for when 3.5 tonnes won't carry enough. Payload for every model; C1 licence explained.",
   alternates: { canonical: PAGE_URL },
   openGraph: {
     title: '4.5 Tonne Horseboxes: for when 3.5 tonnes won’t carry enough',

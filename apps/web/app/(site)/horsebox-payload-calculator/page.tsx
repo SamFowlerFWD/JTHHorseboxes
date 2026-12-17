@@ -28,7 +28,7 @@ const ext = 'text-blue-700 underline underline-offset-4 hover:text-blue-800'
 export const metadata: Metadata = {
   title: { absolute: 'Horsebox Payload Calculator: 3.5t or 4.5t? | JTH' },
   description:
-    'Add your horses, passengers, water and kit, and see at once whether a 3.5 tonne horsebox carries them or you need a 4.5. Measure your horse with a tape if you need to.',
+    'Add your horses, passengers, water and kit to see whether a 3.5 tonne horsebox will carry them or you need a 4.5. Weigh your horse with a tape if you need to.',
   alternates: { canonical: PAGE_URL },
   openGraph: {
     title: 'Horsebox payload calculator: 3.5 tonne or 4.5 tonne?',

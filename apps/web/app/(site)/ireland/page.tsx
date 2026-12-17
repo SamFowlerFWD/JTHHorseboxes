@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     images: ['/ireland/jth-professional-35-horsebox-navy-gold-front-ireland.webp'],
     type: 'website',
     locale: 'en_IE',
-    siteName: 'JTH Horseboxes',
+    siteName: 'J Taylor Horseboxes',
     url: IE_HOME,
   },
   twitter: {

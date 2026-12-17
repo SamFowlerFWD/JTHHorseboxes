@@ -257,7 +257,7 @@ export default function PayloadChecker({ boxes, initialSlug, initialHorses = [55
             )}
           </div>
 
-          <p className="mt-auto pt-8 text-xs text-slate-500 leading-relaxed">
+          <p className="mt-auto pt-8 text-xs text-slate-600 leading-relaxed">
             A guide, not a weighbridge. Payload figures are as each model page states them; the box you
             buy should be weighed as built, and the plate is the limit that counts.
           </p>
