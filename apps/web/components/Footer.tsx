@@ -154,6 +154,12 @@ export default function Footer() {
                       Horsebox Partitions
                     </Link>
                   </li>
+                  <li>
+                    {/* JTH's own hire business, coming soon (17 Dec 2026). Runs on Horsebox Hire Software. */}
+                    <a href="https://jthhorseboxhire.horseboxhiresoftware.co.uk" className="text-slate-400 hover:text-blue-400 transition-colors">
+                      Horsebox Hire
+                    </a>
+                  </li>
                 </>
               )}
               {isIreland && (
