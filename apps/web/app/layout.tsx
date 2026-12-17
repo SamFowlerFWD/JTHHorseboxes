@@ -19,6 +19,12 @@ export const metadata: Metadata = {
     apple: '/apple-touch-icon.png',
   },
   metadataBase: new URL('https://jthltd.co.uk'),
+  // Bing Webmaster Tools' proof that the site is ours (added 17 Dec 2026).
+  // Google is verified by a DNS record instead. Leave this in: Bing checks
+  // it again from time to time.
+  verification: {
+    other: { 'msvalidate.01': 'EBA007987DCA47CDFD2D401C0B00E8F3' },
+  },
   title: {
     // The homepage is a client component and cannot export its own metadata,
     // so this default is the homepage title. It leads with the trade, not the

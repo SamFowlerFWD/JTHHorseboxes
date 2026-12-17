@@ -69,6 +69,7 @@ async function ukEntries(): Promise<Entry[]> {
     { loc: `${UK_ORIGIN}/c1-licence` },
     { loc: `${UK_ORIGIN}/horsebox-insurance` },
     { loc: `${UK_ORIGIN}/horsebox-repairs` },
+    { loc: `${UK_ORIGIN}/horsebox-partitions` },
     { loc: `${UK_ORIGIN}/models` },
     ...models,
     { loc: `${UK_ORIGIN}/about` },

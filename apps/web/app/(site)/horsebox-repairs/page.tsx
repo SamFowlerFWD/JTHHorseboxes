@@ -156,7 +156,12 @@ export default function HorseboxRepairsPage() {
     },
     {
       t: 'Partitions and living',
-      b: <>Partitions, the living area and its fittings.</>,
+      b: (
+        <>
+          Partitions, the living area and its fittings. See also{' '}
+          <Link href="/horsebox-partitions" className={ext}>horsebox partitions</Link>.
+        </>
+      ),
     },
   ]
 

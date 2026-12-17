@@ -149,6 +149,11 @@ export default function Footer() {
                       Horsebox Repairs
                     </Link>
                   </li>
+                  <li>
+                    <Link href="/horsebox-partitions" className="text-slate-400 hover:text-blue-400 transition-colors">
+                      Horsebox Partitions
+                    </Link>
+                  </li>
                 </>
               )}
               {isIreland && (
