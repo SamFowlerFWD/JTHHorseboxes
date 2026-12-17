@@ -247,12 +247,14 @@ export default function ProductShowcase({
             animate={{ opacity: isHovered ? 1 : 0, y: isHovered ? 0 : 20 }}
             className="absolute bottom-4 left-4 right-4 z-10"
           >
-            <Link href={`/models/${product.id}`}>
-              <Button className="w-full glass-dark text-white hover:bg-black/80">
-                <Eye className="w-4 h-4 mr-2" />
+            {/* A link styled as a button, not a button inside a link, and
+                named for its model: every card's link read "Quick View". */}
+            <Button asChild className="w-full glass-dark text-white hover:bg-black/80">
+              <Link href={`/models/${product.id}`} aria-label={`Quick view of the ${product.title}`}>
+                <Eye className="w-4 h-4 mr-2" aria-hidden="true" />
                 Quick View
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </motion.div>
         </div>
 
@@ -376,11 +378,12 @@ export default function ProductShowcase({
                 View Details
               </Button>
             </Link>
-            <Link href="/contact">
-              <Button variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
-                <Sparkles className="w-4 h-4" />
-              </Button>
-            </Link>
+            {/* Icon only, so it carries its name for screen readers. */}
+            <Button asChild variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+              <Link href="/contact" aria-label={`Ask about the ${product.title}`}>
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </Button>
           </div>
 
           {/* Warranty */}

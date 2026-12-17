@@ -59,7 +59,7 @@ export default function Footer() {
           <div className="lg:col-span-2">
             <Link href="/" className="inline-block mb-6">
               <Image
-                src={isIreland ? '/logo-ireland.jpg' : '/logo.png'}
+                src={isIreland ? '/logo-ireland.jpg' : '/logo.webp'}
                 alt="J Taylor Horseboxes"
                 width={180}
                 height={50}
@@ -194,7 +194,7 @@ export default function Footer() {
             </h3>
             <ul className="space-y-4">
               <li>
-                <div className="text-blue-400 font-medium mb-2">Customisable Range</div>
+                <div className="text-blue-300 font-medium mb-2">Customisable Range</div>
                 <ul className="ml-3 space-y-2">
                   <li>
                     <Link href={isIreland ? '/ireland/models/professional-35' : '/models/professional-35'} className="text-slate-400 hover:text-blue-400 transition-colors">
@@ -211,7 +211,7 @@ export default function Footer() {
               {!isIreland && (
                 <>
                   <li>
-                    <div className="text-blue-400 font-medium mb-2">AEOS Range</div>
+                    <div className="text-blue-300 font-medium mb-2">AEOS Range</div>
                     <ul className="ml-3 space-y-2">
                       <li>
                         <Link href="/models/aeos-edge-45" className="text-slate-400 hover:text-blue-400 transition-colors">
@@ -295,7 +295,8 @@ export default function Footer() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6 text-sm text-slate-400">
               <p>&copy; {new Date().getFullYear()} J Taylor Horseboxes Ltd. All rights reserved.</p>
-              <span className="text-blue-400 font-medium">Made in Great Britain</span>
+              {/* blue-300: the brand's blue-400 is 4.1:1 on slate-900, under the 4.5 needed. */}
+              <span className="text-blue-300 font-medium">Made in Great Britain</span>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm">
               <Link href="/privacy-policy" className="text-slate-400 hover:text-blue-400 transition-colors">

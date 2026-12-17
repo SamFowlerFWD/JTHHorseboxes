@@ -108,7 +108,8 @@ export default function Header() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-10 text-sm">
             <div className="flex items-center gap-6">
-              <span className="text-blue-400 font-medium">Made in Great Britain</span>
+              {/* blue-300: the brand's blue-400 is 4.1:1 on this bar, under the 4.5 needed. */}
+              <span className="text-blue-300 font-medium">Made in Great Britain</span>
               <span className="text-slate-400">Safety | Quality | Durability</span>
             </div>
             <div className="flex items-center gap-6">
@@ -268,6 +269,8 @@ export default function Header() {
             <button
               className="lg:hidden p-2 text-slate-700 hover:text-blue-600 transition-colors"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? (
                 <X className="h-6 w-6" />
