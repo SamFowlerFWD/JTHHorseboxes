@@ -6,45 +6,141 @@ import { getAllStock } from '@/lib/stock/kv'
 import { vatNote, type StockListing } from '@/lib/stock/types'
 import { conditionLabel, formatMileage, formatStockPrice } from '@/lib/stock/format'
 import { UK_ORIGIN } from '@/lib/regions'
+import { loadRange, formatGBP, type RangeModel, type WeightClass } from '@/lib/range'
 import HeroAdvanced from '@/components/HeroAdvanced'
 import Schema, { generateBreadcrumbSchema } from '@/components/Schema'
 
 export const runtime = 'edge'
 
 /**
- * UK stock: new and used horseboxes JTH has ready to sell, priced in pounds.
- * Listings are added in /admin/stock with the site set to "UK". The Irish
- * equivalent is /ireland/in-stock; neither shows the other's listings.
+ * The UK "for sale" page. Most horsebox searches say "for sale" (DataForSEO,
+ * 15 Dec 2026), and they go to sites that list something to buy. So the
+ * page has two parts:
+ *
+ *  1. Stock: horseboxes JTH has ready to sell, added in /admin/stock with
+ *     the site set to "UK". Shown first, and only when there is some. The
+ *     Irish equivalent is /ireland/in-stock; neither shows the other's.
+ *  2. Every model that can be ordered, by weight, with its from-price, from
+ *     the same data as the range and model pages (lib/range.ts). These are
+ *     built to order: no InStock here, and no Product markup, which the
+ *     model pages already carry.
+ *
+ * So the page is never empty, and never claims stock that isn't there.
  */
 
 const PAGE_URL = `${UK_ORIGIN}/horseboxes-for-sale`
-const TITLE = 'Horseboxes For Sale: New and Used | JTH Horseboxes'
-const DESCRIPTION =
-  'New and used horseboxes for sale now from JTH, horsebox builders in Great Dunham, Norfolk. Photos, mileage and prices in pounds for every horsebox we have ready to sell.'
+const SHARE_IMAGE = '/gallery/principle-01.webp'
 
-export const metadata: Metadata = {
-  title: { absolute: TITLE },
-  description: DESCRIPTION,
-  openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
-    url: PAGE_URL,
-    images: ['/gallery/principle-01.webp'],
-    type: 'website',
-    locale: 'en_GB',
-    siteName: 'J Taylor Horseboxes',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: TITLE,
-    description: DESCRIPTION,
-    images: ['/gallery/principle-01.webp'],
-  },
-  // Stated outright, and the same for the ?condition= filters, so the
-  // filtered views are not indexed as pages of their own.
-  alternates: {
-    canonical: PAGE_URL,
-  },
+const CLASSES: { weights: WeightClass[]; heading: string; href: string; linkText: string }[] = [
+  { weights: ['35'], heading: '3.5 tonne horseboxes', href: '/3-5-tonne-horseboxes', linkText: 'More on our 3.5 tonne horseboxes' },
+  { weights: ['45'], heading: '4.5 tonne horseboxes', href: '/4-5-tonne-horseboxes', linkText: 'More on our 4.5 tonne horseboxes' },
+  { weights: ['72', '75'], heading: '7.2 and 7.5 tonne horse lorries', href: '/7-5-tonne-horseboxes', linkText: 'More on our 7.2 and 7.5 tonne horse lorries' },
+]
+
+/** Cheapest first; models sold on application last. */
+function byPrice(a: RangeModel, b: RangeModel) {
+  return (a.priceGBP ?? Infinity) - (b.priceGBP ?? Infinity)
+}
+
+function lowestPrice(): number | null {
+  const prices = CLASSES.flatMap((c) => c.weights.flatMap(loadRange))
+    .map((m) => m.priceGBP)
+    .filter((p): p is number => p != null && p > 0)
+  return prices.length > 0 ? Math.min(...prices) : null
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const stock = await getAllStock('available', 'GB')
+  const hasUsed = stock.some((l) => l.condition === 'used')
+  const from = lowestPrice()
+  // "Used" only while there is a used horsebox to sell.
+  const title = hasUsed
+    ? 'Horseboxes For Sale: New and Used | JTH'
+    : 'New Horseboxes For Sale | 3.5t, 4.5t and 7.5t | JTH'
+  const description =
+    `New horseboxes and horse lorries for sale, built to order in Norfolk, 3.5 to 7.5 tonnes` +
+    (from ? `, from ${formatGBP(from)} + VAT for the body build.` : '.') +
+    (stock.length > 0 ? ' Plus any ready to sell now.' : '')
+
+  return {
+    title: { absolute: title },
+    description,
+    openGraph: {
+      title,
+      description,
+      url: PAGE_URL,
+      images: [SHARE_IMAGE],
+      type: 'website',
+      locale: 'en_GB',
+      siteName: 'J Taylor Horseboxes',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [SHARE_IMAGE],
+    },
+    // Stated outright, and the same for the ?condition= filters, so the
+    // filtered views are not indexed as pages of their own.
+    alternates: {
+      canonical: PAGE_URL,
+    },
+  }
+}
+
+/** A model to order: photo, from-price, payload and licence, and a link. */
+function ModelCard({ model }: { model: RangeModel }) {
+  return (
+    <Link
+      href={`/models/${model.slug}`}
+      className="group flex flex-col border border-line bg-white shadow-sm transition-shadow duration-300 hover:shadow-md"
+    >
+      <div className="relative aspect-[4/3] overflow-hidden bg-paper">
+        {model.image ? (
+          <Image
+            src={model.image}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+            className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <span className="flex h-full items-center justify-center text-sm text-slate-500">Photography in preparation</span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-6">
+        <div className="flex items-baseline justify-between gap-4">
+          <h4 className="font-display text-2xl leading-tight text-ink group-hover:text-blue-700">{model.name}</h4>
+          <p className="shrink-0 text-right">
+            {model.priceGBP ? (
+              <>
+                <span className="mr-1 text-sm text-slate-600">From</span>
+                <span className="text-xl tabular-nums text-ink">{formatGBP(model.priceGBP)}</span>
+              </>
+            ) : (
+              <span className="text-sm text-slate-600">Price on application</span>
+            )}
+          </p>
+        </div>
+        {model.priceGBP ? <p className="mt-1 text-right text-xs text-slate-600">body build only · exc. VAT</p> : null}
+        <dl className="mt-4 border-t border-line text-sm">
+          <div className="flex items-baseline justify-between gap-6 border-b border-line py-2">
+            <dt className="text-slate-600">Payload</dt>
+            <dd className="text-right font-medium text-ink">{model.payloadText || 'See model page'}</dd>
+          </div>
+          {model.licence && (
+            <div className="flex items-baseline justify-between gap-6 border-b border-line py-2">
+              <dt className="text-slate-600">Licence</dt>
+              <dd className="text-right text-ink">{model.licence}</dd>
+            </div>
+          )}
+        </dl>
+        <span className="mt-auto pt-5 font-medium text-blue-700 group-hover:underline">
+          Specification and photos
+        </span>
+      </div>
+    </Link>
+  )
 }
 
 type Filter = 'all' | 'new' | 'used'
@@ -188,17 +284,26 @@ export default async function HorseboxesForSalePage({ searchParams }: Props) {
     { key: 'used', label: `Used (${counts.used})`, href: '/horseboxes-for-sale?condition=used#stock' },
   ]
 
+  const hasStock = allListings.length > 0
+  const classes = CLASSES.map((c) => ({ ...c, models: c.weights.flatMap(loadRange).sort(byPrice) })).filter(
+    (c) => c.models.length > 0
+  )
+
   return (
     <>
     <Schema schema={[generateBreadcrumbSchema(breadcrumbs), ...(itemListSchema ? [itemListSchema] : [])]} />
     <main>
       <HeroAdvanced
         title="Horseboxes For Sale"
-        subtitle="New and used, ready now"
-        description="Every horsebox we have ready to sell today. If the right one isn't here, we can build it in our Norfolk workshop."
+        subtitle={hasStock ? 'Ready now, or built to order' : 'Built to order in Norfolk'}
+        description={
+          hasStock
+            ? 'Horseboxes we have ready to sell, and every model we build to order in our own workshop in Great Dunham, Norfolk.'
+            : 'New horseboxes from 3.5 to 7.5 tonnes, built to order in our own workshop in Great Dunham, Norfolk.'
+        }
         primaryCTA={{
-          text: 'See what we have',
-          href: '#stock',
+          text: hasStock ? 'See what we have' : 'See the horseboxes',
+          href: hasStock ? '#stock' : '#built-to-order',
         }}
         secondaryCTA={{
           text: 'Get a Quote',
@@ -216,14 +321,15 @@ export default async function HorseboxesForSalePage({ searchParams }: Props) {
         parallax
       />
 
+      {hasStock && (
       <section id="stock" className="py-20 bg-paper scroll-mt-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="font-display text-3xl md:text-5xl text-ink mb-6 leading-[1.1]">
-              Current Stock
+              Ready to sell now
             </h2>
             <p className="text-xl text-slate-600 max-w-3xl mx-auto">
-              New and used horseboxes for sale now. Prices in pounds. Call us to arrange a viewing.
+              Horseboxes we have in stock. Call us to arrange a viewing at our Norfolk workshop.
             </p>
           </div>
 
@@ -253,56 +359,72 @@ export default async function HorseboxesForSalePage({ searchParams }: Props) {
               ))}
             </div>
           ) : (
-            <div className="text-center py-16 px-6 bg-white shadow-lg">
-              <Truck className="w-16 h-16 text-slate-300 mx-auto mb-6" />
-              <h3 className="text-2xl font-semibold text-slate-900 mb-4">
-                {filter === 'all'
-                  ? 'Nothing for sale right now'
-                  : `No ${filter} horseboxes for sale right now`}
-              </h3>
-              <p className="text-lg text-slate-600 max-w-xl mx-auto mb-8">
-                Stock changes often, so call us to hear what&apos;s coming in. Or have one built to
-                your own specification.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-4">
-                <Link
-                  href="/models"
-                  className="inline-flex items-center px-8 py-4 bg-blue-700 text-white font-semibold hover:bg-blue-800 transition-all duration-300"
-                >
-                  See our models
-                </Link>
-                <a
-                  href="tel:+441603552109"
-                  className="inline-flex items-center px-8 py-4 ring-1 ring-inset ring-blue-800/35 text-blue-700 font-semibold hover:bg-blue-50 transition-colors"
-                >
-                  <Phone className="mr-2 w-5 h-5" />
-                  01603 552109
-                </a>
-              </div>
-            </div>
+            // Only reachable by a ?condition= link when that kind has sold.
+            <p className="text-center text-lg text-slate-600">
+              No {filter} horseboxes for sale right now.{' '}
+              <Link href="/horseboxes-for-sale#stock" className="text-blue-700 underline underline-offset-4">
+                See all our stock
+              </Link>
+            </p>
           )}
+        </div>
+      </section>
+      )}
+
+      <section id="built-to-order" className="py-20 bg-white scroll-mt-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-14">
+            <h2 className="font-display text-3xl md:text-5xl text-ink mb-6 leading-[1.1]">
+              New horseboxes, built to order
+            </h2>
+            <p className="text-xl text-slate-600 max-w-3xl mx-auto">
+              Every model we build, from 3.5 to 7.5 tonnes. Each one is built for you by our own team in
+              Great Dunham, Norfolk. Prices are for the body build and exclude VAT.
+            </p>
+            {/* Asks rather than says "none": JTH may have stock not yet listed. */}
+            {!hasStock && (
+              <p className="mt-4 text-slate-600 max-w-3xl mx-auto">
+                Looking for one ready to drive away? Call{' '}
+                <a href="tel:+441603552109" className="text-blue-700 underline underline-offset-4">
+                  01603 552109
+                </a>{' '}
+                to hear what&apos;s available now or coming in.
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-16">
+            {classes.map((c) => (
+              <div key={c.heading}>
+                <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-line pb-4">
+                  <h3 className="font-display text-2xl md:text-3xl text-ink">{c.heading}</h3>
+                  <Link href={c.href} className="font-medium text-blue-700 hover:underline">
+                    {c.linkText}
+                  </Link>
+                </div>
+                <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                  {c.models.map((m) => (
+                    <ModelCard key={m.slug} model={m} />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       <section className="bg-blue-900 py-16 relative overflow-hidden">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <h2 className="font-display text-3xl md:text-4xl text-white mb-6 leading-[1.1]">
-            Want One Built For You?
+            Come and see one being built
           </h2>
           <p className="text-lg text-blue-100 max-w-3xl mx-auto mb-10">
-            We build every horsebox to order in our own workshop. See our{' '}
-            <Link href="/3-5-tonne-horseboxes" className="underline underline-offset-4 hover:text-white">
-              3.5 tonne
-            </Link>{' '}
-            and{' '}
-            <Link href="/4-5-tonne-horseboxes" className="underline underline-offset-4 hover:text-white">
-              4.5 tonne
-            </Link>{' '}
-            horseboxes, or tell us what you need.
+            Visit the workshop in Great Dunham to see the build quality for yourself, or call us to talk
+            through what you need.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link href="/contact" className="btn-on-dark">
-              Get a Quote
+              Arrange a visit
             </Link>
             <a href="tel:+441603552109" className="btn-on-dark-outline">
               <Phone className="mr-2 w-5 h-5" />
