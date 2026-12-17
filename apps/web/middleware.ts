@@ -4,13 +4,19 @@ import { rateLimit, getSecurityHeaders } from '@/lib/security'
 // static.cloudflareinsights.com and cloudflareinsights.com are Cloudflare Web
 // Analytics: the first serves the script components/VisitCounter.tsx loads,
 // the second receives its report. Remove both if visit counting is removed.
+//
+// The Google hosts are Google Analytics (lib/analytics.ts), loaded only after
+// a visitor accepts cookies: www.googletagmanager.com serves the script and
+// the others receive its reports. These are the hosts Google lists for GA4.
+// Images already allow any https host.
 const CSP_HEADER =
   `default-src 'self'; ` +
-  `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; ` +
+  `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://www.googletagmanager.com; ` +
   `style-src 'self' 'unsafe-inline'; ` +
   `img-src 'self' data: https: http: blob:; ` +
   `font-src 'self' data:; ` +
-  `connect-src 'self' https://*.sanity.io https://cloudflareinsights.com; ` +
+  `connect-src 'self' https://*.sanity.io https://cloudflareinsights.com ` +
+  `https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; ` +
   `frame-src 'self'; ` +
   `frame-ancestors 'none'; ` +
   `base-uri 'self'; ` +

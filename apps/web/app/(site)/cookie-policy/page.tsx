@@ -1,12 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import VisitCountSwitch from '@/components/VisitCountSwitch'
+import AnalyticsChoice from '@/components/AnalyticsChoice'
 import { COMPANY, PRIVACY_LAST_UPDATED } from '@/lib/legal'
 
 export const metadata: Metadata = {
   title: 'Cookie Policy',
   description:
-    'The cookies J Taylor Horseboxes Ltd uses. We set one functional cookie to remember your region, and no analytics or advertising cookies. Visits to jthltd.co.uk are counted without cookies.',
+    'The cookies J Taylor Horseboxes Ltd uses: one functional cookie to remember your region, and Google Analytics cookies on jthltd.co.uk only if you accept them. No advertising cookies.',
   alternates: { canonical: 'https://jthltd.co.uk/cookie-policy' },
 }
 
@@ -19,15 +20,16 @@ export default function CookiePolicyPage() {
       <div className="space-y-8 text-slate-700 leading-relaxed [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-slate-900 [&_h2]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1 [&_a]:text-blue-600 [&_a]:underline">
         <section>
           <p className="text-lg">
-            We use a single cookie, and it exists only to remember whether you are browsing our UK or
-            Irish site. We do not use analytics, advertising or social media cookies, and we do not
-            track you across other websites. We do count visits to jthltd.co.uk, without cookies;
-            the section below says how, and how to switch it off.
+            We set one cookie to remember whether you are browsing our UK or Irish site. On
+            jthltd.co.uk we also ask whether we may use Google Analytics cookies, and set them only
+            if you accept. We do not use advertising or social media cookies, and we do not track you
+            across other websites. We also count visits to jthltd.co.uk without cookies; the sections
+            below say how, and how to switch each off.
           </p>
         </section>
 
         <section>
-          <h2>The cookie we set</h2>
+          <h2>The cookies we set</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse">
               <thead>
@@ -48,27 +50,61 @@ export default function CookiePolicyPage() {
                   <td className="py-3 pr-4">1 year</td>
                   <td className="py-3">Functional</td>
                 </tr>
+                <tr className="border-b border-slate-200">
+                  <td className="py-3 pr-4 font-mono text-xs">_ga</td>
+                  <td className="py-3 pr-4">
+                    Google Analytics. Tells one visitor from another, so that we can count visitors
+                    and see how the site is used. Set on jthltd.co.uk only, and only if you accept.
+                  </td>
+                  <td className="py-3 pr-4">2 years</td>
+                  <td className="py-3">Analytics</td>
+                </tr>
+                <tr className="border-b border-slate-200">
+                  <td className="py-3 pr-4 font-mono text-xs">_ga_7L864NRWNY</td>
+                  <td className="py-3 pr-4">
+                    Google Analytics. Keeps track of your current visit. Set on jthltd.co.uk only, and
+                    only if you accept.
+                  </td>
+                  <td className="py-3 pr-4">2 years</td>
+                  <td className="py-3">Analytics</td>
+                </tr>
               </tbody>
             </table>
           </div>
           <p className="mt-4">
-            This cookie is strictly necessary to deliver the site you asked for, so we do not ask for
-            consent to set it. It holds only a two-letter region code. It contains no name, no
-            identifier and nothing that could be used to recognise you elsewhere.
+            The <span className="font-mono text-sm">region</span> cookie is strictly necessary to
+            deliver the site you asked for, so we do not ask for consent to set it. It holds only a
+            two-letter region code. It contains no name, no identifier and nothing that could be used
+            to recognise you elsewhere.
           </p>
+        </section>
+
+        <section>
+          <h2>Google Analytics</h2>
+          <p>
+            On jthltd.co.uk we ask, the first time you visit, whether we may use Google Analytics.
+            Nothing from Google loads until you accept. If you do, it records the pages you view, the
+            website that sent you, your approximate location, your type of browser and device, and
+            actions such as sending an enquiry or tapping a phone number. We use this to see which
+            pages help people and to improve the site. Google&rsquo;s advertising features are
+            switched off, and the data is not used to show you adverts.
+          </p>
+          <p className="mt-3">
+            We do not use Google Analytics on jthltd.co.uk if your browser sends a Global Privacy
+            Control or Do Not Track signal, unless you accept here. We do not use it on jthltd.ie.
+            Your choice is kept in your browser&rsquo;s storage, not in a cookie. You can change it
+            at any time here, or with the Cookie settings link at the foot of every page:
+          </p>
+          <AnalyticsChoice />
         </section>
 
         <section>
           <h2>What we do not use</h2>
           <ul>
-            <li>No Google Analytics, and no analytics cookies.</li>
             <li>No advertising, retargeting or conversion-tracking pixels.</li>
             <li>No social media tracking cookies.</li>
             <li>No cross-site tracking of any kind.</li>
           </ul>
-          <p className="mt-3">
-            This is why you do not see a cookie consent banner on our site.
-          </p>
         </section>
 
         <section>
@@ -90,7 +126,8 @@ export default function CookiePolicyPage() {
         <section>
           <h2>Managing cookies</h2>
           <p>
-            You can delete or block cookies through your browser settings. If you block the{' '}
+            You can delete or block cookies through your browser settings. Blocking the Google
+            Analytics cookies has no effect on how the site works. If you block the{' '}
             <span className="font-mono text-sm">region</span> cookie, the site will still work, but
             it may show you the wrong region&rsquo;s contact details and you may need to reselect
             your region on each visit.

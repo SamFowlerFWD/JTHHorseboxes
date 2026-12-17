@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Hero from '@/components/Hero'
 import Link from 'next/link'
 import { getRegionFromCookie } from '@/lib/configurator/region'
+import { trackEvent } from '@/lib/analytics'
 import { WORKSHOP, WORKSHOP_CLOSED_DAY, WORKSHOP_DIRECTIONS_URL, WORKSHOP_HOURS } from '@/lib/workshop'
 
 const SOCIAL_LINKS = {
@@ -140,6 +141,8 @@ export default function ContactPageClient() {
 
       if (response.ok) {
         setSubmitStatus('success')
+        // Counted in Google Analytics only if the visitor accepted cookies.
+        trackEvent('generate_lead', { form: 'contact', region: isIreland ? 'IE' : 'GB' })
         setFormData({
           name: '',
           email: '',

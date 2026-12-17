@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { CookieSettingsButton } from '@/components/CookieBanner'
 import { usePathname } from 'next/navigation'
 import { getRegionFromCookie } from '@/lib/configurator/region'
 import { Facebook, Instagram, Youtube, MapPin, Phone, Mail, ChevronRight } from 'lucide-react'
@@ -285,7 +286,7 @@ export default function Footer() {
               <p>&copy; {new Date().getFullYear()} J Taylor Horseboxes Ltd. All rights reserved.</p>
               <span className="text-blue-400 font-medium">Made in Great Britain</span>
             </div>
-            <div className="flex items-center gap-6 text-sm">
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm">
               <Link href="/privacy-policy" className="text-slate-400 hover:text-blue-400 transition-colors">
                 Privacy Policy
               </Link>
@@ -295,6 +296,7 @@ export default function Footer() {
               <Link href="/cookie-policy" className="text-slate-400 hover:text-blue-400 transition-colors">
                 Cookie Policy
               </Link>
+              <CookieSettingsButton className="text-slate-400 hover:text-blue-400 transition-colors" />
             </div>
           </div>
         </div>

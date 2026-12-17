@@ -14,8 +14,9 @@
  *
  * Not counted, on purpose:
  *  - jthltd.ie, and visitors in the Irish region on the UK domain. EU rules
- *    ask for consent before this kind of script runs, and the site has no
- *    consent banner. Cloudflare's own default leaves EU visitors out too.
+ *    ask for consent before this kind of script runs, and the cookie banner
+ *    (added for Google Analytics, lib/analytics.ts) does not cover this.
+ *    Cloudflare's own default leaves EU visitors out too.
  *  - the *.pages.dev previews and local development, so that testing does
  *    not show up as visitors.
  *  - browsers that send Global Privacy Control or Do Not Track.

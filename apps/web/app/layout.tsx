@@ -3,6 +3,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import ReviewMode from '@/components/review/ReviewMode'
 import VisitCounter from '@/components/VisitCounter'
+import CookieBanner from '@/components/CookieBanner'
 import { Archivo, Libre_Caslon_Display } from 'next/font/google'
 import type { Metadata } from 'next'
 import { SHARE_IMAGE } from '@/lib/share-image'
@@ -100,6 +101,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${archivo.variable} ${caslon.variable}`}>
       <body className={`${archivo.className} min-h-screen bg-white text-slate-800 antialiased flex flex-col`}>
+        {/* First in the page so keyboard and screen reader users reach it first. */}
+        <CookieBanner />
         <Header />
         <div className="flex-1">
           {children}

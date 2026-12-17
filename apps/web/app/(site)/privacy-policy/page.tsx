@@ -39,8 +39,8 @@ export default function PrivacyPolicyPage() {
         <section>
           <h2>2. What personal data we collect</h2>
           <p>
-            We only collect personal data that you choose to give us. We do not buy data, and we do
-            not build profiles of visitors.
+            We only collect personal data that you choose to give us or agree to. We do not buy data,
+            and we do not build profiles of visitors.
           </p>
           <h3 className="mt-4">Enquiry form</h3>
           <p>When you send an enquiry through our website, we collect:</p>
@@ -66,6 +66,16 @@ export default function PrivacyPolicyPage() {
             quickly the page loaded. It sets no cookies and is not used to identify you. Our{' '}
             <Link href="/cookie-policy">Cookie Policy</Link> explains how to switch it off.
           </p>
+          <h3 className="mt-4">Google Analytics</h3>
+          <p>
+            If you accept analytics cookies on jthltd.co.uk, we also use Google Analytics. It records
+            the pages you view, the website that sent you, your approximate location, your type of
+            browser and device, and actions such as sending an enquiry or tapping a phone number. It
+            uses a cookie to tell one visitor from another, but it does not give us your name, email
+            address or phone number, and we do not send it any of the details you type into our
+            enquiry form. Google&rsquo;s advertising features are switched off. If you do not accept,
+            none of this is collected.
+          </p>
         </section>
 
         <section>
@@ -84,6 +94,11 @@ export default function PrivacyPolicyPage() {
               <strong>To keep the website secure and working</strong> — our legitimate interests in
               running a safe, functioning service.
             </li>
+            <li>
+              <strong>To see how the website is used, through Google Analytics</strong> — your
+              consent, given on the cookie banner. You can withdraw it at any time with the Cookie
+              settings link at the foot of every page.
+            </li>
           </ul>
         </section>
 
@@ -100,6 +115,10 @@ export default function PrivacyPolicyPage() {
             <li>
               <strong>Cloudflare</strong> — hosts the website, provides security and content
               delivery, and counts visits to jthltd.co.uk.
+            </li>
+            <li>
+              <strong>Google</strong> — provides Google Analytics on jthltd.co.uk, for visitors who
+              accept analytics cookies.
             </li>
           </ul>
           <p className="mt-3">
@@ -119,6 +138,11 @@ export default function PrivacyPolicyPage() {
             the contract and for the periods required by tax and accounting law. Marketing consent
             records are kept until you withdraw consent, and for a short period afterwards so that
             we can evidence that we acted on your withdrawal.
+          </p>
+          <p className="mt-3">
+            Google Analytics deletes the detailed records of your visits after 2 months, and anything
+            else linked to its cookie after 14 months. After that only totals remain, such as how many
+            people viewed a page.
           </p>
         </section>
 
@@ -166,9 +190,10 @@ export default function PrivacyPolicyPage() {
         <section>
           <h2>8. Cookies</h2>
           <p>
-            We use one functional cookie and no analytics or advertising cookies. Visits to
-            jthltd.co.uk are counted without cookies. Our{' '}
-            <Link href="/cookie-policy">Cookie Policy</Link> explains both in full.
+            We use one functional cookie, and on jthltd.co.uk, Google Analytics cookies if you
+            accept them. We use no advertising cookies. Visits to jthltd.co.uk are also counted
+            without cookies. Our <Link href="/cookie-policy">Cookie Policy</Link> explains all of
+            this in full.
           </p>
         </section>
 
