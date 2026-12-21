@@ -207,6 +207,9 @@ const nextConfig = {
 
   async redirects() {
     return [
+      // A visit booking page was live briefly on 21 Dec 2026 and then removed:
+      // JTH want people to get in touch rather than book.
+      { source: '/book-a-visit', destination: '/contact', statusCode: 301 },
       ...Object.entries(legacyRedirects).map(([source, destination]) => ({
         source,
         destination,
