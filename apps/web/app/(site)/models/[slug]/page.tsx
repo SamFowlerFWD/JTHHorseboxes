@@ -210,8 +210,8 @@ export default async function ModelDetailPage({ params }: { params: { slug: stri
                 <Link href="/contact" className="btn-on-dark">
                   Get a Quote
                 </Link>
-                <Link href={`/book-a-visit?model=${slug}`} className="btn-on-dark-outline">
-                  Book a Visit
+                <Link href="#specifications" className="btn-on-dark-outline">
+                  View Specifications
                 </Link>
               </div>
             </div>
@@ -489,9 +489,6 @@ export default async function ModelDetailPage({ params }: { params: { slug: stri
             <div className="flex flex-wrap items-center justify-center gap-6">
               <Link href="/contact" className="btn-on-dark">
                 Get a Quote
-              </Link>
-              <Link href={`/book-a-visit?model=${slug}`} className="btn-on-dark-outline">
-                Book a Visit
               </Link>
               <a href="tel:01603552109" className="btn-on-dark-outline">
                 <Phone className="mr-2 w-5 h-5" aria-hidden="true" />

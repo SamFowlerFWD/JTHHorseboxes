@@ -147,7 +147,7 @@ export default function AboutPage() {
                   <Link href="/models" className="btn-on-dark">
                     View Our Models
                   </Link>
-                  <Link href="/book-a-visit" className="btn-on-dark-outline">
+                  <Link href="/contact" className="btn-on-dark-outline">
                     Visit Our Workshop
                   </Link>
                 </div>
@@ -413,8 +413,8 @@ export default function AboutPage() {
               <Link href="/models" className="btn-on-dark">
                 View Our Models
               </Link>
-              <Link href="/book-a-visit" className="btn-on-dark-outline">
-                Book a Visit
+              <Link href="/contact" className="btn-on-dark-outline">
+                Get in Touch
               </Link>
             </div>
           </div>

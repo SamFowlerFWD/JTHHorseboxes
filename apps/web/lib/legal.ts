@@ -9,19 +9,12 @@
 export const LEGAL_LAST_UPDATED = '21 July 2026'
 
 /**
- * The cookie policy last changed on this date (and the privacy policy with
- * it), when Google
+ * The privacy and cookie policies last changed on this date, when Google
  * Analytics and its cookie banner were added (lib/analytics.ts). Before that,
  * 20 November 2026, when visit counting was added (lib/visit-counter.ts).
  * The terms did not change, and keep the date above.
  */
-export const COOKIE_LAST_UPDATED = '17 December 2026'
-
-/**
- * The privacy policy alone changed on 21 December 2026, when the workshop
- * visit form (/book-a-visit) was added.
- */
-export const PRIVACY_LAST_UPDATED = '21 December 2026'
+export const PRIVACY_LAST_UPDATED = '17 December 2026'
 
 export const COMPANY = {
   name: 'J Taylor Horseboxes Ltd',

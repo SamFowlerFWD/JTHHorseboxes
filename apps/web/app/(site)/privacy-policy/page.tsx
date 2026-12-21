@@ -55,13 +55,6 @@ export default function PrivacyPolicyPage() {
             The form also records whether you ticked the box consenting to marketing contact. That
             box is never pre-ticked, and leaving it unticked does not affect our reply to you.
           </p>
-          <h3 className="mt-4">Visit form</h3>
-          <p>
-            When you ask to visit our workshop, we collect your name, email address and telephone
-            number, the day and time you ask for, the model you would like to see if you tell us,
-            and anything else you write. We use them to call you to confirm the visit, and we email
-            you a copy of your request.
-          </p>
           <h3 className="mt-4">Technical data</h3>
           <p>
             Our hosting provider processes your IP address and basic request information in order to
@@ -117,7 +110,7 @@ export default function PrivacyPolicyPage() {
           </p>
           <ul>
             <li>
-              <strong>Resend</strong> — delivers enquiry and visit emails from the website to our sales inbox, and the copy of a visit request to you.
+              <strong>Resend</strong> — delivers enquiry emails from the website to our sales inbox.
             </li>
             <li>
               <strong>Cloudflare</strong> — hosts the website, provides security and content

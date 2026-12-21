@@ -575,8 +575,8 @@ export default function HomeClient() {
                 Every JTH horsebox is built by our own team, here in Norfolk. Come and visit the workshop and see
                 the quality of our builds for yourself, as each horsebox takes shape.
               </p>
-              <Link href="/book-a-visit" className="mt-8 inline-flex items-center justify-center bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800">
-                Book a visit
+              <Link href="/contact" className="mt-8 inline-flex items-center justify-center bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800">
+                Arrange a visit
               </Link>
             </div>
             <dl className="self-start border border-line bg-white">
