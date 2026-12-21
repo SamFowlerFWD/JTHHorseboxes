@@ -257,6 +257,14 @@ export default function Header() {
 
             {/* Desktop CTA */}
             <div className="hidden lg:flex items-center gap-4">
+              {!isIreland && (
+                <Link
+                  href="/book-a-visit"
+                  className="inline-flex items-center px-5 py-3 font-semibold text-blue-700 ring-1 ring-inset ring-blue-700/40 hover:bg-blue-50 transition-colors"
+                >
+                  Book a Visit
+                </Link>
+              )}
               <Link
                 href="/contact"
                 className="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-all duration-300 hover:shadow-lg"
@@ -355,13 +363,21 @@ export default function Header() {
                 Contact
               </Link>
               
-              <div className="pt-4 border-t border-slate-200">
+              <div className="pt-4 border-t border-slate-200 space-y-3">
                 <Link
                   href="/contact"
                   className="block w-full text-center px-6 py-3 bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-colors"
                 >
                   Get a Quote
                 </Link>
+                {!isIreland && (
+                  <Link
+                    href="/book-a-visit"
+                    className="block w-full text-center px-6 py-3 font-semibold text-blue-700 ring-1 ring-inset ring-blue-700/40 hover:bg-blue-50 transition-colors"
+                  >
+                    Book a Visit
+                  </Link>
+                )}
               </div>
               
               <div className="pt-4 border-t border-slate-200 space-y-2 text-sm">

@@ -152,11 +152,12 @@ export default function ThreePointFiveTonnePage() {
     {
       question: 'Can I see a 3.5 tonne horsebox being built?',
       answerText:
-        'Yes. We build our own horseboxes in Norfolk, and you are welcome to visit the workshop and see a build in progress. Call 01603 552109 to arrange a time.',
+        'Yes. We build our own horseboxes in Norfolk, and you are welcome to visit the workshop and see a build in progress. Pick a day on our Book a visit page, or call 01603 552109.',
       answer: (
         <p>
           Yes. We build our own horseboxes in Norfolk, and you are welcome to visit the workshop and see a build in progress.
-          Call <a href="tel:01603552109" className="text-blue-700 underline underline-offset-4">01603 552109</a> to arrange a time.
+          Pick a day on our <Link href="/book-a-visit" className="text-blue-700 underline underline-offset-4">Book a visit</Link> page,
+          or call <a href="tel:01603552109" className="text-blue-700 underline underline-offset-4">01603 552109</a>.
         </p>
       ),
     },
@@ -430,8 +431,8 @@ export default function ThreePointFiveTonnePage() {
                   and ramp grip. Those articles are on this site to read before you talk to anyone, us included.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-4">
-                  <Link href="/contact" className="inline-flex items-center justify-center bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800">
-                    Arrange a workshop visit
+                  <Link href="/book-a-visit" className="inline-flex items-center justify-center bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800">
+                    Book a workshop visit
                   </Link>
                   <a href="tel:01603552109" className="inline-flex items-center justify-center px-6 py-3 font-semibold text-blue-700 ring-1 ring-inset ring-blue-800/35 hover:bg-blue-50">
                     <Phone className="mr-2 h-4 w-4" aria-hidden="true" />

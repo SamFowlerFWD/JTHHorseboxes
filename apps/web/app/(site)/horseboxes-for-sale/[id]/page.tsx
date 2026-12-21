@@ -280,8 +280,8 @@ export default async function HorseboxForSaleDetailPage({ params }: Props) {
             Call us to ask about it or arrange a viewing at our workshop in Great Dunham, Norfolk.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link href="/contact" className="btn-on-dark">
-              Get in Touch
+            <Link href="/book-a-visit" className="btn-on-dark">
+              Book a viewing
             </Link>
             <Link href="/horseboxes-for-sale" className="btn-on-dark-outline">
               See all stock

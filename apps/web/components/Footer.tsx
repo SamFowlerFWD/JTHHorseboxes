@@ -174,6 +174,13 @@ export default function Footer() {
                   Get a Quote
                 </Link>
               </li>
+              {!isIreland && (
+                <li>
+                  <Link href="/book-a-visit" className="text-slate-400 hover:text-blue-400 transition-colors">
+                    Book a Visit
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link href="/about" className="text-slate-400 hover:text-blue-400 transition-colors">
                   About Us

@@ -94,6 +94,7 @@ async function ukEntries(): Promise<Entry[]> {
     ...(await stockEntries('GB', `${UK_ORIGIN}/horseboxes-for-sale`)),
     { loc: `${UK_ORIGIN}/coat-x` },
     { loc: `${UK_ORIGIN}/contact` },
+    { loc: `${UK_ORIGIN}/book-a-visit` },
     { loc: `${UK_ORIGIN}/blog` },
     { loc: `${UK_ORIGIN}/authors/kevin-parker` },
     ...posts,

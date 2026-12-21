@@ -423,8 +423,8 @@ export default async function HorseboxesForSalePage({ searchParams }: Props) {
             through what you need.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link href="/contact" className="btn-on-dark">
-              Arrange a visit
+            <Link href="/book-a-visit" className="btn-on-dark">
+              Book a visit
             </Link>
             <a href="tel:+441603552109" className="btn-on-dark-outline">
               <Phone className="mr-2 w-5 h-5" />

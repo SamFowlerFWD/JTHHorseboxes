@@ -56,10 +56,10 @@ const reasonsGB = [
   },
   {
     icon: Calendar,
-    title: 'Book a Viewing',
-    description: 'Schedule a visit to our Norfolk workshop',
-    action: 'Book Now',
-    link: '#contact-form'
+    title: 'Book a Visit',
+    description: 'Pick a day to visit our Norfolk workshop',
+    action: 'Pick a Day',
+    link: '/book-a-visit'
   },
   {
     icon: Instagram,
