@@ -22,7 +22,7 @@ const safetyFeatures = [
   'Secondary aluminium bulkhead',
   'Stallion stall, standard on the Principle 35',
   'Aluminium side wall channel',
-  'Aluminium or carbon fibre composite floor',
+  'Carbon fibre floor', // on every horsebox (Sam, 29 Dec 2026)
   'Gapless, stepless ramp on the Principle 35 and Professional 35',
 ]
 
@@ -333,7 +333,7 @@ export default function HomeClient() {
                 {/* Was "Advanced GRP construction with aerospace-grade
                     materials": Wording sheet row 42, never evidenced. */}
                 <h3 className="text-xl font-semibold mb-2">Built to last</h3>
-                <p className="text-sm text-white/90">GRP bodywork on aluminium or composite floors, with a build warranty of up to 24 months</p>
+                <p className="text-sm text-white/90">GRP bodywork on carbon fibre floors, with a build warranty of up to 24 months</p>
               </div>
             </motion.div>
 

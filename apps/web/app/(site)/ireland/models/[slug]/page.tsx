@@ -412,7 +412,7 @@ export default async function IrelandModelDetailPage({ params }: { params: { slu
               What is fitted to the {modelName}
             </h2>
             <p className="text-xl text-slate-600 max-w-3xl mx-auto">
-              Every {modelName} comes with its standard specification, and a list of options you can add to it.
+              {content.specIntro ?? `Every ${modelName} comes with its standard specification, and a list of options you can add to it.`}
             </p>
           </div>
 

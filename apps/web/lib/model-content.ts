@@ -35,6 +35,9 @@ export const modelContent: Record<string, {
   description: string
   longDescription: string[]
   features: string[]
+  /** Line under the standard specification heading, where it is not the
+   *  whole list: the Professional 35 lists only its upgrades */
+  specIntro?: string
   /** Intro checklist; falls back to the first four features */
   highlights?: string[]
   /** Warranty length; 24 months unless a model says otherwise */
@@ -64,20 +67,34 @@ export const modelContent: Record<string, {
     description: 'The full specification at 3.5 tonnes, for the rider who is out most weekends. Driven on a standard car licence, and built to order in Norfolk.',
     longDescription: [
       'The Professional 35 is the fuller of our two 3.5 tonne specifications, built for riders who compete through the season. It can be driven on a standard car licence (category B), whenever you passed your test.',
-      'The horse area is padded at the head, on the partition and on the top doors, with EVA wall matting up to five feet and a full aluminium bulkhead at the horse\'s head. An electric fan with a temperature and rain sensor keeps air moving, and escape doors give you a way out without passing the horse.',
-      'The groom\'s area has two bench seats with storage. A loading light and a reversing camera are fitted as standard, and the tie rings are adjustable.',
+      'The horse area is padded at the head, on the partition and on the top doors, with EVA wall matting up to five feet and a full aluminium bulkhead at the horse\'s head. An electric roof fan with temperature and rain sensors keeps air moving, and escape doors give you a way out without passing the horse.',
+      'The groom\'s area has two seats with built-in storage, a rug and storage shelf, a clothing rail and a USB charging point. A loading light and a reversing camera are fitted as standard, and the tie rings are adjustable.',
       'Payload is up to 1 tonne, depending on the extras you choose. That carries one horse or two ponies with their kit. If you travel two horses, look at the Professional 45.',
     ],
+    // James Taylor Roberts's "upgraded specification", 29 Dec 2026. It is not
+    // said to include all of the Principle 35's: the stallion partition is
+    // standard there but an option here. His list began "Carbon fibre floor", but Sam says
+    // every horsebox has one as standard, so it is not an upgrade.
+    specIntro: 'The Professional 35 has our upgraded 3.5 tonne specification.',
     features: [
-      'Head padding, partition padding, and top door padding',
-      'Electric fan with temperature and rain sensor',
-      'Loading light as standard',
-      'EVA wall matting up to 5 feet',
-      'Full aluminium bulkhead at the horse\'s head',
-      'Escape doors',
-      'Two bench storage seats in the groom\'s area',
-      'Reversing camera as standard',
+      'Head, partition and top-door padding',
+      '5ft-high EVA wall matting',
+      'Full aluminium bulkhead at the horses’ heads',
+      'Electric roof fan with temperature and rain sensors',
+      'Loading light',
       'Adjustable tie rings',
+      'Horse area camera and reversing camera',
+      'Two groom’s area seats with built-in storage',
+      'Rug and storage shelf',
+      'Clothing rail',
+      'USB charging point',
+      'Two-year build warranty',
+    ],
+    highlights: [
+      'Head, partition and top-door padding',
+      '5ft-high EVA wall matting',
+      'Electric roof fan with temperature and rain sensors',
+      'Horse area camera and reversing camera',
     ],
     specifications: {
       dimensions: {
@@ -96,7 +113,7 @@ export const modelContent: Record<string, {
       safety: [
         'Triple reinforced bulkhead',
         'Full height gapless, stepless & lightweight ramp',
-        'Composite floor',
+        'Carbon fibre floor',
         'Escape doors',
         'Stallion partition available',
       ]
@@ -116,30 +133,29 @@ export const modelContent: Record<string, {
       'The bespoke design allows us to tailor the horse area length and breast bar height specifically for you. In the groom\'s area you\'ll find an extra wide rear groom\'s door, long seat and internal saddle racks and bridle cups.',
       'Customers can add items from a comprehensive list of colours and extras. 12 month warranty included. For the more advanced specification, see the JTH Professional 35.'
     ],
+    // James Taylor Roberts's standard specification, 29 Dec 2026. He wrote
+    // "Aluminium floor"; Sam says every horsebox has a carbon fibre floor.
     features: [
-      'Reinforced steel bulkhead, welded to chassis',
-      'GRP body walls',
-      'Fibreglass Luton and 4-piece rear panel',
-      '30mm insulated roof sheet',
-      'Aluminium plank floor',
-      'Stallion partition with twin doors into groom\'s area',
-      '7mm one-piece rubber floor mat',
+      'Reinforced steel bulkhead',
+      'GRP body and insulated roof',
+      'Carbon fibre floor with 7mm rubber matting',
+      'Stallion partition with twin escape doors',
+      '4ft-high EVA wall matting',
+      'Three windows with protective bars',
+      'Roof vent',
+      'Four internal tie rings',
       'Horse area camera',
-      '20mm EVA wall matting in horse area',
-      'Minimum 3 points of ventilation, including a roof vent',
-      'Three windows with built-in window bars',
-      '4 internal tie rings',
-      'Full size rear emergency exit',
-      'Loading light and calming blue travel lighting',
-      'Ultra-lightweight gapless ramp, reinforced with steel',
+      'Blue travel lighting',
+      'Lightweight reinforced ramp',
       'Wheel arch protectors',
-      '2 saddle racks and 2 bridle hooks',
+      'Saddle racks and bridle hooks',
+      '12-month build warranty',
     ],
     highlights: [
-      'Reinforced steel bulkhead, welded to chassis',
-      'Secondary aluminium bulkhead with twin escape doors',
-      '20mm EVA wall matting in horse area',
-      'Aluminium plank floor',
+      'Reinforced steel bulkhead',
+      'Stallion partition with twin escape doors',
+      '4ft-high EVA wall matting',
+      'Carbon fibre floor with 7mm rubber matting',
     ],
     warrantyMonths: 12,
     specifications: {
@@ -159,7 +175,7 @@ export const modelContent: Record<string, {
       safety: [
         'Triple reinforced bulkhead',
         'Gapless, stepless & lightweight ramp with barn doors',
-        'Aluminium floor',
+        'Carbon fibre floor',
         'Secondary aluminium bulkhead with full size twin escape doors',
         'Stallion stall built as standard',
       ]
