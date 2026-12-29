@@ -70,10 +70,13 @@ export default function PrivacyPolicyPage() {
           <p>
             If you accept analytics cookies on jthltd.co.uk, we also use Google Analytics. It records
             the pages you view, the website that sent you, your approximate location, your type of
-            browser and device, and actions such as sending an enquiry or tapping a phone number. It
-            uses a cookie to tell one visitor from another, but it does not give us your name, email
-            address or phone number, and we do not send it any of the details you type into our
-            enquiry form. Google&rsquo;s advertising features are switched off. If you do not accept,
+            browser and device, and actions such as sending an enquiry, tapping a phone number or
+            using one of our calculators. With an enquiry it records the model you picked, if any,
+            the page you came from and which calculators or For Sale pages you used. It uses a
+            cookie to tell one visitor from another, but it does not give us your name, email
+            address or phone number. The model is the only detail from our enquiry form that we send
+            it; never your name, contact details or message, and never the figures you type into a
+            calculator. Google&rsquo;s advertising features are switched off. If you do not accept,
             none of this is collected.
           </p>
         </section>
@@ -140,9 +143,9 @@ export default function PrivacyPolicyPage() {
             we can evidence that we acted on your withdrawal.
           </p>
           <p className="mt-3">
-            Google Analytics deletes the detailed records of your visits after 2 months, and anything
-            else linked to its cookie after 14 months. After that only totals remain, such as how many
-            people viewed a page.
+            Google Analytics deletes the detailed records of your visits, and anything else linked to
+            its cookie, after 14 months. After that only totals remain, such as how many people
+            viewed a page.
           </p>
         </section>
 

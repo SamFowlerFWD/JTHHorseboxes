@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react'
 import { CM_PER_INCH, estimateWeightKg } from '@/lib/horse-weight'
+import { toolUseProps } from '@/lib/analytics'
 
 type Props = {
   /** When set, shows a button that hands the estimate back (the payload
@@ -15,7 +16,9 @@ type Props = {
 
 /**
  * Estimates a horse's weight from girth and length (Carroll and Huntington,
- * see lib/horse-weight.ts). Centimetres or inches. Nothing is sent anywhere.
+ * see lib/horse-weight.ts). Centimetres or inches. The measurements are never
+ * sent anywhere; for visitors who accept analytics, Google Analytics counts
+ * only that it was used (lib/analytics.ts).
  */
 export default function HorseWeightCalculator({ onUse, linkToPayload = false, compact = false }: Props) {
   const id = useId()
@@ -47,7 +50,7 @@ export default function HorseWeightCalculator({ onUse, linkToPayload = false, co
   const hint = 'mt-1 text-xs text-slate-500 leading-relaxed'
 
   return (
-    <div className={compact ? '' : 'border border-line bg-white'}>
+    <div {...toolUseProps('horse_weight')} className={compact ? '' : 'border border-line bg-white'}>
       <div className={compact ? '' : 'grid sm:grid-cols-[1.2fr_1fr]'}>
         <div className={compact ? '' : 'p-6 sm:p-8 border-b border-line sm:border-b-0 sm:border-r'}>
           <fieldset>

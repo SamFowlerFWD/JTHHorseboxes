@@ -4,6 +4,7 @@ import Footer from '@/components/Footer'
 import ReviewMode from '@/components/review/ReviewMode'
 import VisitCounter from '@/components/VisitCounter'
 import CookieBanner from '@/components/CookieBanner'
+import AnalyticsJourney from '@/components/AnalyticsJourney'
 import { Archivo, Libre_Caslon_Display } from 'next/font/google'
 import type { Metadata } from 'next'
 import { SHARE_IMAGE } from '@/lib/share-image'
@@ -116,6 +117,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <ReviewMode />
         <VisitCounter />
+        <AnalyticsJourney />
       </body>
     </html>
   )

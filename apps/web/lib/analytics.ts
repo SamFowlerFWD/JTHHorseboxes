@@ -15,6 +15,17 @@
  *  - browsers that send Global Privacy Control or Do Not Track, unless the
  *    visitor accepts on the cookie policy page.
  *
+ * Events (added 29 Dec 2026, Sam: "Yes, add them"):
+ *  - generate_lead: an enquiry sent from the contact page, with the model
+ *    picked (horsebox_model), the page viewed before the contact page
+ *    (from_page) and what was used earlier in the visit (tools_used).
+ *  - use_tool: the first use of a calculator on a page (tool_name).
+ *  - phone_click, email_click: taps on phone numbers and email addresses.
+ * horsebox_model, from_page, tools_used and tool_name are registered as
+ * custom dimensions in the GA4 property, or they would not show in reports.
+ * Event data is kept 14 months (Admin > Data retention), as the privacy
+ * policy says.
+ *
  * The cookie and privacy policies describe all of this. If what is collected
  * or where changes, change those two pages in the same commit, and the
  * Content-Security-Policy in middleware.ts if the Google hosts change.
@@ -31,7 +42,17 @@ export const ANALYTICS = {
   reopenEvent: 'jth:cookie-settings',
   /** Window event fired whenever the choice changes. */
   changeEvent: 'jth:analytics-consent',
+  /**
+   * sessionStorage key for this visit's journey (see notePage). Written only
+   * for visitors who accepted; gone when the tab closes.
+   */
+  journeyKey: 'jth-analytics-journey',
 } as const
+
+/** Pages that count as looking at horseboxes for sale. */
+const FOR_SALE_PATHS = ['/horseboxes-for-sale', '/ireland/in-stock']
+
+export type Tool = 'payload_checker' | 'payload_calculator' | 'horse_weight'
 
 export type Consent = 'granted' | 'denied'
 
@@ -81,6 +102,8 @@ export function saveConsent(consent: Consent): void {
   }
   if (consent === 'granted') {
     loadGoogleAnalytics()
+    // The page they accepted on counts as the start of the journey.
+    notePage(window.location.pathname)
   } else {
     stopGoogleAnalytics()
   }
@@ -143,6 +166,11 @@ function stopGoogleAnalytics(): void {
   }
   document.removeEventListener('click', trackContactLinks, true)
   deleteGoogleAnalyticsCookies()
+  try {
+    sessionStorage.removeItem(ANALYTICS.journeyKey)
+  } catch {
+    // Storage blocked: nothing was kept.
+  }
 }
 
 /** _ga and _ga_<stream> are set on the whole domain, so they are cleared there too. */
@@ -166,6 +194,88 @@ function deleteGoogleAnalyticsCookies(): void {
 export function trackEvent(name: string, params: Record<string, string | number> = {}): void {
   if (!active || !window.gtag) return
   window.gtag('event', name, params)
+}
+
+/**
+ * This visit so far: the page being viewed, the one before it, and the
+ * calculators and For Sale pages used. Sent with an enquiry, so the reports
+ * show which pages lead to enquiries.
+ */
+type Journey = { current: string; previous: string; used: string[] }
+
+/** The visitor accepted, on the one host Analytics runs on. */
+function consented(): boolean {
+  return analyticsApplies() && readConsent() === 'granted'
+}
+
+function readJourney(): Journey {
+  const empty: Journey = { current: '', previous: '', used: [] }
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(ANALYTICS.journeyKey) || 'null')
+    if (saved && typeof saved.current === 'string' && typeof saved.previous === 'string' && Array.isArray(saved.used)) {
+      return saved as Journey
+    }
+  } catch {
+    // Storage blocked or unreadable: start afresh.
+  }
+  return empty
+}
+
+function remember(journey: Journey, used?: string): void {
+  if (used && !journey.used.includes(used)) journey.used.push(used)
+  try {
+    sessionStorage.setItem(ANALYTICS.journeyKey, JSON.stringify(journey))
+  } catch {
+    // Storage blocked: the enquiry goes without it.
+  }
+}
+
+/** Called on every page change (components/AnalyticsJourney.tsx). */
+export function notePage(path: string): void {
+  if (!consented()) return
+  const journey = readJourney()
+  if (journey.current === path) return
+  journey.previous = journey.current
+  journey.current = path
+  const forSale = FOR_SALE_PATHS.some((p) => path === p || path.startsWith(`${p}/`))
+  remember(journey, forSale ? 'for_sale' : undefined)
+}
+
+/** Calculators already counted, per page, since the last full page load. */
+const toolsCounted = new Set<string>()
+
+/** The first use of a calculator on a page: counted once, and kept for the enquiry. */
+export function trackToolUse(tool: Tool): void {
+  if (!consented()) return
+  const key = `${tool}@${window.location.pathname}`
+  if (toolsCounted.has(key)) return
+  toolsCounted.add(key)
+  trackEvent('use_tool', { tool_name: tool })
+  remember(readJourney(), tool)
+}
+
+/**
+ * Spread onto a calculator's outer element. Any change to a field, or a
+ * click on one of its buttons, counts as using it; the figures typed are
+ * never sent.
+ */
+export function toolUseProps(tool: Tool) {
+  return {
+    onChange: () => trackToolUse(tool),
+    onClick: (event: { target: EventTarget | null }) => {
+      const target = event.target as Element | null
+      if (target?.closest?.('button')) trackToolUse(tool)
+    },
+  }
+}
+
+/** The page before the contact page, and what was used on the way, for generate_lead. */
+export function journeyForLead(): { from_page: string; tools_used: string } {
+  const journey = readJourney()
+  return {
+    from_page: journey.previous || '(none)',
+    tools_used: journey.used.length ? journey.used.join(',') : 'none',
+  }
 }
 
 /** Phone and email taps anywhere on the site. */

@@ -85,9 +85,13 @@ export default function CookiePolicyPage() {
             On jthltd.co.uk we ask, the first time you visit, whether we may use Google Analytics.
             Nothing from Google loads until you accept. If you do, it records the pages you view, the
             website that sent you, your approximate location, your type of browser and device, and
-            actions such as sending an enquiry or tapping a phone number. We use this to see which
-            pages help people and to improve the site. Google&rsquo;s advertising features are
-            switched off, and the data is not used to show you adverts.
+            actions such as sending an enquiry, tapping a phone number or using one of our
+            calculators. With an enquiry it records the model you picked, if any, the page you came
+            from and which calculators or For Sale pages you used; never your name, contact details
+            or message. To do that, a short note of your visit is kept in your browser&rsquo;s
+            session storage, and deleted when you close the tab. We use this to see which pages
+            help people and to improve the site. Google&rsquo;s advertising features are switched
+            off, and the data is not used to show you adverts.
           </p>
           <p className="mt-3">
             We do not use Google Analytics on jthltd.co.uk if your browser sends a Global Privacy

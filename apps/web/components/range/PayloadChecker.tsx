@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
+import { toolUseProps } from '@/lib/analytics'
 
 type BoxOption = {
   slug: string
@@ -108,7 +109,7 @@ export default function PayloadChecker({ boxes, initialSlug, initialHorses = [55
   const hint = 'mt-1 text-xs text-slate-500 leading-relaxed'
 
   return (
-    <div className="border border-line bg-white">
+    <div {...toolUseProps('payload_checker')} className="border border-line bg-white">
       <div className="grid lg:grid-cols-[1.15fr_1fr]">
         {/* Inputs */}
         <div className="p-6 sm:p-8 border-b border-line lg:border-b-0 lg:border-r">

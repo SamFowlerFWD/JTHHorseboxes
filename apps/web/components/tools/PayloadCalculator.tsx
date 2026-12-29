@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useState } from 'react'
 import { Minus, Plus, Ruler } from 'lucide-react'
 import HorseWeightCalculator from '@/components/tools/HorseWeightCalculator'
 import { licenceForPlate } from '@/lib/horse-weight'
+import { toolUseProps } from '@/lib/analytics'
 
 export type CalcBox = {
   slug: string
@@ -116,7 +117,7 @@ export default function PayloadCalculator({ classes, boxes }: Props) {
   const hint = 'mt-1 text-xs text-slate-500 leading-relaxed'
 
   return (
-    <div className="border border-line bg-white">
+    <div {...toolUseProps('payload_calculator')} className="border border-line bg-white">
       <div className="grid lg:grid-cols-[1fr_1.1fr]">
         {/* The load */}
         <div className="p-6 sm:p-8 border-b border-line lg:border-b-0 lg:border-r">
