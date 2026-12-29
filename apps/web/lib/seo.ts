@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
+import { FROM_PRICE } from './body-prices'
 
 // SEO constants
 export const SITE_NAME = 'JTH Horseboxes'
 export const SITE_URL = 'https://jthltd.co.uk'
-export const SITE_DESCRIPTION = 'Leading British horsebox manufacturer in Norfolk. Premium 3.5t, 4.5t & 7.2t horseboxes from £19,500 + VAT.'
+export const SITE_DESCRIPTION = `Leading British horsebox manufacturer in Norfolk. Premium 3.5t, 4.5t & 7.2t horseboxes from ${FROM_PRICE} + VAT.`
 
 // Common keywords for different page types
 export const KEYWORDS = {

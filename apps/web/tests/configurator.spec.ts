@@ -32,13 +32,13 @@ test.describe('JTH Configurator', () => {
     
     // Check model prices
     await expect(page.getByText('Professional 35')).toBeVisible()
-    await expect(page.getByText('£22,000')).toBeVisible()
+    await expect(page.getByText('£23,000')).toBeVisible()
     
     await expect(page.getByText('Principle 35')).toBeVisible()
-    await expect(page.getByText('£19,500')).toBeVisible()
+    await expect(page.getByText('£20,000')).toBeVisible()
     
     await expect(page.getByText('Progeny 35')).toBeVisible()
-    await expect(page.getByText('£25,500')).toBeVisible()
+    await expect(page.getByText('£26,000')).toBeVisible()
   })
 
   test('should select model and enter chassis cost', async ({ page }) => {
@@ -130,7 +130,7 @@ test.describe('JTH Configurator', () => {
     await page.fill('input[id="phone"]', '+44 7123 456789')
     await page.click('button:has-text("Next")')
     
-    // Select Professional 35 (£22,000)
+    // Select Professional 35 (£23,000)
     await page.click('button:has-text("Professional 35")')
     await page.fill('input[id="chassis-cost"]', '20000')
     await page.click('button:has-text("Next")')
@@ -220,7 +220,7 @@ test.describe('JTH Configurator', () => {
     await page.fill('input[id="phone"]', '+44 7890 123456')
     await page.click('button:has-text("Next")')
     
-    // Professional 35: £22,000
+    // Professional 35: £23,000
     await page.click('button:has-text("Professional 35")')
     await page.fill('input[id="chassis-cost"]', '25000') // £25,000 chassis
     await page.click('button:has-text("Next")')

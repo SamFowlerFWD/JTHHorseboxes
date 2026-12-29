@@ -5,6 +5,7 @@ import { motion, useScroll, useTransform, AnimatePresence, Variants } from 'fram
 import Image from 'next/image'
 import Link from 'next/link'
 import { ChevronDown, Play, Volume2, VolumeX } from 'lucide-react'
+import { FROM_PRICE } from '@/lib/body-prices'
 
 interface HeroAdvancedProps {
   title?: string
@@ -51,7 +52,7 @@ const heightStyles = {
 export default function HeroAdvanced({
   title = "Premium British Horseboxes",
   subtitle = "3.5t, 4.5t, 7.2t & 7.5t Models",
-  description = "Horseboxes built to order in Great Dunham, Norfolk. From £19,500 + VAT for the body build.",
+  description = `Horseboxes built to order in Great Dunham, Norfolk. From ${FROM_PRICE} + VAT for the body build.`,
   primaryCTA = { text: "Explore Models", href: "/models" },
   secondaryCTA = { text: "Get a Quote", href: "/contact" },
   media = [{ type: 'image', src: '/hero.webp' }],

@@ -11,6 +11,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { modelImageAlt } from '@/lib/model-images'
 import { WORKSHOP_ADDRESS_LINE, WORKSHOP_HOURS } from '@/lib/workshop'
+import { bodyPriceGBP, gbp, FROM_PRICE } from '@/lib/body-prices'
 
 // What is true of which model is on the Wording sheet of the master spec
 // sheet (rows 27 and 28). Until JTH signs those off, the two lines that
@@ -177,7 +178,7 @@ export default function HomeClient() {
       title: 'Professional 35',
       subtitle: '3.5 Tonne · For the competition season',
       description: 'The full specification, for the rider who is out most weekends.',
-      price: '£22,000',
+      price: gbp(bodyPriceGBP('professional-35')),
       priceNote: 'body build only · exc. VAT',
       images: ['/models/professional-35/02.webp', '/models/professional-35/03.webp', '/models/professional-35/01.webp'],
       features: [
@@ -194,7 +195,7 @@ export default function HomeClient() {
       title: 'Principle 35',
       subtitle: '3.5 Tonne · For everyday work',
       description: 'A short list of fittings, so more of the payload goes to the horse.',
-      price: '£19,500',
+      price: gbp(bodyPriceGBP('principle-35')),
       priceNote: 'body build only · exc. VAT',
       images: ['/models/principle-35/cover.webp', '/models/principle-35/02.webp', '/models/principle-35/03.webp', '/models/principle-35/01.webp'],
       features: [
@@ -213,7 +214,7 @@ export default function HomeClient() {
       // Was "2 horses" and, on the model page, 1,200kg. Both wrong (Sam,
       // 17 Nov 2026): at 3.5t the crew cab leaves minimal payload.
       description: 'Up to 7 seats. At 3.5 tonnes the crew cab leaves minimal payload, so for horses and a full crew we recommend the Progeny 45.',
-      price: '£25,500',
+      price: gbp(bodyPriceGBP('progeny-35')),
       priceNote: 'body build only · exc. VAT',
       images: ['/models/progeny-35/02.webp', '/models/progeny-35/03.webp', '/models/progeny-35/01.webp'],
       features: [
@@ -236,7 +237,7 @@ export default function HomeClient() {
         // for before they know a maker's name.
         title="British Horsebox Builders"
         subtitle="J Taylor Horseboxes, formerly KPH. Built to order in Great Dunham, Norfolk."
-        description="3.5, 4.5, 7.2 and 7.5 tonne horseboxes, built in our own workshop. From £19,500 + VAT for the body build."
+        description={`3.5, 4.5, 7.2 and 7.5 tonne horseboxes, built in our own workshop. From ${FROM_PRICE} + VAT for the body build.`}
         primaryCTA={{
           text: "See the horseboxes",
           href: "/models"

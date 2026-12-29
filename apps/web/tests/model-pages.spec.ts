@@ -6,19 +6,19 @@ test.describe('Model Pages', () => {
     { 
       slug: 'professional-35', 
       name: 'Professional 35', 
-      price: '£22,000',
+      price: '£23,000',
       description: 'ultimate 3.5 tonne horsebox'
     },
     { 
       slug: 'principle-35', 
       name: 'Principle 35', 
-      price: '£19,500',
+      price: '£20,000',
       description: 'perfect balance of quality and value'
     },
     { 
       slug: 'progeny-35', 
       name: 'Progeny 35', 
-      price: '£25,500',
+      price: '£26,000',
       description: 'flagship 3.5 tonne horsebox'
     }
   ];
@@ -96,12 +96,12 @@ test.describe('Model Pages', () => {
     await page.goto('/');
     
     // Verify hero section shows correct starting price
-    await expect(page.locator('text=from £19,500').first()).toBeVisible();
+    await expect(page.locator('text=from £20,000').first()).toBeVisible();
     
     // Verify model cards show correct prices
-    await expect(page.locator('text=Professional 35').first().locator('..').locator('text=£22,000')).toBeVisible();
-    await expect(page.locator('text=Principle 35').first().locator('..').locator('text=£19,500')).toBeVisible();
-    await expect(page.locator('text=Progeny 35').first().locator('..').locator('text=£25,500')).toBeVisible();
+    await expect(page.locator('text=Professional 35').first().locator('..').locator('text=£23,000')).toBeVisible();
+    await expect(page.locator('text=Principle 35').first().locator('..').locator('text=£20,000')).toBeVisible();
+    await expect(page.locator('text=Progeny 35').first().locator('..').locator('text=£26,000')).toBeVisible();
     
     // Verify Pioneer Package is mentioned
     await expect(page.locator('text=Pioneer Package').first()).toBeVisible();
@@ -121,7 +121,7 @@ test.describe('Model Pages', () => {
     const metaDescription = await page.locator('meta[name="description"]').getAttribute('content');
     expect(metaDescription).toContain('Professional 35');
     expect(metaDescription).toContain('3.5 tonne');
-    expect(metaDescription).toContain('£22,000');
+    expect(metaDescription).toContain('£23,000');
     
     // Check structured data
     const scripts = await page.locator('script[type="application/ld+json"]').all();

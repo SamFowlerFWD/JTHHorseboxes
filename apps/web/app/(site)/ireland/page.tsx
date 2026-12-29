@@ -8,13 +8,14 @@ import { getRegionConfig } from '@/lib/configurator/region'
 import IrelandHero from './IrelandHero'
 import IrelandGallery from '@/components/IrelandGallery'
 import { IE_HOME, regionAlternates } from '@/lib/regions'
+import { bodyPriceGBP } from '@/lib/body-prices'
 
 // Compute EUR prices at module scope (pure functions, safe for server components)
 const ieConfig = getRegionConfig('IE')
 const toEur = (gbp: number) => Math.round(gbp * ieConfig.markup * ieConfig.exchangeRate)
 
-const eurPrinciple = formatPrice(19500, 'IE')
-const eurProfessional = formatPrice(22000, 'IE')
+const eurPrinciple = formatPrice(bodyPriceGBP('principle-35'), 'IE')
+const eurProfessional = formatPrice(bodyPriceGBP('professional-35'), 'IE')
 
 export const metadata: Metadata = {
   // `absolute` skips the layout's "| JTH Horseboxes" suffix, which this title
@@ -52,7 +53,7 @@ const models = [
     name: 'Principle 35',
     subtitle: 'For everyday work',
     price: eurPrinciple,
-    gbpBase: 19500,
+    gbpBase: bodyPriceGBP('principle-35'),
     description: 'Specified for everyday work: a short list of fittings, so more of the payload goes to the horse. Built by hand in Norfolk.',
     image: '/ireland/jth-principle-35-horsebox-green-rear-quarter-ireland.webp',
     features: [
@@ -67,7 +68,7 @@ const models = [
     name: 'Professional 35',
     subtitle: 'For the competition season',
     price: eurProfessional,
-    gbpBase: 22000,
+    gbpBase: bodyPriceGBP('professional-35'),
     description: 'The full specification, included as standard. Built for riders who are out competing regularly.',
     image: '/ireland/jth-professional-35-horsebox-navy-gold-front-ireland.webp',
     features: [

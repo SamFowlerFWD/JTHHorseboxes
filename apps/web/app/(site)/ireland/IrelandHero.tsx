@@ -2,8 +2,10 @@
 
 import HeroAdvanced from '@/components/HeroAdvanced'
 import { formatPrice } from '@/lib/configurator/calculations'
+import { bodyPriceGBP } from '@/lib/body-prices'
 
-const eurStartingPrice = formatPrice(19500, 'IE')
+// The Principle 35, the cheaper of the two models sold in Ireland
+const eurStartingPrice = formatPrice(bodyPriceGBP('principle-35'), 'IE')
 
 export default function IrelandHero() {
   return (
