@@ -44,6 +44,7 @@
     { "id": "horse-area-wall-matting", "slug": "horse-area-wall-matting", "name": "Professional horse-area wall matting", "type": "boolean", "pricePerUnitPence": 38000, "category": "horse-area", "includedOn": ["professional-35", "jth-professional-45"] },
     { "id": "horse-head-partition-padding", "slug": "horse-head-partition-padding", "name": "Professional partition padding", "type": "boolean", "pricePerUnitPence": 60000, "category": "horse-area", "includedOn": ["professional-35", "jth-professional-45"] },
     { "id": "sliding-partition", "slug": "sliding-partition", "name": "Sliding partition", "type": "boolean", "pricePerUnitPence": 180000, "category": "horse-area" },
+    { "id": "loading-gate", "slug": "loading-gate", "name": "Loading gate", "type": "boolean", "pricePerUnitPence": 80000, "category": "horse-area" },
     { "id": "reinforced-window-bars", "slug": "reinforced-window-bars", "name": "Window protection bars", "type": "boolean", "pricePerUnitPence": 30000, "category": "horse-area", "includedOn": ["professional-35", "jth-professional-45"] },
     { "id": "climate-control-fan", "slug": "climate-control-fan", "name": "Horse-area fan", "type": "boolean", "pricePerUnitPence": 30000, "category": "horse-area" },
     { "id": "temperature-monitoring", "slug": "temperature-monitoring", "name": "Temperature monitoring system", "type": "boolean", "pricePerUnitPence": 28400, "category": "horse-area" },
