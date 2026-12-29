@@ -3,6 +3,7 @@
 import { useConfiguratorStore } from '@/lib/configurator/store'
 import { useRegionPricing } from '@/lib/configurator/hooks'
 import { formatPrice } from '@/lib/configurator/calculations'
+import { findChassisChoice } from '@/lib/configurator/types'
 import { Check, Calendar, CreditCard, Package, Truck, User, Mail, Phone } from 'lucide-react'
 
 interface ReviewStepProps {
@@ -18,6 +19,7 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
     agentName,
     selectedModel,
     basePrice,
+    chassisChoice,
     chassisCost,
     deposit,
     color,
@@ -34,6 +36,12 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
 
   const { region, config: regionConfig } = useRegionPricing()
   const fp = (price: number) => formatPrice(price, region)
+
+  // "Not sure yet" and "brand new" have no guide figure, so the totals
+  // leave the chassis out and say so.
+  const chassis = findChassisChoice(chassisChoice)
+  const chassisPriced = !!chassis && chassis.guidePrice !== null
+  const chassisText = chassisPriced ? `${fp(chassisCost)} (guide)` : 'To be confirmed'
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -77,16 +85,19 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
             <span className="font-medium text-slate-900">{selectedModel?.name}</span>
           </div>
           <div className="flex justify-between items-center pb-3 border-b border-slate-100">
-            <span className="text-slate-600">Base Price:</span>
+            <span className="text-slate-600">Body build (ex VAT):</span>
             <span className="font-medium text-slate-900">{fp(basePrice)}</span>
           </div>
           <div className="flex justify-between items-center pb-3 border-b border-slate-100">
-            <span className="text-slate-600">Chassis Cost:</span>
-            <span className="font-medium text-slate-900">{fp(chassisCost)}</span>
+            <span className="text-slate-600">Chassis:</span>
+            <span className="font-medium text-slate-900 text-right">
+              {chassis?.summary ?? 'Not chosen'}
+              <span className="block text-sm font-normal text-slate-600">{chassisText}</span>
+            </span>
           </div>
           {color && (
             <div className="flex justify-between items-center pb-3 border-b border-slate-100">
-              <span className="text-slate-600">Color:</span>
+              <span className="text-slate-600">Colour:</span>
               <span className="font-medium text-slate-900">{color}</span>
             </div>
           )}
@@ -137,7 +148,7 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
         
         <div className="mt-4 pt-4 border-t border-slate-200">
           <div className="flex justify-between items-center">
-            <span className="font-medium text-slate-700">Options Total:</span>
+            <span className="font-medium text-slate-700">Options total (ex VAT):</span>
             <span className="font-semibold text-slate-900">{fp(optionsTotal)}</span>
           </div>
         </div>
@@ -151,15 +162,17 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
         </h2>
         <div className="space-y-3">
           <div className="flex justify-between items-center">
-            <span className="text-slate-600">Build Subtotal:</span>
+            <span className="text-slate-600">Build (ex VAT):</span>
             <span className="text-slate-900">{fp(buildSubtotal)}</span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-slate-600">Chassis Cost:</span>
-            <span className="text-slate-900">{fp(chassisCost)}</span>
+            <span className="text-slate-600">Chassis (ex VAT):</span>
+            <span className="text-slate-900">{chassisText}</span>
           </div>
           <div className="flex justify-between items-center pb-3 border-b border-slate-200">
-            <span className="text-slate-600">Total (ex VAT):</span>
+            <span className="text-slate-600">
+              {chassisPriced ? 'Total (ex VAT):' : 'Total before the chassis (ex VAT):'}
+            </span>
             <span className="font-medium text-slate-900">{fp(totalExVat)}</span>
           </div>
           <div className="flex justify-between items-center">
@@ -167,10 +180,16 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
             <span className="text-slate-900">{fp(vatAmount)}</span>
           </div>
           <div className="flex justify-between items-center pt-3 border-t border-slate-200">
-            <span className="text-lg font-semibold text-slate-900">Total (inc VAT):</span>
+            <span className="text-lg font-semibold text-slate-900">
+              {chassisPriced ? 'Total (inc VAT):' : 'Total before the chassis (inc VAT):'}
+            </span>
             <span className="text-2xl font-bold text-blue-700">{fp(totalIncVat)}</span>
           </div>
         </div>
+        <p className="mt-4 text-sm text-slate-500">
+          All prices are ex VAT, with VAT added at the end. These figures are a guide, not a
+          formal quote{chassisPriced ? ', and the chassis figure is a rough guide only' : ''}.
+        </p>
       </div>
 
       {/* Payment Schedule */}
@@ -189,7 +208,7 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
           <div className="bg-white p-4 rounded-lg">
             <p className="text-sm text-slate-600 mb-1">1st Payment</p>
             <p className="text-xl font-bold text-slate-900">{fp(paymentSchedule.firstPayment)}</p>
-            <p className="text-xs text-slate-500 mt-1">Includes chassis</p>
+            <p className="text-xs text-slate-500 mt-1">{chassisPriced ? 'Includes chassis' : 'Plus the chassis'}</p>
           </div>
           <div className="bg-white p-4 rounded-lg">
             <p className="text-sm text-slate-600 mb-1">2nd Payment</p>
@@ -206,7 +225,7 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
         <div className="bg-white/50 p-4 rounded-lg">
           <h4 className="text-sm font-semibold text-slate-700 mb-2">Payment Breakdown:</h4>
           <ul className="text-sm text-slate-600 space-y-1">
-            <li>• Chassis with VAT: {fp(paymentSchedule.chassisWithVat)}</li>
+            <li>• Chassis with VAT: {chassisPriced ? fp(paymentSchedule.chassisWithVat) : 'to be confirmed'}</li>
             <li>• Build with VAT: {fp(paymentSchedule.buildWithVat)}</li>
             <li>• Balance after deposit: {fp(paymentSchedule.buildBalanceMinusDeposit)}</li>
             <li>• Balance split into 3 equal payments</li>

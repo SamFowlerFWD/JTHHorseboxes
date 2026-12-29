@@ -57,6 +57,7 @@ export interface ConfigurationData {
   model: string
   model_name: string
   base_price: number
+  chassisChoice: ChassisChoiceId | null
   chassisCost: number
   deposit: number
   color: string
@@ -138,7 +139,9 @@ const CONFIGURATOR_LINEUP: {
   { slug: 'professional-35', range: 'JTH', tonnage: '3.5T' },
   { slug: 'progeny-35', range: 'JTH', tonnage: '3.5T' },
   { slug: 'jth-principle-45', range: 'JTH', tonnage: '4.5T' },
-  { slug: 'jth-professional-45', range: 'JTH', tonnage: '4.5T', pioneer: true },
+  // The Pioneer package is left out for now (Sam, 29 Dec 2026). Put
+  // `pioneer: true` back here to offer it again.
+  { slug: 'jth-professional-45', range: 'JTH', tonnage: '4.5T' },
   { slug: 'jth-progeny-45', range: 'JTH', tonnage: '4.5T' },
   { slug: 'aeos-discovery-72', range: 'AEOS', tonnage: '7.2T', contactOnly: true },
   { slug: 'helios-75', range: 'HELIOS', tonnage: '7.5T', contactOnly: true },
@@ -195,6 +198,28 @@ export const MODELS: Model[] = [
   AEOS_45,
   ...CONFIGURATOR_LINEUP.filter(e => e.range !== 'JTH').map(lineupModel),
 ]
+
+/**
+ * The chassis choices a customer picks from. Customers rarely know what a
+ * chassis will cost, so the two second-hand choices carry guide figures
+ * (representative only, from Sam, 29 Dec 2026). "Not sure yet" and "Brand
+ * new" carry no figure: sales price the chassis with the customer.
+ * Figures are in pounds, ex VAT.
+ */
+export const CHASSIS_CHOICES = [
+  // label: on the choice itself. summary: in the review and emails.
+  { id: 'unknown', label: "I don't know yet", summary: 'Not decided yet', guidePrice: null },
+  { id: 'used-budget', label: 'Second-hand, budget', summary: 'Second-hand, budget', guidePrice: 10000 },
+  { id: 'used-premium', label: 'Second-hand, premium', summary: 'Second-hand, premium', guidePrice: 20000 },
+  { id: 'new', label: 'Brand new', summary: 'Brand new', guidePrice: null },
+] as const
+
+export type ChassisChoiceId = (typeof CHASSIS_CHOICES)[number]['id']
+export type ChassisChoice = (typeof CHASSIS_CHOICES)[number]
+
+export function findChassisChoice(id: unknown): ChassisChoice | null {
+  return CHASSIS_CHOICES.find(c => c.id === id) ?? null
+}
 
 export const OPTION_CATEGORIES = [
   // Same six sections, in the same order, as the December 2026 optional

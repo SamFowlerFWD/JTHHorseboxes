@@ -9,7 +9,7 @@
  */
 import pricingData from '@/data/pricing.json'
 import type { PricingConfig } from '@/lib/pricing'
-import { MODELS, PIONEER_PACKAGE, type Model } from './types'
+import { MODELS, PIONEER_PACKAGE, findChassisChoice, type Model } from './types'
 
 const SALES_PHONE = '01603 552109'
 
@@ -24,6 +24,10 @@ export type PricedQuote = {
   extrasPence: number
   pioneer: { horseArea: string | null; pricePence: number } | null
   buildPence: number
+  /** The customer's chassis choice, or null if none was sent */
+  chassisLabel: string | null
+  /** True when the chassis has a guide figure in the totals */
+  chassisPriced: boolean
   chassisPence: number
   totalExVatPence: number
   vatRate: number
@@ -84,7 +88,15 @@ export function priceSubmittedQuote(submitted: unknown): PricedQuote | null {
 
   const basePence = configurable ? Math.round((model.base_price ?? 0) * 100) : 0
   const buildPence = basePence + extrasPence + (pioneer?.pricePence ?? 0)
-  const chassisPence = configurable ? toPence(s.chassisCost, 500_000) : 0
+  // The chassis figure comes from the customer's choice, not the browser.
+  // A page loaded before the choices existed sends a typed figure instead.
+  const choice = configurable ? findChassisChoice(s.chassisChoice) : null
+  const chassisPence = !configurable
+    ? 0
+    : choice
+      ? (choice.guidePrice ?? 0) * 100
+      : toPence(s.chassisCost, 500_000)
+  const chassisPriced = chassisPence > 0
   const depositPence = configurable ? toPence(s.deposit, 500_000) : 0
   const vatRate = cfg.vatRate
   const totalExVatPence = buildPence + chassisPence
@@ -104,6 +116,8 @@ export function priceSubmittedQuote(submitted: unknown): PricedQuote | null {
     extrasPence,
     pioneer,
     buildPence,
+    chassisLabel: choice?.summary ?? null,
+    chassisPriced,
     chassisPence,
     totalExVatPence,
     vatRate,
@@ -151,18 +165,24 @@ function quoteLines(q: PricedQuote, forCustomer: boolean): string[] {
   }
 
   const vatPercent = Math.round(q.vatRate * 100)
+  const before = q.chassisPriced ? '' : ', before the chassis'
   lines.push(
     '',
     'PRICE',
     `Build, ex VAT: ${gbp(q.buildPence)}`,
-    `Chassis, ex VAT: ${q.chassisPence ? gbp(q.chassisPence) : 'not given'}`,
-    `Total ex VAT: ${gbp(q.totalExVatPence)}`,
+    ...(q.chassisLabel ? [`Chassis: ${q.chassisLabel}`] : []),
+    q.chassisPriced
+      ? `Chassis ${q.chassisLabel ? 'guide figure' : 'figure given'}, ex VAT: ${gbp(q.chassisPence)}`
+      : 'Chassis cost: to be confirmed',
+    `Total ex VAT${before}: ${gbp(q.totalExVatPence)}`,
     `VAT at ${vatPercent}%: ${gbp(q.vatPence)}`,
-    `Total inc VAT: ${gbp(q.totalIncVatPence)}`,
+    `Total inc VAT${before}: ${gbp(q.totalIncVatPence)}`,
     '',
     'PAYMENTS, INC VAT',
     `Deposit: ${gbp(q.schedule.deposit)}`,
-    `First payment, on order, including the chassis: ${gbp(q.schedule.first)}`,
+    q.chassisPriced
+      ? `First payment, on order, including the chassis: ${gbp(q.schedule.first)}`
+      : `First payment, on order, plus the chassis: ${gbp(q.schedule.first)}`,
     `Second payment, when the build starts: ${gbp(q.schedule.second)}`,
     `Final payment, on completion: ${gbp(q.schedule.final)}`
   )
@@ -207,7 +227,7 @@ export function customerQuoteEmail(q: PricedQuote, name: string): { subject: str
       '',
       ...quoteLines(q, true),
       '',
-      'These figures are a guide, not a formal quote. All extras are subject to model suitability, payload, axle weights and approval, and your formal quote will come from our sales team.',
+      'All prices are ex VAT, with VAT added at the end. These figures are a guide, not a formal quote, and any chassis figure is a rough guide only. All extras are subject to model suitability, payload, axle weights and approval, and your formal quote will come from our sales team.',
       '',
       `If you have any questions, call us on ${SALES_PHONE} or reply to this email.`,
       '',

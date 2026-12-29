@@ -13,9 +13,10 @@ import type {
   ModelSpecification,
   WeightCalculation,
   LivingAreaCalculation,
-  CalculationWarning
+  CalculationWarning,
+  ChassisChoiceId
 } from './types'
-import { PIONEER_PACKAGE } from './types'
+import { PIONEER_PACKAGE, MODELS, findChassisChoice } from './types'
 import {
   calculateConfiguration,
   getChassisExtensionPricePerFoot
@@ -31,6 +32,7 @@ interface ConfiguratorState {
   // Vehicle & Chassis
   selectedModel: Model | null
   basePrice: number
+  chassisChoice: ChassisChoiceId | null
   chassisCost: number
   deposit: number
   color: string
@@ -77,6 +79,7 @@ interface ConfiguratorState {
   // Actions - Vehicle
   setModel: (model: Model) => void
   setChassisCost: (cost: number) => void
+  setChassisChoice: (choice: ChassisChoiceId) => void
   setDeposit: (deposit: number) => void
   setColor: (color: string) => void
 
@@ -119,6 +122,7 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
       // Initial state - Vehicle
       selectedModel: null,
       basePrice: 0,
+      chassisChoice: null,
       chassisCost: 0,
       deposit: 5000, // Default £5,000 deposit
       color: '',
@@ -225,7 +229,16 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
       // Set chassis cost
       setChassisCost: (cost: number) => {
         set({ chassisCost: cost })
-        get().calculatePaymentSchedule()
+        get().calculateTotals()
+      },
+
+      // Pick a chassis choice. Its guide figure, if it has one, becomes the
+      // chassis cost; "not sure yet" and "brand new" leave it at nothing.
+      setChassisChoice: (choice: ChassisChoiceId) => {
+        const found = findChassisChoice(choice)
+        if (!found) return
+        set({ chassisChoice: found.id, chassisCost: found.guidePrice ?? 0 })
+        get().calculateTotals()
       },
 
       // Set deposit
@@ -659,6 +672,7 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
           model: selectedModel.slug,
           model_name: selectedModel.name,
           base_price: state.basePrice,
+          chassisChoice: selectedModel.availability === 'configurable' ? state.chassisChoice : null,
           chassisCost: selectedModel.availability === 'configurable' ? state.chassisCost : 0,
           deposit: selectedModel.availability === 'configurable' ? state.deposit : 0,
           color: state.color,
@@ -697,6 +711,45 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
     }),
     {
       name: 'jth-configurator',
+      // Version 1 (29 Dec 2026): the chassis is now a choice, not a typed
+      // figure, and the Pioneer package is off. Older saved sessions drop
+      // their chassis figure and any Pioneer pick.
+      version: 1,
+      migrate: (persisted, version) => {
+        const p = (persisted ?? {}) as Record<string, unknown>
+        if (version < 1) {
+          const hadPioneer = p.pioneerPackage === true
+          return {
+            ...p,
+            chassisChoice: null,
+            chassisCost: 0,
+            pioneerPackage: false,
+            pioneerHorseArea: null,
+            // Pioneer filled in its own extras, some no longer sold
+            selectedOptions: hadPioneer ? [] : p.selectedOptions,
+          }
+        }
+        return p
+      },
+      // A saved session keeps a copy of the model it picked. Swap it for the
+      // current one, so a price or name changed since is not kept.
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<ConfiguratorState>
+        const slug = p.selectedModel?.slug
+        const model = slug
+          ? MODELS.find(m => m.slug === slug || m.slug === `jth-${slug}`) ?? null
+          : null
+        const chassis = findChassisChoice(p.chassisChoice)
+        return {
+          ...current,
+          ...p,
+          selectedModel: model,
+          basePrice: model?.base_price ?? 0,
+          chassisChoice: chassis?.id ?? null,
+          chassisCost: chassis?.guidePrice ?? 0,
+          ...(model ? {} : { selectedOptions: [] }),
+        }
+      },
       partialize: (state) => ({
         // Customer
         customerName: state.customerName,
@@ -707,6 +760,7 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
         // Vehicle
         selectedModel: state.selectedModel,
         basePrice: state.basePrice,
+        chassisChoice: state.chassisChoice,
         chassisCost: state.chassisCost,
         deposit: state.deposit,
         color: state.color,

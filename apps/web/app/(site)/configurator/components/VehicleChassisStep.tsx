@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useConfiguratorStore } from '@/lib/configurator/store'
-import { MODELS, type Model } from '@/lib/configurator/types'
+import { MODELS, CHASSIS_CHOICES, type Model } from '@/lib/configurator/types'
 import { useRegionPricing } from '@/lib/configurator/hooks'
 import { formatPrice } from '@/lib/configurator/calculations'
 import { Truck, Palette, Check, Badge, Phone, Mail, Star, Package, Crown } from 'lucide-react'
@@ -12,8 +12,8 @@ export default function VehicleChassisStep() {
   const {
     selectedModel,
     setModel,
-    chassisCost,
-    setChassisCost,
+    chassisChoice,
+    setChassisChoice,
     color,
     setColor
   } = useConfiguratorStore()
@@ -267,11 +267,11 @@ export default function VehicleChassisStep() {
                 <div className="flex items-center gap-4 mt-3 pt-3 border-t border-amber-200">
                   <div className="flex items-center gap-2">
                     <Phone className="w-4 h-4" />
-                    <span className="font-medium">Call: +44 1234 567890</span>
+                    <a href="tel:+441603552109" className="font-medium hover:underline">Call: 01603 552109</a>
                   </div>
                   <div className="flex items-center gap-2">
                     <Mail className="w-4 h-4" />
-                    <span className="font-medium">Email: sales@jtaylorhorseboxes.com</span>
+                    <a href="mailto:sales@jthltd.co.uk" className="font-medium hover:underline">Email: sales@jthltd.co.uk</a>
                   </div>
                 </div>
               </div>
@@ -298,36 +298,51 @@ export default function VehicleChassisStep() {
           <h2 className="text-xl font-semibold text-slate-900 mb-6">Chassis Details</h2>
           
           <div className="space-y-6">
-            {/* Chassis Cost */}
-            <div>
-              <label htmlFor="chassis-cost" className="block text-sm font-medium text-slate-700 mb-2">
-                Chassis Cost (ex VAT) *
-              </label>
-              <div className="relative">
-                <input
-                  type="number"
-                  id="chassis-cost"
-                  value={chassisCost || ''}
-                  onChange={(e) => setChassisCost(parseFloat(e.target.value) || 0)}
-                  placeholder="Enter chassis cost"
-                  className="w-full px-4 py-3 pl-12 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-colors"
-                  required
-                  min="0"
-                  step="100"
-                />
-                <span className="absolute left-4 top-3.5 text-slate-400 font-medium">{regionConfig.currencySymbol}</span>
-              </div>
-              <p className="mt-2 text-sm text-slate-500">
-                Enter the cost of your chosen chassis excluding VAT. 
-                {selectedModel.tonnage === '3.5T' && ` Typical range: ${fp(15000)} - ${fp(25000)}`}
-                {selectedModel.tonnage === '4.5T' && ` Typical range: ${fp(20000)} - ${fp(35000)}`}
+            {/* Chassis choice */}
+            <fieldset>
+              <legend className="block text-sm font-medium text-slate-700 mb-1">
+                Which chassis are you thinking of? *
+              </legend>
+              <p className="mb-3 text-sm text-slate-500">
+                Not sure is fine. The figures are a rough guide, and we will confirm the real
+                chassis cost with you.
               </p>
-            </div>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {CHASSIS_CHOICES.map((choice) => {
+                  const selected = chassisChoice === choice.id
+                  return (
+                    <label
+                      key={choice.id}
+                      className={`flex items-start gap-3 p-4 rounded-lg border-2 cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-blue-600 focus-within:ring-offset-2 ${
+                        selected ? 'border-blue-600 bg-blue-50' : 'border-slate-200 hover:border-slate-300'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="chassis-choice"
+                        value={choice.id}
+                        checked={selected}
+                        onChange={() => setChassisChoice(choice.id)}
+                        className="mt-1 h-4 w-4 accent-blue-600"
+                      />
+                      <span>
+                        <span className="block font-medium text-slate-900">{choice.label}</span>
+                        <span className="block text-sm text-slate-600">
+                          {choice.guidePrice !== null
+                            ? `Guide figure ${fp(choice.guidePrice)} ex VAT`
+                            : 'We will price the chassis with you'}
+                        </span>
+                      </span>
+                    </label>
+                  )
+                })}
+              </div>
+            </fieldset>
 
             {/* Color Specification */}
             <div>
               <label htmlFor="color" className="block text-sm font-medium text-slate-700 mb-2">
-                Color Specification
+                Colour
               </label>
               <div className="relative">
                 <input
@@ -341,7 +356,7 @@ export default function VehicleChassisStep() {
                 <Palette className="absolute left-4 top-3.5 w-5 h-5 text-slate-400" />
               </div>
               <p className="mt-2 text-sm text-slate-500">
-                Specify your preferred color or leave blank for standard options
+                Tell us your preferred colour, or leave this blank
               </p>
             </div>
           </div>
@@ -350,10 +365,10 @@ export default function VehicleChassisStep() {
           <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
             <h4 className="text-sm font-semibold text-amber-800 mb-2">Important Information:</h4>
             <ul className="text-sm text-amber-700 space-y-1">
-              <li>• The chassis cost is separate from the horsebox build cost</li>
-              <li>• We can source chassis for you or work with your supplied chassis</li>
-              <li>• VAT will be calculated automatically at {regionConfig.vatRate * 100}%</li>
-              <li>• Chassis payment is due with the first build payment</li>
+              <li>• The chassis is priced separately from the horsebox build</li>
+              <li>• We can find a chassis for you or build on one you already have</li>
+              <li>• All prices are shown ex VAT. VAT at {regionConfig.vatRate * 100}% is added at the end</li>
+              <li>• The chassis is paid with the first build payment</li>
             </ul>
           </div>
         </div>
@@ -412,11 +427,11 @@ export default function VehicleChassisStep() {
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4" />
-                <span className="font-medium">+44 1234 567890</span>
+                <a href="tel:+441603552109" className="font-medium hover:underline">01603 552109</a>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4" />
-                <span className="font-medium">sales@jtaylorhorseboxes.com</span>
+                <a href="mailto:sales@jthltd.co.uk" className="font-medium hover:underline">sales@jthltd.co.uk</a>
               </div>
             </div>
           </div>

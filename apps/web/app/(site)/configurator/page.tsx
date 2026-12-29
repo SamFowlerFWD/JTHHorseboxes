@@ -103,11 +103,10 @@ export default function ConfiguratorPage() {
         return
       }
       
-      // Only validate chassis cost for configurable models
+      // Configurable models need a chassis choice
       if (selectedModel.availability === 'configurable') {
-        const store = useConfiguratorStore.getState()
-        if (!store.chassisCost || store.chassisCost <= 0) {
-          setError('Please enter a valid chassis cost')
+        if (!useConfiguratorStore.getState().chassisChoice) {
+          setError('Please choose a chassis option. "I don\'t know yet" is fine.')
           return
         }
       }
@@ -216,9 +215,9 @@ export default function ConfiguratorPage() {
         return store.customerName && store.customerEmail && store.customerPhone
       case 2:
         if (!selectedModel) return false
-        // For configurable models, require chassis cost
+        // For configurable models, require a chassis choice
         if (selectedModel.availability === 'configurable') {
-          return useConfiguratorStore.getState().chassisCost > 0
+          return useConfiguratorStore.getState().chassisChoice !== null
         }
         // For non-configurable models, just need model selection
         return true

@@ -255,6 +255,7 @@ export default function OptionsStep() {
                                 {fp(option.price)}
                                 {hasQuantity && ' each'}
                                 {isPerFoot && ' per foot'}
+                                <span className="ml-1 text-sm font-normal text-slate-500">ex VAT</span>
                               </p>
                             </div>
                             
@@ -325,8 +326,8 @@ export default function OptionsStep() {
           <div className="mt-6 p-4 bg-slate-50 rounded-lg flex items-center justify-between">
             <span className="text-lg font-medium text-slate-700">
               {selectedModel?.pioneer_package_eligible && pioneerPackage 
-                ? 'Additional Options Total:' 
-                : 'Options Total:'
+                ? 'Additional options total (ex VAT):'
+                : 'Options total (ex VAT):'
               }
             </span>
             <span className="text-2xl font-bold text-blue-700">{fp(optionsTotal)}</span>
