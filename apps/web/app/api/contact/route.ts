@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
     // Send notification to JTH sales team (+ agent). Resend reports a
     // refused send as { error } rather than throwing.
     const sent = await resend.emails.send({
-      from: 'JTH Website <noreply@jthltd.ie>',
+      from: 'JTH Website <noreply@jthltd.co.uk>',
       to: recipients,
       replyTo: data.email,
       subject: salesEmail.subject,
@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
     if (quote) {
       const copy = customerQuoteEmail(quote, data.name)
       const customerSent = await resend.emails.send({
-        from: 'J Taylor Horseboxes <noreply@jthltd.ie>',
+        from: 'J Taylor Horseboxes <noreply@jthltd.co.uk>',
         to: [data.email],
         replyTo: ADMIN_EMAIL,
         subject: copy.subject,
