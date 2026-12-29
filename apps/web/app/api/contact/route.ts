@@ -83,13 +83,21 @@ export async function POST(request: NextRequest) {
 
     const agentLine = data.agentName ? `Sales Agent: ${data.agentName}\n` : ''
 
-    const salesEmail = quote
-      ? salesQuoteEmail(quote, {
-          name: data.name,
-          email: data.email,
-          phone: data.phone,
-          agentName: data.agentName,
-        })
+    // Counted before the sales email, so that email can say whether the
+    // customer got their copy
+    const sendCopy = quote ? await allowCustomerCopy(data.email) : false
+
+    const salesEmail: { subject: string; text: string; html?: string } = quote
+      ? salesQuoteEmail(
+          quote,
+          {
+            name: data.name,
+            email: data.email,
+            phone: data.phone,
+            agentName: data.agentName,
+          },
+          sendCopy
+        )
       : {
           subject: isConfiguratorSubmission
             ? `New Configurator Submission from ${data.name}`
@@ -117,12 +125,13 @@ export async function POST(request: NextRequest) {
       replyTo: data.email,
       subject: salesEmail.subject,
       text: salesEmail.text,
+      ...(salesEmail.html ? { html: salesEmail.html } : {}),
     })
     if (sent.error) throw new Error(`Sales email not sent: ${sent.error.message}`)
 
     // The customer's copy. Sales already has the submission, so a failure
     // here is logged and the customer still sees the thank-you page.
-    if (quote && (await allowCustomerCopy(data.email))) {
+    if (quote && sendCopy) {
       const copy = customerQuoteEmail(quote, data.name)
       const customerSent = await resend.emails.send({
         from: 'J Taylor Horseboxes <noreply@jthltd.co.uk>',
@@ -130,6 +139,7 @@ export async function POST(request: NextRequest) {
         replyTo: ADMIN_EMAIL,
         subject: copy.subject,
         text: copy.text,
+        html: copy.html,
       })
       if (customerSent.error) {
         console.error('Customer quote email not sent:', customerSent.error)

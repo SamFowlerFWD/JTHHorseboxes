@@ -10,6 +10,7 @@
 import pricingData from '@/data/pricing.json'
 import type { PricingConfig } from '@/lib/pricing'
 import { MODELS, PIONEER_PACKAGE, findChassisChoice, type Model } from './types'
+import { brandedEmailHtml, brandedEmailText, type EmailContent, type EmailSection } from '@/lib/email-layout'
 
 const SALES_PHONE = '01603 552109'
 
@@ -138,78 +139,120 @@ export function gbp(pence: number): string {
   }).format(pence / 100)
 }
 
-/** The horsebox, extras and money, as plain text. Shared by both emails. */
-function quoteLines(q: PricedQuote, forCustomer: boolean): string[] {
-  const lines: string[] = ['HORSEBOX', `Model: ${q.model.name}`]
+/** A quote email, as HTML in the JTH layout with a plain-text copy. */
+export type QuoteEmail = { subject: string; text: string; html: string }
 
+const DISCLAIMER =
+  'All prices are ex VAT, with VAT added at the end. These figures are a guide, not a formal quote, and any chassis figure is a rough guide only. All extras are subject to model suitability, payload, axle weights and approval, and your formal quote will come from our sales team.'
+
+/** The horsebox, extras and money. Shared by both emails. */
+function quoteSections(q: PricedQuote, forCustomer: boolean): EmailSection[] {
+  const horsebox: EmailSection = {
+    title: forCustomer ? 'Your horsebox' : 'Horsebox',
+    rows: [{ label: 'Model', value: q.model.name }],
+  }
   if (!q.configurable) {
-    lines.push(
+    horsebox.note =
       q.model.availability === 'pre-built'
         ? 'Pre-built package, priced on application.'
         : 'Priced on application.'
-    )
-    return lines
+    return [horsebox]
   }
 
-  if (q.colour && !forCustomer) lines.push(`Colour: ${q.colour}`)
-  lines.push(`Body build: ${gbp(q.basePence)}`, '', 'EXTRAS')
-  if (q.extras.length === 0) {
-    lines.push('No extras chosen')
-  } else {
-    for (const e of q.extras) {
-      lines.push(`- ${e.name}${e.showQuantity ? ` x ${e.quantity}` : ''}: ${gbp(e.pricePence)}`)
-    }
-    lines.push(`Extras total: ${gbp(q.extrasPence)}`)
-  }
+  // The colour is typed in by whoever fills in the form, so only sales see it
+  if (q.colour && !forCustomer) horsebox.rows.push({ label: 'Colour', value: q.colour })
+  horsebox.rows.push({ label: 'Body build, ex VAT', value: gbp(q.basePence) })
   if (q.pioneer) {
     const area = q.pioneer.horseArea ? ` (${q.pioneer.horseArea} horse area)` : ''
-    lines.push('', `Pioneer Package${area}: ${gbp(q.pioneer.pricePence)}`)
+    horsebox.rows.push({ label: `Pioneer Package${area}`, value: gbp(q.pioneer.pricePence) })
+  }
+
+  const extras: EmailSection = { title: 'Extras', rows: [] }
+  if (q.extras.length === 0) {
+    extras.note = 'No extras chosen'
+  } else {
+    for (const e of q.extras) {
+      extras.rows.push({
+        label: `${e.name}${e.showQuantity ? ` x ${e.quantity}` : ''}`,
+        value: gbp(e.pricePence),
+        bullet: true,
+      })
+    }
+    extras.rows.push({ label: 'Extras total, ex VAT', value: gbp(q.extrasPence), emphasis: 'total' })
   }
 
   const vatPercent = Math.round(q.vatRate * 100)
   const before = q.chassisPriced ? '' : ', before the chassis'
-  lines.push(
-    '',
-    'PRICE',
-    `Build, ex VAT: ${gbp(q.buildPence)}`,
-    ...(q.chassisLabel ? [`Chassis: ${q.chassisLabel}`] : []),
-    q.chassisPriced
-      ? `Chassis ${q.chassisLabel ? 'guide figure' : 'figure given'}, ex VAT: ${gbp(q.chassisPence)}`
-      : q.chassisId === 'new'
-        ? 'Chassis cost: depends on the vehicle, to be confirmed'
-        : 'Chassis cost: to be confirmed',
-    `Total ex VAT${before}: ${gbp(q.totalExVatPence)}`,
-    `VAT at ${vatPercent}%: ${gbp(q.vatPence)}`,
-    `Total inc VAT${before}: ${gbp(q.totalIncVatPence)}`,
-    '',
-    'PAYMENTS, INC VAT',
-    `Deposit: ${gbp(q.schedule.deposit)}`,
-    q.chassisPriced
-      ? `First payment, on order, including the chassis: ${gbp(q.schedule.first)}`
-      : `First payment, on order, plus the chassis: ${gbp(q.schedule.first)}`,
-    `Second payment, when the build starts: ${gbp(q.schedule.second)}`,
-    `Final payment, on completion: ${gbp(q.schedule.final)}`
-  )
-  return lines
+  const price: EmailSection = {
+    title: 'Price',
+    rows: [
+      { label: 'Build, ex VAT', value: gbp(q.buildPence) },
+      ...(q.chassisLabel ? [{ label: 'Chassis', value: q.chassisLabel }] : []),
+      q.chassisPriced
+        ? { label: `Chassis ${q.chassisLabel ? 'guide figure' : 'figure given'}, ex VAT`, value: gbp(q.chassisPence) }
+        : {
+            label: q.chassisId === 'new' ? 'Chassis cost (depends on the vehicle)' : 'Chassis cost',
+            value: 'To be confirmed',
+          },
+      { label: `Total ex VAT${before}`, value: gbp(q.totalExVatPence), emphasis: 'total' },
+      { label: `VAT at ${vatPercent}%`, value: gbp(q.vatPence) },
+      { label: `Total inc VAT${before}`, value: gbp(q.totalIncVatPence), emphasis: 'grand' },
+    ],
+  }
+
+  const payments: EmailSection = {
+    title: 'Payments, inc VAT',
+    rows: [
+      { label: 'Deposit', value: gbp(q.schedule.deposit) },
+      {
+        label: q.chassisPriced
+          ? 'First payment, on order, including the chassis'
+          : 'First payment, on order, plus the chassis',
+        value: gbp(q.schedule.first),
+      },
+      { label: 'Second payment, when the build starts', value: gbp(q.schedule.second) },
+      { label: 'Final payment, on completion', value: gbp(q.schedule.final) },
+    ],
+  }
+
+  return [horsebox, extras, price, payments]
+}
+
+function headline(q: PricedQuote): string {
+  if (!q.configurable) return q.model.name
+  return `${q.model.name}, ${gbp(q.totalIncVatPence)} inc VAT${q.chassisPriced ? '' : ' before the chassis'}`
 }
 
 export function salesQuoteEmail(
   q: PricedQuote,
-  customer: { name: string; email: string; phone: string; agentName?: string; marketingConsent?: boolean }
-): { subject: string; text: string } {
+  customer: { name: string; email: string; phone: string; agentName?: string; marketingConsent?: boolean },
+  copySent: boolean
+): QuoteEmail {
+  const content: EmailContent = {
+    preheader: `${customer.name}: ${headline(q)}`,
+    heading: 'New configurator quote',
+    intro: [
+      copySent
+        ? `${customer.name} has built a quote on the website and has been sent a copy by email. Reply to this email to answer them.`
+        : `${customer.name} has built a quote on the website. No copy was sent to them, because this address has already had today's limit of copies. Reply to this email to answer them.`,
+    ],
+    sections: [
+      {
+        title: 'Customer',
+        rows: [
+          { label: 'Name', value: customer.name },
+          { label: 'Email', value: customer.email },
+          { label: 'Phone', value: customer.phone },
+          ...(customer.agentName ? [{ label: 'Sales agent', value: customer.agentName }] : []),
+        ],
+      },
+      ...quoteSections(q, false),
+    ],
+  }
   return {
     subject: `New configurator quote: ${q.model.name} for ${customer.name}`,
-    text: [
-      'CUSTOMER',
-      `Name: ${customer.name}`,
-      `Email: ${customer.email}`,
-      `Phone: ${customer.phone}`,
-      ...(customer.agentName ? [`Sales agent: ${customer.agentName}`] : []),
-      '',
-      ...quoteLines(q, false),
-      '',
-      'The customer has been sent a copy of this quote by email.',
-    ].join('\n'),
+    text: brandedEmailText(content),
+    html: brandedEmailHtml(content),
   }
 }
 
@@ -220,22 +263,22 @@ function greetingName(name: string): string | null {
   return /^[\p{L}'’-]{1,30}$/u.test(first) ? first : null
 }
 
-export function customerQuoteEmail(q: PricedQuote, name: string): { subject: string; text: string } {
+export function customerQuoteEmail(q: PricedQuote, name: string): QuoteEmail {
   const first = greetingName(name)
+  const content: EmailContent = {
+    preheader: `${headline(q)}. Our sales team will be in touch.`,
+    heading: 'Your horsebox quote',
+    intro: [
+      first ? `Hello ${first},` : 'Hello,',
+      'Thank you for building a quote on our website. Here is what you chose. Our sales team will be in touch to go through it with you.',
+    ],
+    sections: quoteSections(q, true),
+    outro: [`If you have any questions, call us on ${SALES_PHONE} or reply to this email.`],
+    smallPrint: DISCLAIMER,
+  }
   return {
     subject: 'Your J Taylor Horseboxes quote',
-    text: [
-      first ? `Hello ${first},` : 'Hello,',
-      '',
-      'Thank you for building a quote on our website. Here is what you chose. Our sales team will be in touch to go through it with you.',
-      '',
-      ...quoteLines(q, true),
-      '',
-      'All prices are ex VAT, with VAT added at the end. These figures are a guide, not a formal quote, and any chassis figure is a rough guide only. All extras are subject to model suitability, payload, axle weights and approval, and your formal quote will come from our sales team.',
-      '',
-      `If you have any questions, call us on ${SALES_PHONE} or reply to this email.`,
-      '',
-      'J Taylor Horseboxes',
-    ].join('\n'),
+    text: brandedEmailText(content, 'J Taylor Horseboxes'),
+    html: brandedEmailHtml(content),
   }
 }
