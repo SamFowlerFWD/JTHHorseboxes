@@ -266,7 +266,7 @@ export default function OptionsStep() {
                             </div>
                             
                             <div className="flex items-center gap-2">
-                              {(hasQuantity || isPerFoot) && (isSelected || isIncludedInPioneer) ? (
+                              {(hasQuantity || isPerFoot) && !isStandard && (isSelected || isIncludedInPioneer) ? (
                                 <div className="flex items-center gap-2">
                                   <button
                                     onClick={() => updateOptionQuantity(option.id, Math.max(0, quantity - 1))}

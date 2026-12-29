@@ -73,10 +73,10 @@ export const modelContent: Record<string, {
     ],
     // James Taylor Roberts's "upgraded specification", 29 Dec 2026. It is not
     // said to include all of the Principle 35's: the stallion partition is
-    // standard there but an option here. His list began "Carbon fibre floor", but Sam says
-    // every horsebox has one as standard, so it is not an upgrade.
+    // standard there but an option here. Sam: "It all should be as he said".
     specIntro: 'The Professional 35 has our upgraded 3.5 tonne specification.',
     features: [
+      'Carbon fibre floor',
       'Head, partition and top-door padding',
       '5ft-high EVA wall matting',
       'Full aluminium bulkhead at the horses’ heads',
