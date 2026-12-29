@@ -2,7 +2,7 @@ import { Resend } from 'resend'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
-const FROM_EMAIL = process.env.EMAIL_FROM || 'J Taylor Horseboxes <noreply@jthltd.co.uk>'
+const FROM_EMAIL = process.env.EMAIL_FROM || 'J Taylor Horseboxes <sales@jthltd.co.uk>'
 const ADMIN_EMAIL = process.env.EMAIL_ADMIN || 'sales@jthltd.co.uk'
 
 export interface SendEmailOptions {
