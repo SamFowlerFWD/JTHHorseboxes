@@ -5,6 +5,7 @@ import { useConfiguratorStore } from '@/lib/configurator/store'
 import { MODELS, CHASSIS_CHOICES, type Model } from '@/lib/configurator/types'
 import { useRegionPricing } from '@/lib/configurator/hooks'
 import { formatPrice } from '@/lib/configurator/calculations'
+import { offersZWall, LAYOUT_LABELS } from '@/lib/configurator/layout'
 import { Truck, Palette, Check, Badge, Phone, Mail, Star, Package, Crown } from 'lucide-react'
 import Image from 'next/image'
 
@@ -15,7 +16,9 @@ export default function VehicleChassisStep() {
     chassisChoice,
     setChassisChoice,
     color,
-    setColor
+    setColor,
+    zWall,
+    setZWall
   } = useConfiguratorStore()
 
   const [selectedRange, setSelectedRange] = useState<string | null>(selectedModel?.range || null)
@@ -289,6 +292,44 @@ export default function VehicleChassisStep() {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Layout: the Z wall, on models that offer it (lib/configurator/layout.ts) */}
+      {selectedModel && selectedModel.availability === 'configurable' && offersZWall(selectedModel.slug) && (
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8">
+          <fieldset>
+            <legend className="text-xl font-semibold text-slate-900 mb-2">Layout</legend>
+            <p className="mb-4 text-sm text-slate-500">
+              Both layouts are the same price. The Z wall leaves out the escape doors, and makes
+              room for the large external tack locker and full-length seating.
+            </p>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {([
+                { value: false, label: LAYOUT_LABELS.standard },
+                { value: true, label: LAYOUT_LABELS.zWall },
+              ] as const).map((layout) => {
+                const selected = zWall === layout.value
+                return (
+                  <label
+                    key={String(layout.value)}
+                    className={`flex items-start gap-3 p-4 rounded-lg border-2 cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-blue-600 focus-within:ring-offset-2 ${
+                      selected ? 'border-blue-600 bg-blue-50' : 'border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="layout"
+                      checked={selected}
+                      onChange={() => setZWall(layout.value)}
+                      className="mt-1 h-4 w-4 accent-blue-600"
+                    />
+                    <span className="font-medium text-slate-900">{layout.label}</span>
+                  </label>
+                )
+              })}
+            </div>
+          </fieldset>
         </div>
       )}
 

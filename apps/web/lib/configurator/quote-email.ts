@@ -10,6 +10,7 @@
 import pricingData from '@/data/pricing.json'
 import type { PricingConfig } from '@/lib/pricing'
 import { MODELS, PIONEER_PACKAGE, findChassisChoice, type Model } from './types'
+import { offersZWall, needsRoom, hasRoom, EXTENSION_OPTION_ID, LAYOUT_LABELS } from './layout'
 import { brandedEmailHtml, brandedEmailText, type EmailContent, type EmailSection } from '@/lib/email-layout'
 
 const SALES_PHONE = '01603 552109'
@@ -25,6 +26,8 @@ export type PricedQuote = {
   extrasPence: number
   /** Extras that are standard on this model, listed as included */
   included: string[]
+  /** Z wall layout chosen, or null if the model has no layout choice */
+  zWall: boolean | null
   pioneer: { horseArea: string | null; pricePence: number } | null
   buildPence: number
   /** The customer's chassis choice, or null if none was sent */
@@ -60,6 +63,18 @@ export function priceSubmittedQuote(submitted: unknown): PricedQuote | null {
   const configurable = model.availability === 'configurable' && model.base_price !== null
   const colour = typeof s.color === 'string' ? s.color.trim().slice(0, 60) : ''
 
+  const zWall = configurable && offersZWall(model.slug) ? s.zWall === true : null
+  // The large tack locker and full-length seating need the Z wall or a rear
+  // extension of 1 ft or more on some models (lib/configurator/layout.ts)
+  const submittedFeet = (() => {
+    if (!Array.isArray(s.selected_options)) return 0
+    const ext = s.selected_options.find(
+      (o: unknown) => !!o && typeof o === 'object' && (o as Record<string, unknown>).id === EXTENSION_OPTION_ID
+    ) as Record<string, unknown> | undefined
+    return ext ? Math.max(0, Math.floor(Number(ext.quantity) || 0)) : 0
+  })()
+  const roomOk = hasRoom(zWall === true, submittedFeet)
+
   const extras: QuoteLine[] = []
   if (configurable && Array.isArray(s.selected_options)) {
     const seen = new Set<string>()
@@ -71,8 +86,13 @@ export function priceSubmittedQuote(submitted: unknown): PricedQuote | null {
       if (opt.appliesTo?.length && !opt.appliesTo.includes(model.slug)) continue
       // Standard on this model: included, never charged
       if (opt.includedOn?.includes(model.slug)) continue
+      if (!roomOk && needsRoom(opt.id, model.slug)) continue
       seen.add(opt.id)
-      const qtyRaw = Math.floor(Number((raw as Record<string, unknown>).quantity) || 1)
+      // A "how many" extra counted back down to 0 stays in the list on
+      // screen at no charge; it was charged as 1 here until 29 Dec 2026
+      const submittedQty = Number((raw as Record<string, unknown>).quantity)
+      if (opt.type !== 'boolean' && Number.isFinite(submittedQty) && submittedQty < 1) continue
+      const qtyRaw = Math.floor(submittedQty || 1)
       const quantity = opt.type === 'boolean' ? 1 : Math.max(1, Math.min(qtyRaw, opt.maxQty ?? 1))
       extras.push({
         name: opt.type === 'per_foot' ? `${opt.name} (${quantity} ft)` : opt.name,
@@ -124,6 +144,7 @@ export function priceSubmittedQuote(submitted: unknown): PricedQuote | null {
     extras,
     extrasPence,
     included,
+    zWall,
     pioneer,
     buildPence,
     chassisId: choice?.id ?? null,
@@ -157,7 +178,10 @@ const DISCLAIMER =
 function quoteSections(q: PricedQuote, forCustomer: boolean): EmailSection[] {
   const horsebox: EmailSection = {
     title: forCustomer ? 'Your horsebox' : 'Horsebox',
-    rows: [{ label: 'Model', value: q.model.name }],
+    rows: [
+      { label: 'Model', value: q.model.name },
+      ...(q.zWall === null ? [] : [{ label: 'Layout', value: q.zWall ? LAYOUT_LABELS.zWall : LAYOUT_LABELS.standard }]),
+    ],
   }
   if (!q.configurable) {
     horsebox.note =

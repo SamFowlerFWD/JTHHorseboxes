@@ -4,6 +4,7 @@ import { useConfiguratorStore } from '@/lib/configurator/store'
 import { useRegionPricing } from '@/lib/configurator/hooks'
 import { formatPrice } from '@/lib/configurator/calculations'
 import { findChassisChoice } from '@/lib/configurator/types'
+import { offersZWall, LAYOUT_LABELS } from '@/lib/configurator/layout'
 import { Check, Calendar, CreditCard, Package, Truck, User, Mail, Phone } from 'lucide-react'
 
 interface ReviewStepProps {
@@ -26,6 +27,7 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
     pioneerHorseArea,
     selectedOptions,
     availableOptions,
+    zWall,
     optionsTotal,
     buildSubtotal,
     totalExVat,
@@ -78,6 +80,12 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
             <span className="text-slate-600">Model:</span>
             <span className="font-medium text-slate-900">{selectedModel?.name}</span>
           </div>
+          {offersZWall(selectedModel?.slug) && (
+            <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+              <span className="text-slate-600">Layout:</span>
+              <span className="font-medium text-slate-900">{zWall ? LAYOUT_LABELS.zWall : LAYOUT_LABELS.standard}</span>
+            </div>
+          )}
           <div className="flex justify-between items-center pb-3 border-b border-slate-100">
             <span className="text-slate-600">Body build (ex VAT):</span>
             <span className="font-medium text-slate-900">{fp(basePrice)}</span>

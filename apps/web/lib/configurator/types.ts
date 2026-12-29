@@ -66,6 +66,8 @@ export interface ConfigurationData {
   pioneerPackage: boolean
   pioneerHorseArea?: '1ft' | '3ft'
   selected_options: SelectedOption[]
+  /** Z wall layout (lib/configurator/layout.ts) */
+  zWall?: boolean
   
   // Pricing
   options_total: number

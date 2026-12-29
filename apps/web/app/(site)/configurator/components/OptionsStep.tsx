@@ -7,6 +7,7 @@ import { useRegionPricing } from '@/lib/configurator/hooks'
 import { formatPrice } from '@/lib/configurator/calculations'
 import { Package, Plus, Minus, Check, X, Info, ChevronDown, ChevronUp } from 'lucide-react'
 import PioneerPackageDialog from './PioneerPackageDialog'
+import { needsRoom, hasRoom, roomNote, EXTENSION_OPTION_ID } from '@/lib/configurator/layout'
 
 export default function OptionsStep() {
   const {
@@ -22,8 +23,14 @@ export default function OptionsStep() {
     activeCategory,
     setActiveCategory,
     isLoading,
-    optionsTotal
+    optionsTotal,
+    zWall
   } = useConfiguratorStore()
+
+  // The large tack locker and full-length seating need the Z wall or a
+  // rear chassis extension on some models (lib/configurator/layout.ts)
+  const extensionFeet = selectedOptions.find(o => o.id === EXTENSION_OPTION_ID)?.quantity ?? 0
+  const roomOk = hasRoom(zWall, extensionFeet)
 
   const [showPioneerDialog, setShowPioneerDialog] = useState(false)
   const [expandedCategories, setExpandedCategories] = useState<string[]>(['exterior'])
@@ -228,7 +235,9 @@ export default function OptionsStep() {
                       const quantity = getOptionQuantity(option.id)
                       const hasQuantity = isQuantityOption(option)
                       const isPerFoot = isPerFootOption(option)
-                      
+                      const blockedForRoom =
+                        !isStandard && !isSelected && !roomOk && needsRoom(option.id, selectedModel?.slug)
+
                       return (
                         <div
                           key={option.id}
@@ -252,6 +261,9 @@ export default function OptionsStep() {
                               </div>
                               {option.description && (
                                 <p className="text-sm text-slate-600 mb-2">{option.description}</p>
+                              )}
+                              {blockedForRoom && (
+                                <p className="text-sm text-amber-800 mb-2">{roomNote(selectedModel?.slug)}</p>
                               )}
                               {isStandard ? (
                                 <p className="text-lg font-semibold text-slate-900">Included as standard</p>
@@ -304,10 +316,12 @@ export default function OptionsStep() {
                                       addOption(option, (hasQuantity || isPerFoot) ? 1 : 1)
                                     }
                                   }}
-                                  disabled={isIncludedInPioneer}
+                                  disabled={isIncludedInPioneer || blockedForRoom}
                                   className={`px-4 py-2 rounded-lg font-medium transition-all ${
                                     isIncludedInPioneer
                                       ? 'bg-blue-100 text-blue-800 cursor-not-allowed'
+                                      : blockedForRoom
+                                      ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                                       : isSelected
                                       ? 'bg-red-500 text-white hover:bg-red-600'
                                       : 'bg-blue-700 text-white hover:bg-blue-800'

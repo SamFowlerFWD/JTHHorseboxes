@@ -18,12 +18,25 @@ import type {
 } from './types'
 import { PIONEER_PACKAGE, MODELS, findChassisChoice } from './types'
 import pricingData from '@/data/pricing.json'
+import { offersZWall, needsRoom, hasRoom, EXTENSION_OPTION_ID } from './layout'
 import type { PricingConfig } from '@/lib/pricing'
 
 /** True if the configurator offers this extra on this model now. A saved
  *  session can hold one that has since been taken out, such as the wheel
  *  arch covers, or made standard on its model, such as the Professional's
  *  padding (29 Dec 2026). */
+/** Drops the extras that need the Z wall or a rear extension when neither
+ *  is chosen, so the screen never charges for one that cannot be built */
+function withRoomChecked(
+  options: SelectedOption[],
+  modelSlug: string,
+  zWall: boolean
+): SelectedOption[] {
+  const feet = options.find(o => o.id === EXTENSION_OPTION_ID)?.quantity ?? 0
+  if (hasRoom(zWall, feet)) return options
+  return options.filter(o => !needsRoom(o.id, modelSlug))
+}
+
 function isOffered(optionId: string, modelSlug: string): boolean {
   const opt = (pricingData as PricingConfig).options.find(o => o.id === optionId)
   return (
@@ -55,6 +68,8 @@ interface ConfiguratorState {
   // Options
   pioneerPackage: boolean
   pioneerHorseArea: '1ft' | '3ft' | null
+  /** Z wall layout, on models that offer it (lib/configurator/layout.ts) */
+  zWall: boolean
   selectedOptions: SelectedOption[]
   availableOptions: PricingOption[]
 
@@ -100,6 +115,7 @@ interface ConfiguratorState {
 
   // Actions - Options
   setPioneerPackage: (enabled: boolean, horseArea?: '1ft' | '3ft') => void
+  setZWall: (on: boolean) => void
   addOption: (option: PricingOption, quantity?: number) => void
   removeOption: (optionId: string) => void
   updateOptionQuantity: (optionId: string, quantity: number) => void
@@ -145,6 +161,7 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
       // Initial state - Options
       pioneerPackage: false,
       pioneerHorseArea: null,
+      zWall: false,
       selectedOptions: [],
       availableOptions: [],
       
@@ -212,6 +229,7 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
             selectedOptions: [],
             pioneerPackage: false,
             pioneerHorseArea: null,
+            zWall: false,
             modelSpecification: null,
             weightCalculation: null,
             livingAreaCalculation: null,
@@ -227,6 +245,7 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
           selectedOptions: [],
           pioneerPackage: false,
           pioneerHorseArea: null,
+          zWall: false,
           error: null
         })
 
@@ -265,6 +284,17 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
       // Set color
       setColor: (color: string) => {
         set({ color })
+      },
+
+      // Choose the Z wall layout, on models that offer it
+      setZWall: (on: boolean) => {
+        const { selectedModel, selectedOptions } = get()
+        if (!selectedModel || !offersZWall(selectedModel.slug)) return
+        set({
+          zWall: on,
+          selectedOptions: withRoomChecked(selectedOptions, selectedModel.slug, on),
+        })
+        get().recalculateAll()
       },
 
       // Set Pioneer Package
@@ -323,6 +353,12 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
         // Standard on this model: included, never charged
         if (option.is_default) return
         const currentOptions = get().selectedOptions
+        // Needs the Z wall or a rear extension, and neither is chosen
+        const { selectedModel: model, zWall } = get()
+        if (model && needsRoom(option.id, model.slug)) {
+          const feet = currentOptions.find(o => o.id === EXTENSION_OPTION_ID)?.quantity ?? 0
+          if (!hasRoom(zWall, feet)) return
+        }
 
         // Check if option already exists
         const existingIndex = currentOptions.findIndex(o => o.id === option.id)
@@ -380,9 +416,10 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
 
       // Remove an option from the configuration
       removeOption: (optionId: string) => {
-        const currentOptions = get().selectedOptions
+        const { selectedOptions: currentOptions, selectedModel: model, zWall } = get()
+        const remaining = currentOptions.filter(o => o.id !== optionId)
         set({
-          selectedOptions: currentOptions.filter(o => o.id !== optionId),
+          selectedOptions: model ? withRoomChecked(remaining, model.slug, zWall) : remaining,
           error: null
         })
         // Trigger comprehensive recalculation
@@ -395,7 +432,8 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
         const updatedOptions = currentOptions.map(option =>
           option.id === optionId ? { ...option, quantity } : option
         )
-        set({ selectedOptions: updatedOptions })
+        const { selectedModel: model, zWall } = get()
+        set({ selectedOptions: model ? withRoomChecked(updatedOptions, model.slug, zWall) : updatedOptions })
         // Trigger comprehensive recalculation
         get().recalculateAll()
       },
@@ -635,6 +673,7 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
           // Options
           pioneerPackage: false,
           pioneerHorseArea: null,
+          zWall: false,
           selectedOptions: [],
 
           // Pricing
@@ -698,6 +737,7 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
           pioneerPackage: selectedModel.pioneer_package_eligible ? state.pioneerPackage : false,
           pioneerHorseArea: (selectedModel.pioneer_package_eligible && state.pioneerPackage) ? state.pioneerHorseArea || undefined : undefined,
           selected_options: selectedModel.availability === 'configurable' ? state.selectedOptions : [],
+          zWall: offersZWall(selectedModel.slug) ? state.zWall : false,
           
           // Pricing - only calculate for configurable models
           options_total: selectedModel.availability === 'configurable' ? state.optionsTotal : 0,
@@ -766,8 +806,13 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
           chassisCost: chassis?.guidePrice ?? 0,
           // The sales agent choice was removed (Sam, 29 Dec 2026)
           agentName: '',
+          zWall: !!model && offersZWall(model.slug) && p.zWall === true,
           selectedOptions: model
-            ? (p.selectedOptions ?? []).filter(o => isOffered(o.id, model.slug))
+            ? withRoomChecked(
+                (p.selectedOptions ?? []).filter(o => isOffered(o.id, model.slug)),
+                model.slug,
+                offersZWall(model.slug) && p.zWall === true
+              )
             : [],
         }
       },
@@ -788,6 +833,7 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
         // Options
         pioneerPackage: state.pioneerPackage,
         pioneerHorseArea: state.pioneerHorseArea,
+        zWall: state.zWall,
         selectedOptions: state.selectedOptions,
         
         // Current step

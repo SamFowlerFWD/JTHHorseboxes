@@ -9,7 +9,7 @@
     { "name": "JTH Ltd", "email": "sales@jthltd.co.uk" }
   ],
   "models": [
-    { "id": "professional-35", "slug": "professional-35", "name": "Professional 35", "basePricePence": 2300000, "active": true, "category": "3.5t" },
+    { "id": "professional-35", "slug": "professional-35", "name": "Professional 35", "basePricePence": 2300000, "active": true, "category": "3.5t", "zWallOption": true },
     { "id": "principle-35", "slug": "principle-35", "name": "Principle 35", "basePricePence": 2000000, "active": true, "category": "3.5t" },
     { "id": "progeny-35", "slug": "progeny-35", "name": "Progeny 35", "basePricePence": 2600000, "active": true, "category": "3.5t", "notes": "Top of the Range" },
 
@@ -39,7 +39,7 @@
     { "id": "extra-wide-door", "slug": "extra-wide-door", "name": "Extra-wide 40-inch door", "type": "boolean", "pricePerUnitPence": 39500, "category": "exterior" },
     { "id": "external-tie-rings", "slug": "external-tie-rings", "name": "External tie rings", "type": "quantity", "unit": "ring", "maxQty": 8, "pricePerUnitPence": 1200, "category": "exterior" },
     { "id": "standard-external-tack-locker", "slug": "standard-external-tack-locker", "name": "Standard external tack locker", "type": "quantity", "unit": "locker", "maxQty": 2, "pricePerUnitPence": 65500, "category": "exterior" },
-    { "id": "large-external-tack-locker", "slug": "large-external-tack-locker", "name": "Large external tack locker", "type": "boolean", "pricePerUnitPence": 75000, "category": "exterior" },
+    { "id": "large-external-tack-locker", "slug": "large-external-tack-locker", "name": "Large external tack locker", "type": "boolean", "pricePerUnitPence": 75000, "category": "exterior", "needsRoomOn": ["principle-35", "professional-35", "progeny-35"] },
 
     { "id": "horse-area-wall-matting", "slug": "horse-area-wall-matting", "name": "Professional horse-area wall matting", "type": "boolean", "pricePerUnitPence": 38000, "category": "horse-area", "includedOn": ["professional-35", "jth-professional-45"] },
     { "id": "horse-head-partition-padding", "slug": "horse-head-partition-padding", "name": "Professional partition padding", "type": "boolean", "pricePerUnitPence": 60000, "category": "horse-area", "includedOn": ["professional-35", "jth-professional-45"] },
@@ -63,7 +63,7 @@
     { "id": "leisure-battery-electrics", "slug": "leisure-battery-electrics", "name": "Leisure battery and charger", "type": "boolean", "pricePerUnitPence": 45500, "category": "electrical" },
 
     { "id": "storage-bench-seats", "slug": "storage-bench-seats", "name": "Seating in living area", "type": "boolean", "pricePerUnitPence": 25000, "category": "living-area", "includedOn": ["professional-35"] },
-    { "id": "full-length-seating", "slug": "full-length-seating", "name": "Full-length upholstered seating on one side", "type": "boolean", "pricePerUnitPence": 87000, "category": "living-area" },
+    { "id": "full-length-seating", "slug": "full-length-seating", "name": "Full-length upholstered seating on one side", "type": "boolean", "pricePerUnitPence": 87000, "category": "living-area", "needsRoomOn": ["principle-35", "professional-35", "progeny-35"] },
     { "id": "wood-effect-internals", "slug": "wood-effect-internals", "name": "Wood-effect internals", "type": "boolean", "pricePerUnitPence": 80000, "category": "living-area" },
     { "id": "wall-cabinets", "slug": "wall-cabinets", "name": "Wall cabinets including lighting", "type": "boolean", "pricePerUnitPence": 165000, "category": "living-area" },
     { "id": "base-cabinets", "slug": "base-cabinets", "name": "Base cabinets (layout as per specification sheet)", "type": "boolean", "pricePerUnitPence": 135000, "category": "living-area" },

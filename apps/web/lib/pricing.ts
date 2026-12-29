@@ -12,6 +12,8 @@ export type Model = {
   active: boolean
   category?: string
   notes?: string
+  /** Offered a Z wall layout at the same price, without escape doors */
+  zWallOption?: boolean
 }
 
 export type PackageInclude = { option: string; quantity?: number }
@@ -48,6 +50,9 @@ export type Option = {
   /** Models that have this as standard: the configurator shows it as
    *  included, at no charge, instead of offering it */
   includedOn?: string[]
+  /** Models where this only fits with the Z wall layout or a rear chassis
+   *  extension of at least 1 ft (lib/configurator/layout.ts) */
+  needsRoomOn?: string[]
   dependencies?: string[]
   includedByDefault?: boolean
 }
