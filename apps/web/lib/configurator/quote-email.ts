@@ -25,6 +25,7 @@ export type PricedQuote = {
   pioneer: { horseArea: string | null; pricePence: number } | null
   buildPence: number
   /** The customer's chassis choice, or null if none was sent */
+  chassisId: string | null
   chassisLabel: string | null
   /** True when the chassis has a guide figure in the totals */
   chassisPriced: boolean
@@ -116,6 +117,7 @@ export function priceSubmittedQuote(submitted: unknown): PricedQuote | null {
     extrasPence,
     pioneer,
     buildPence,
+    chassisId: choice?.id ?? null,
     chassisLabel: choice?.summary ?? null,
     chassisPriced,
     chassisPence,
@@ -173,7 +175,9 @@ function quoteLines(q: PricedQuote, forCustomer: boolean): string[] {
     ...(q.chassisLabel ? [`Chassis: ${q.chassisLabel}`] : []),
     q.chassisPriced
       ? `Chassis ${q.chassisLabel ? 'guide figure' : 'figure given'}, ex VAT: ${gbp(q.chassisPence)}`
-      : 'Chassis cost: to be confirmed',
+      : q.chassisId === 'new'
+        ? 'Chassis cost: depends on the vehicle, to be confirmed'
+        : 'Chassis cost: to be confirmed',
     `Total ex VAT${before}: ${gbp(q.totalExVatPence)}`,
     `VAT at ${vatPercent}%: ${gbp(q.vatPence)}`,
     `Total inc VAT${before}: ${gbp(q.totalIncVatPence)}`,

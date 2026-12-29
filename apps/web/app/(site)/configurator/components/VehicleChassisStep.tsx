@@ -330,7 +330,7 @@ export default function VehicleChassisStep() {
                         <span className="block text-sm text-slate-600">
                           {choice.guidePrice !== null
                             ? `Guide figure ${fp(choice.guidePrice)} ex VAT`
-                            : 'We will price the chassis with you'}
+                            : choice.note}
                         </span>
                       </span>
                     </label>

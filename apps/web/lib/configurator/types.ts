@@ -203,15 +203,18 @@ export const MODELS: Model[] = [
  * The chassis choices a customer picks from. Customers rarely know what a
  * chassis will cost, so the two second-hand choices carry guide figures
  * (representative only, from Sam, 29 Dec 2026). "Not sure yet" and "Brand
- * new" carry no figure: sales price the chassis with the customer.
+ * new" carry no figure: sales price the chassis with the customer. A new
+ * chassis depends on the vehicle.
  * Figures are in pounds, ex VAT.
  */
 export const CHASSIS_CHOICES = [
   // label: on the choice itself. summary: in the review and emails.
-  { id: 'unknown', label: "I don't know yet", summary: 'Not decided yet', guidePrice: null },
-  { id: 'used-budget', label: 'Second-hand, budget', summary: 'Second-hand, budget', guidePrice: 10000 },
-  { id: 'used-premium', label: 'Second-hand, premium', summary: 'Second-hand, premium', guidePrice: 20000 },
-  { id: 'new', label: 'Brand new', summary: 'Brand new', guidePrice: null },
+  // note: under a choice with no guide figure.
+  { id: 'unknown', label: "I don't know yet", summary: 'Not decided yet', guidePrice: null, note: 'We will price the chassis with you' },
+  { id: 'used-budget', label: 'Second-hand, budget', summary: 'Second-hand, budget', guidePrice: 10000, note: null },
+  { id: 'used-premium', label: 'Second-hand, premium', summary: 'Second-hand, premium', guidePrice: 20000, note: null },
+  // A new chassis's price depends on the vehicle (Sam, 29 Dec 2026)
+  { id: 'new', label: 'Brand new', summary: 'Brand new', guidePrice: null, note: 'Price depends on the vehicle. We will price it with you' },
 ] as const
 
 export type ChassisChoiceId = (typeof CHASSIS_CHOICES)[number]['id']
