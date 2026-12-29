@@ -109,7 +109,9 @@ export default function ContactPageClient() {
     phone: '',
     model: '',
     message: '',
-    marketingConsent: false
+    marketingConsent: false,
+    // Hidden trap field (lib/spam-guard.ts): people never see it
+    website: ''
   })
 
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -149,7 +151,8 @@ export default function ContactPageClient() {
           phone: '',
           model: '',
           message: '',
-          marketingConsent: false
+          marketingConsent: false,
+          website: ''
         })
       } else {
         setSubmitStatus('error')
@@ -387,6 +390,19 @@ export default function ContactPageClient() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
+                  {/* Spam trap: hidden from people and screen readers, filled in by bots */}
+                  <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                    <label htmlFor="website">Leave this empty</label>
+                    <input
+                      type="text"
+                      id="website"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={formData.website}
+                      onChange={handleChange}
+                    />
+                  </div>
                   <div>
                     <label htmlFor="name" className="block text-sm font-semibold text-slate-700 mb-2">
                       Full Name *

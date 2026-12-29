@@ -7,6 +7,7 @@ import {
   salesQuoteEmail,
   customerQuoteEmail,
 } from '@/lib/configurator/quote-email'
+import { isTrapFilled, visitorIp, allowSubmission, allowCustomerCopy } from '@/lib/spam-guard'
 
 export const runtime = 'edge'
 
@@ -27,7 +28,20 @@ const contactSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
+
+    // A bot filled in the hidden field: answer as if sent, send nothing
+    if (isTrapFilled(body)) {
+      return NextResponse.json({ success: true })
+    }
+
     const data = contactSchema.parse(body)
+
+    if (!(await allowSubmission(visitorIp(request.headers)))) {
+      return NextResponse.json(
+        { error: 'Too many messages. Please call us instead.' },
+        { status: 429 }
+      )
+    }
 
     const resend = new Resend(process.env.RESEND_API_KEY)
 
@@ -108,7 +122,7 @@ export async function POST(request: NextRequest) {
 
     // The customer's copy. Sales already has the submission, so a failure
     // here is logged and the customer still sees the thank-you page.
-    if (quote) {
+    if (quote && (await allowCustomerCopy(data.email))) {
       const copy = customerQuoteEmail(quote, data.name)
       const customerSent = await resend.emails.send({
         from: 'J Taylor Horseboxes <noreply@jthltd.co.uk>',
