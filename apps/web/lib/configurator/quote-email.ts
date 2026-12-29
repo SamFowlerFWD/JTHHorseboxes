@@ -225,7 +225,7 @@ function headline(q: PricedQuote): string {
 
 export function salesQuoteEmail(
   q: PricedQuote,
-  customer: { name: string; email: string; phone: string; agentName?: string; marketingConsent?: boolean },
+  customer: { name: string; email: string; phone: string },
   copySent: boolean
 ): QuoteEmail {
   const content: EmailContent = {
@@ -243,7 +243,6 @@ export function salesQuoteEmail(
           { label: 'Name', value: customer.name },
           { label: 'Email', value: customer.email },
           { label: 'Phone', value: customer.phone },
-          ...(customer.agentName ? [{ label: 'Sales agent', value: customer.agentName }] : []),
         ],
       },
       ...quoteSections(q, false),

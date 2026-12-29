@@ -147,7 +147,6 @@ export default function ConfiguratorPage() {
           message: `Configurator submission for ${configuration.model_name || 'horsebox'}. Total: ${configuration.total_inc_vat ? formatPrice(configuration.total_inc_vat, region) : 'TBC'}`,
           source: 'configurator',
           configuration: configuration,
-          agentName: configuration.agentName,
         })
       })
 
@@ -185,7 +184,7 @@ export default function ConfiguratorPage() {
   const getStepDescription = () => {
     switch (currentStep) {
       case 1:
-        return 'Enter your contact details and select an agent if applicable'
+        return 'Enter your contact details'
       case 2:
         return 'Choose your range, tonnage, and specific model'
       case 3:

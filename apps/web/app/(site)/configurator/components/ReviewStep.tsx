@@ -16,7 +16,6 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
     customerName,
     customerEmail,
     customerPhone,
-    agentName,
     selectedModel,
     basePrice,
     chassisChoice,
@@ -64,12 +63,6 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
             <span className="text-slate-600">Phone:</span>
             <p className="font-medium text-slate-900">{customerPhone}</p>
           </div>
-          {agentName && (
-            <div>
-              <span className="text-slate-600">Sales Agent:</span>
-              <p className="font-medium text-slate-900">{agentName}</p>
-            </div>
-          )}
         </div>
       </div>
 

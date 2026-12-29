@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { z } from 'zod'
-import { loadPricingConfig } from '@/lib/pricing'
 import {
   priceSubmittedQuote,
   salesQuoteEmail,
@@ -22,6 +21,8 @@ const contactSchema = z.object({
   // Configurator submission fields
   source: z.string().optional(),
   configuration: z.any().optional(),
+  // No longer used: the sales agent choice was removed (Sam, 29 Dec 2026).
+  // Kept so a page loaded before then can still send its quote.
   agentName: z.string().optional(),
 })
 
@@ -73,15 +74,6 @@ export async function POST(request: NextRequest) {
       ? ['paul@jthltd.ie', 'sales@jthltd.co.uk']
       : ['sales@jthltd.co.uk']
 
-    if (data.agentName) {
-      const cfg = await loadPricingConfig()
-      const agent = cfg.agents.find(a => a.name === data.agentName)
-      if (agent && !recipients.includes(agent.email)) {
-        recipients.push(agent.email)
-      }
-    }
-
-    const agentLine = data.agentName ? `Sales Agent: ${data.agentName}\n` : ''
 
     // Counted before the sales email, so that email can say whether the
     // customer got their copy
@@ -94,7 +86,6 @@ export async function POST(request: NextRequest) {
             name: data.name,
             email: data.email,
             phone: data.phone,
-            agentName: data.agentName,
           },
           sendCopy
         )
@@ -108,7 +99,6 @@ export async function POST(request: NextRequest) {
             `Name: ${data.name}`,
             `Email: ${data.email}`,
             `Phone: ${data.phone}`,
-            agentLine,
             modelLine,
             `Message: ${data.message}`,
             '',
@@ -117,7 +107,7 @@ export async function POST(request: NextRequest) {
           ].join('\n'),
         }
 
-    // Send notification to JTH sales team (+ agent). Resend reports a
+    // Send notification to the JTH sales team. Resend reports a
     // refused send as { error } rather than throwing.
     const sent = await resend.emails.send({
       // From sales@, not noreply@: Resend advises against no-reply senders,

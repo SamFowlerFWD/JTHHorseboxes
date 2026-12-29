@@ -747,6 +747,8 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
           basePrice: model?.base_price ?? 0,
           chassisChoice: chassis?.id ?? null,
           chassisCost: chassis?.guidePrice ?? 0,
+          // The sales agent choice was removed (Sam, 29 Dec 2026)
+          agentName: '',
           ...(model ? {} : { selectedOptions: [] }),
         }
       },
@@ -755,7 +757,6 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
         customerName: state.customerName,
         customerEmail: state.customerEmail,
         customerPhone: state.customerPhone,
-        agentName: state.agentName,
         
         // Vehicle
         selectedModel: state.selectedModel,

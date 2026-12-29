@@ -6,8 +6,7 @@
   "vatRate": 0.2,
   "depositDefaultPence": 500000,
   "agents": [
-    { "name": "JTH Ltd", "email": "sales@jthltd.co.uk" },
-    { "name": "J&J Horseboxes", "email": "jjhorseboxes@outlook.com" }
+    { "name": "JTH Ltd", "email": "sales@jthltd.co.uk" }
   ],
   "models": [
     { "id": "professional-35", "slug": "professional-35", "name": "Professional 35", "basePricePence": 2300000, "active": true, "category": "3.5t" },
