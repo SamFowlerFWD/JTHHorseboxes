@@ -146,9 +146,15 @@ export async function middleware(request: NextRequest) {
   const response = NextResponse.next({ request })
 
   // Keep out of search results: the previews, the admin, and the
-  // configurator, which is unlinked and not ready for launch. Drop
-  // '/configurator' from this list when it launches.
-  if (isPreviewHost || pathname.startsWith('/admin') || pathname.startsWith('/configurator')) {
+  // configurator's thank-you page. The configurator itself is indexed on the
+  // UK site since it went in the menu (29 Dec 2026), but not on the Irish
+  // one: its quote emails are in pounds, and it is not in the Irish menu.
+  if (
+    isPreviewHost ||
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/configurator/success') ||
+    (isIrishDomain && pathname.startsWith('/configurator'))
+  ) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow')
   }
 

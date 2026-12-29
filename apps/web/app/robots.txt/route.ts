@@ -18,9 +18,9 @@ export const runtime = 'edge'
  *    and Host (a retired Yandex directive);
  *  - listed both domains' sitemaps on both domains.
  *
- * /admin and /api stay disallowed. /configurator is deliberately not listed:
- * it carries a noindex header (see middleware.ts), and a crawler has to be
- * allowed to fetch a page to see that.
+ * /admin and /api stay disallowed. /configurator/success is deliberately not
+ * listed: it carries a noindex header (see middleware.ts), and a crawler has
+ * to be allowed to fetch a page to see that.
  */
 export function GET(request: Request): Response {
   const site = siteForHost(request.headers.get('host'))
