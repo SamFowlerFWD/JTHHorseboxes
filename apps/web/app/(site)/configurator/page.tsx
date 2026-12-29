@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useConfiguratorStore } from '@/lib/configurator/store'
 import { MODELS } from '@/lib/configurator/types'
@@ -41,6 +41,25 @@ export default function ConfiguratorPage() {
     const cookieRegion = getRegionFromCookie()
     setRegion(cookieRegion)
   }, [])
+
+  // The browser loads the visitor's saved session as the page starts, which
+  // the server cannot see. Drawing it straight away made the first draw
+  // differ from the server's, and React kept the server's greyed-out Next
+  // and Previous buttons: Next stayed stuck for anyone coming back or
+  // refreshing (29 Dec 2026). So the configurator is drawn once mounted.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+
+  // Open each step at the top of the page. Next and Previous sit at the
+  // bottom, so without this the new step showed its foot first (James
+  // Taylor Roberts, 29 Dec 2026). Skipped on first load, which is already
+  // at the top.
+  const shownStep = useRef(currentStep)
+  useEffect(() => {
+    if (shownStep.current === currentStep) return
+    shownStep.current = currentStep
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })
+  }, [currentStep])
 
   // Fetch pricing options when model is selected. Pre-built and
   // contact-only models have no extras to choose, and no price-list entry
@@ -235,6 +254,17 @@ export default function ConfiguratorPage() {
       default:
         return false
     }
+  }
+
+  if (!mounted) {
+    return (
+      <main className="min-h-screen bg-paper">
+        <div className="max-w-4xl mx-auto px-4 py-24 text-center">
+          <h1 className="font-display text-3xl text-ink">Build and price your horsebox</h1>
+          <p className="mt-4 text-slate-600">Loading the configurator…</p>
+        </div>
+      </main>
+    )
   }
 
   return (
