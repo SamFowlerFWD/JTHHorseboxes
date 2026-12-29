@@ -18,10 +18,20 @@ import type {
 } from './types'
 import { PIONEER_PACKAGE, MODELS, findChassisChoice } from './types'
 import pricingData from '@/data/pricing.json'
+import type { PricingConfig } from '@/lib/pricing'
 
-// The extras the configurator offers now. A saved session can hold one that
-// has since been taken out, such as the wheel arch covers (29 Dec 2026).
-const OFFERED_OPTION_IDS = new Set(pricingData.options.map(o => o.id))
+/** True if the configurator offers this extra on this model now. A saved
+ *  session can hold one that has since been taken out, such as the wheel
+ *  arch covers, or made standard on its model, such as the Professional's
+ *  padding (29 Dec 2026). */
+function isOffered(optionId: string, modelSlug: string): boolean {
+  const opt = (pricingData as PricingConfig).options.find(o => o.id === optionId)
+  return (
+    !!opt &&
+    (!opt.appliesTo?.length || opt.appliesTo.includes(modelSlug)) &&
+    !opt.includedOn?.includes(modelSlug)
+  )
+}
 import {
   calculateConfiguration,
   getChassisExtensionPricePerFoot
@@ -310,6 +320,8 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
 
       // Add an option to the configuration
       addOption: (option: PricingOption, quantity: number = 1) => {
+        // Standard on this model: included, never charged
+        if (option.is_default) return
         const currentOptions = get().selectedOptions
 
         // Check if option already exists
@@ -755,7 +767,7 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
           // The sales agent choice was removed (Sam, 29 Dec 2026)
           agentName: '',
           selectedOptions: model
-            ? (p.selectedOptions ?? []).filter(o => OFFERED_OPTION_IDS.has(o.id))
+            ? (p.selectedOptions ?? []).filter(o => isOffered(o.id, model.slug))
             : [],
         }
       },

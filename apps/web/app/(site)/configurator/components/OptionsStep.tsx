@@ -221,7 +221,9 @@ export default function OptionsStep() {
                 {isExpanded && (
                   <div className="p-4 space-y-3">
                     {categoryOptions.map((option) => {
-                      const isIncludedInPioneer = pioneerPackage && isOptionIncludedInPioneer(option.name)
+                      // Standard on this model (e.g. the Professional's padding), or in the Pioneer package
+                      const isStandard = option.is_default === true
+                      const isIncludedInPioneer = isStandard || (pioneerPackage && isOptionIncludedInPioneer(option.name))
                       const isSelected = isOptionSelected(option.id)
                       const quantity = getOptionQuantity(option.id)
                       const hasQuantity = isQuantityOption(option)
@@ -242,7 +244,7 @@ export default function OptionsStep() {
                             <div className="flex-1">
                               <div className="flex items-center gap-2 mb-1">
                                 <h4 className="font-medium text-slate-900">{option.name}</h4>
-                                {isIncludedInPioneer && (
+                                {isIncludedInPioneer && !isStandard && (
                                   <span className="px-2 py-0.5 bg-blue-100 text-blue-800 text-xs rounded">
                                     Included in Pioneer
                                   </span>
@@ -251,12 +253,16 @@ export default function OptionsStep() {
                               {option.description && (
                                 <p className="text-sm text-slate-600 mb-2">{option.description}</p>
                               )}
-                              <p className="text-lg font-semibold text-slate-900">
-                                {fp(option.price)}
-                                {hasQuantity && ' each'}
-                                {isPerFoot && ' per foot'}
-                                <span className="ml-1 text-sm font-normal text-slate-500">ex VAT</span>
-                              </p>
+                              {isStandard ? (
+                                <p className="text-lg font-semibold text-slate-900">Included as standard</p>
+                              ) : (
+                                <p className="text-lg font-semibold text-slate-900">
+                                  {fp(option.price)}
+                                  {hasQuantity && ' each'}
+                                  {isPerFoot && ' per foot'}
+                                  <span className="ml-1 text-sm font-normal text-slate-500">ex VAT</span>
+                                </p>
+                              )}
                             </div>
                             
                             <div className="flex items-center gap-2">

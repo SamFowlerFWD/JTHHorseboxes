@@ -23,6 +23,8 @@ export type PricedQuote = {
   basePence: number
   extras: QuoteLine[]
   extrasPence: number
+  /** Extras that are standard on this model, listed as included */
+  included: string[]
   pioneer: { horseArea: string | null; pricePence: number } | null
   buildPence: number
   /** The customer's chassis choice, or null if none was sent */
@@ -67,6 +69,8 @@ export function priceSubmittedQuote(submitted: unknown): PricedQuote | null {
       const opt = cfg.options.find(o => o.id === id)
       if (!opt || seen.has(opt.id)) continue
       if (opt.appliesTo?.length && !opt.appliesTo.includes(model.slug)) continue
+      // Standard on this model: included, never charged
+      if (opt.includedOn?.includes(model.slug)) continue
       seen.add(opt.id)
       const qtyRaw = Math.floor(Number((raw as Record<string, unknown>).quantity) || 1)
       const quantity = opt.type === 'boolean' ? 1 : Math.max(1, Math.min(qtyRaw, opt.maxQty ?? 1))
@@ -79,6 +83,9 @@ export function priceSubmittedQuote(submitted: unknown): PricedQuote | null {
     }
   }
   const extrasPence = extras.reduce((sum, l) => sum + l.pricePence, 0)
+  const included = configurable
+    ? cfg.options.filter(o => o.includedOn?.includes(model.slug)).map(o => o.name)
+    : []
 
   const pioneer =
     configurable && model.pioneer_package_eligible && s.pioneerPackage === true
@@ -116,6 +123,7 @@ export function priceSubmittedQuote(submitted: unknown): PricedQuote | null {
     basePence,
     extras,
     extrasPence,
+    included,
     pioneer,
     buildPence,
     chassisId: choice?.id ?? null,
@@ -167,9 +175,12 @@ function quoteSections(q: PricedQuote, forCustomer: boolean): EmailSection[] {
     horsebox.rows.push({ label: `Pioneer Package${area}`, value: gbp(q.pioneer.pricePence) })
   }
 
-  const extras: EmailSection = { title: 'Extras', rows: [] }
+  const extras: EmailSection = {
+    title: 'Extras',
+    rows: q.included.map(name => ({ label: name, value: 'Included', bullet: true })),
+  }
   if (q.extras.length === 0) {
-    extras.note = 'No extras chosen'
+    extras.note = q.included.length ? 'No other extras chosen' : 'No extras chosen'
   } else {
     for (const e of q.extras) {
       extras.rows.push({

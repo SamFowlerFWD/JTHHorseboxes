@@ -75,7 +75,9 @@ export default function ConfiguratorPage() {
         type: opt.type,
         maxQty: opt.maxQty,
         unit: opt.unit,
-        dependencies: opt.dependencies || []
+        dependencies: opt.dependencies || [],
+        // Standard on this model, shown as included
+        is_default: opt.included === true
       })) || []
       
       setAvailableOptions(transformedOptions)

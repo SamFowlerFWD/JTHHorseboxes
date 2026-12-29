@@ -45,6 +45,9 @@ export type Option = {
   category?: string
   modelScope?: string[]
   appliesTo?: string[]
+  /** Models that have this as standard: the configurator shows it as
+   *  included, at no charge, instead of offering it */
+  includedOn?: string[]
   dependencies?: string[]
   includedByDefault?: boolean
 }

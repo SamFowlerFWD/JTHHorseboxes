@@ -25,6 +25,7 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
     pioneerPackage,
     pioneerHorseArea,
     selectedOptions,
+    availableOptions,
     optionsTotal,
     buildSubtotal,
     totalExVat,
@@ -134,7 +135,15 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
             </div>
           ))}
           
-          {!pioneerPackage && selectedOptions.length === 0 && (
+          {/* Standard on this model, e.g. the Professional's padding */}
+          {availableOptions.filter(o => o.is_default).map((option) => (
+            <div key={option.id} className="flex justify-between items-center py-2">
+              <span className="text-slate-700">{option.name}</span>
+              <span className="text-slate-900">Included</span>
+            </div>
+          ))}
+
+          {!pioneerPackage && selectedOptions.length === 0 && !availableOptions.some(o => o.is_default) && (
             <p className="text-slate-500 italic">No additional options selected</p>
           )}
         </div>

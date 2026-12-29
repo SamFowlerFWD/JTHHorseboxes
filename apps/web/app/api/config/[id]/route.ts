@@ -35,12 +35,15 @@ export async function GET(
       return NextResponse.json({
         type: 'model',
         model,
-        options: cfg.options.filter(
-          opt =>
-            !opt.appliesTo ||
-            opt.appliesTo.length === 0 ||
-            opt.appliesTo.includes(model.id)
-        ),
+        options: cfg.options
+          .filter(
+            opt =>
+              !opt.appliesTo ||
+              opt.appliesTo.length === 0 ||
+              opt.appliesTo.includes(model.id)
+          )
+          // Standard on this model: shown as included, not offered
+          .map(opt => ({ ...opt, included: opt.includedOn?.includes(model.id) ?? false })),
         pioneer,
         agents: cfg.agents,
         vatRate: cfg.vatRate,
@@ -78,12 +81,15 @@ export async function GET(
         type: 'saved',
         config: savedConfig,
         model: configModel,
-        options: cfg.options.filter(
-          opt =>
-            !opt.appliesTo ||
-            opt.appliesTo.length === 0 ||
-            opt.appliesTo.includes(configModel.id)
-        ),
+        options: cfg.options
+          .filter(
+            opt =>
+              !opt.appliesTo ||
+              opt.appliesTo.length === 0 ||
+              opt.appliesTo.includes(configModel.id)
+          )
+          // Standard on this model: shown as included, not offered
+          .map(opt => ({ ...opt, included: opt.includedOn?.includes(configModel.id) ?? false })),
         pioneer,
         agents: cfg.agents,
         vatRate: cfg.vatRate,
