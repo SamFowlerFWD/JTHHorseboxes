@@ -51,15 +51,18 @@ export async function POST(request: NextRequest) {
 
     const modelLine = data.model ? `Model of Interest: ${data.model}\n` : ''
 
-    // Determine recipients based on region
+    // Who gets the enquiry. Irish enquiries go to Paul and to sales
+    // (Sam, 29 Dec 2026); the reply-to for an Irish customer is Paul.
     const isIreland = data.region === 'IE'
     const ADMIN_EMAIL = isIreland ? 'paul@jthltd.ie' : 'sales@jthltd.co.uk'
-    const recipients: string[] = [ADMIN_EMAIL]
+    const recipients: string[] = isIreland
+      ? ['paul@jthltd.ie', 'sales@jthltd.co.uk']
+      : ['sales@jthltd.co.uk']
 
     if (data.agentName) {
       const cfg = await loadPricingConfig()
       const agent = cfg.agents.find(a => a.name === data.agentName)
-      if (agent && agent.email !== ADMIN_EMAIL) {
+      if (agent && !recipients.includes(agent.email)) {
         recipients.push(agent.email)
       }
     }
