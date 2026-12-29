@@ -36,7 +36,6 @@
     { "id": "alloy-wheels", "slug": "alloy-wheels", "name": "Alloy wheels", "type": "boolean", "pricePerUnitPence": 120000, "category": "exterior" },
     { "id": "towbar-rhino-step", "slug": "towbar-rhino-step", "name": "Towbar with Rhino step", "type": "boolean", "pricePerUnitPence": 120000, "category": "exterior" },
     { "id": "puncturesafe-tyre-gel", "slug": "puncturesafe-tyre-gel", "name": "PunctureSafe tyre gel", "type": "boolean", "pricePerUnitPence": 35000, "category": "exterior" },
-    { "id": "inner-wheel-arches", "slug": "inner-wheel-arches", "name": "New inner wheel arches", "type": "boolean", "pricePerUnitPence": 28500, "category": "exterior" },
     { "id": "extra-wide-door", "slug": "extra-wide-door", "name": "Extra-wide 40-inch door", "type": "boolean", "pricePerUnitPence": 39500, "category": "exterior" },
     { "id": "external-tie-rings", "slug": "external-tie-rings", "name": "External tie rings", "type": "quantity", "unit": "ring", "maxQty": 8, "pricePerUnitPence": 1200, "category": "exterior" },
     { "id": "standard-external-tack-locker", "slug": "standard-external-tack-locker", "name": "Standard external tack locker", "type": "quantity", "unit": "locker", "maxQty": 2, "pricePerUnitPence": 65500, "category": "exterior" },

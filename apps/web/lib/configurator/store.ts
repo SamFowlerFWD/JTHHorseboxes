@@ -17,6 +17,11 @@ import type {
   ChassisChoiceId
 } from './types'
 import { PIONEER_PACKAGE, MODELS, findChassisChoice } from './types'
+import pricingData from '@/data/pricing.json'
+
+// The extras the configurator offers now. A saved session can hold one that
+// has since been taken out, such as the wheel arch covers (29 Dec 2026).
+const OFFERED_OPTION_IDS = new Set(pricingData.options.map(o => o.id))
 import {
   calculateConfiguration,
   getChassisExtensionPricePerFoot
@@ -749,7 +754,9 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
           chassisCost: chassis?.guidePrice ?? 0,
           // The sales agent choice was removed (Sam, 29 Dec 2026)
           agentName: '',
-          ...(model ? {} : { selectedOptions: [] }),
+          selectedOptions: model
+            ? (p.selectedOptions ?? []).filter(o => OFFERED_OPTION_IDS.has(o.id))
+            : [],
         }
       },
       partialize: (state) => ({
