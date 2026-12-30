@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useConfiguratorStore } from '@/lib/configurator/store'
-import { MODELS } from '@/lib/configurator/types'
+import { MODELS, findChassisChoice } from '@/lib/configurator/types'
 import { getRegionFromCookie } from '@/lib/configurator/region'
 import { useRegionPricing } from '@/lib/configurator/hooks'
 import { formatPrice } from '@/lib/configurator/calculations'
@@ -33,8 +33,18 @@ export default function ConfiguratorPage() {
     setRegion,
     error,
     isLoading,
-    customerEmail
+    customerEmail,
+    totalExVat,
+    chassisChoice
   } = useConfiguratorStore()
+
+  // The running total in the header, so every extra shows what it does to
+  // the price (customer feedback passed on by Sam, 30 Dec 2026)
+  const chassis = findChassisChoice(chassisChoice)
+  const showRunningTotal = currentStep >= 2 && selectedModel?.availability === 'configurable'
+  const runningTotalLabel = chassis && chassis.guidePrice === null && chassis.id !== 'own'
+    ? 'Total before the chassis, ex VAT'
+    : 'Total so far, ex VAT'
 
   // Sync region from cookie into the store on mount
   useEffect(() => {
@@ -154,6 +164,10 @@ export default function ConfiguratorPage() {
       if (!configuration) {
         throw new Error('No configuration to submit')
       }
+      // Builds saved to compare go with it, less any the same as this one
+      const store = useConfiguratorStore.getState()
+      const current = JSON.stringify(store.getBuildSnapshot())
+      const otherBuilds = store.savedBuilds.map(b => b.build).filter(b => JSON.stringify(b) !== current)
 
       // Submit configuration via contact API
       const response = await fetch('/api/contact', {
@@ -165,9 +179,12 @@ export default function ConfiguratorPage() {
           name: configuration.customerName,
           email: configuration.customerEmail,
           phone: configuration.customerPhone,
-          message: `Configurator submission for ${configuration.model_name || 'horsebox'}. Total: ${configuration.total_inc_vat ? formatPrice(configuration.total_inc_vat, region) : 'TBC'}`,
+          message: `Configurator submission for ${configuration.model_name || 'horsebox'}${
+            otherBuilds.length ? `, with ${otherBuilds.length} other build${otherBuilds.length > 1 ? 's' : ''} to compare` : ''
+          }. Total: ${configuration.total_inc_vat ? formatPrice(configuration.total_inc_vat, region) : 'TBC'}`,
           source: 'configurator',
           configuration: configuration,
+          otherBuilds,
         })
       })
 
@@ -277,8 +294,14 @@ export default function ConfiguratorPage() {
               <h1 className="text-2xl font-semibold text-slate-900">{getStepTitle()}</h1>
               <p className="text-sm text-slate-600 mt-1">{getStepDescription()}</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col items-end gap-1 text-right">
               <span className="text-sm text-slate-600">Step {currentStep} of 5</span>
+              {showRunningTotal && (
+                <span className="text-sm text-slate-600" aria-live="polite">
+                  {runningTotalLabel}:{' '}
+                  <span className="font-semibold text-slate-900">{formatPrice(totalExVat, region)}</span>
+                </span>
+              )}
             </div>
           </div>
           <div className="w-full bg-slate-200 rounded-full h-2">

@@ -1,6 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { useConfiguratorStore } from '@/lib/configurator/store'
+import CompareBuilds from './CompareBuilds'
 import { useRegionPricing } from '@/lib/configurator/hooks'
 import { formatPrice } from '@/lib/configurator/calculations'
 import { findChassisChoice } from '@/lib/configurator/types'
@@ -33,17 +35,27 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
     totalExVat,
     vatAmount,
     totalIncVat,
-    paymentSchedule
+    paymentSchedule,
+    savedBuilds
   } = useConfiguratorStore()
 
   const { region, config: regionConfig } = useRegionPricing()
   const fp = (price: number) => formatPrice(price, region)
 
   // "Not sure yet" and "brand new" have no guide figure, so the totals
-  // leave the chassis out and say so.
+  // leave the chassis out and say so. A customer supplying their own
+  // chassis has nothing to add, so their totals are the whole price.
   const chassis = findChassisChoice(chassisChoice)
   const chassisPriced = !!chassis && chassis.guidePrice !== null
-  const chassisText = chassisPriced ? `${fp(chassisCost)} (guide)` : 'To be confirmed'
+  const chassisOwn = chassis?.id === 'own'
+  const totalsComplete = chassisPriced || chassisOwn
+  const chassisText = chassisPriced
+    ? `${fp(chassisCost)} (guide)`
+    : chassisOwn
+      ? 'None, you are supplying it'
+      : 'To be confirmed'
+  const included = availableOptions.filter(o => o.is_default)
+  const configurable = selectedModel?.availability === 'configurable'
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -110,7 +122,7 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
         <h2 className="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
           <Package className="w-5 h-5 text-slate-600" />
-          Selected Options
+          Extras you added
         </h2>
         <div className="space-y-2">
           {pioneerPackage && (
@@ -129,40 +141,64 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
             </div>
           )}
           
-          {selectedOptions.map((option) => (
+          {selectedOptions.filter(o => o.quantity > 0).map((option) => (
             <div key={option.id} className="flex justify-between items-center py-2">
               <div>
                 <span className="text-slate-700">{option.name}</span>
                 {option.quantity > 1 && (
-                  <span className="ml-2 text-sm text-slate-500">x{option.quantity}</span>
+                  <span className="ml-2 text-sm text-slate-500">
+                    {option.id === 'rear-chassis-extension' ? `${option.quantity} ft` : `x${option.quantity}`}
+                  </span>
                 )}
               </div>
               <span className="text-slate-900">
-                {fp(option.price * option.quantity)}
+                +{fp(option.price * option.quantity)}
               </span>
             </div>
           ))}
-          
-          {/* Standard on this model, e.g. the Professional's padding */}
-          {availableOptions.filter(o => o.is_default).map((option) => (
-            <div key={option.id} className="flex justify-between items-center py-2">
-              <span className="text-slate-700">{option.name}</span>
-              <span className="text-slate-900">Included</span>
-            </div>
-          ))}
 
-          {!pioneerPackage && selectedOptions.length === 0 && !availableOptions.some(o => o.is_default) && (
-            <p className="text-slate-500 italic">No additional options selected</p>
+          {!pioneerPackage && !selectedOptions.some(o => o.quantity > 0) && (
+            <p className="text-slate-500 italic">No extras added</p>
           )}
         </div>
-        
+
         <div className="mt-4 pt-4 border-t border-slate-200">
           <div className="flex justify-between items-center">
-            <span className="font-medium text-slate-700">Options total (ex VAT):</span>
-            <span className="font-semibold text-slate-900">{fp(optionsTotal)}</span>
+            <span className="font-medium text-slate-700">Extras total (ex VAT):</span>
+            <span className="font-semibold text-slate-900">+{fp(optionsTotal)}</span>
           </div>
         </div>
       </div>
+
+      {/* Standard on this model: in the body build price, never charged */}
+      {configurable && (
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <h2 className="text-lg font-semibold text-slate-900 mb-2 flex items-center gap-2">
+            <Check className="w-5 h-5 text-slate-600" />
+            Included as standard
+          </h2>
+          <p className="text-sm text-slate-600 mb-3">
+            These are already in the {selectedModel?.name}&apos;s body build price.
+          </p>
+          {included.length > 0 && (
+            <ul className="space-y-1 mb-3">
+              {included.map(option => (
+                <li key={option.id} className="flex justify-between text-slate-700">
+                  <span>{option.name}</span>
+                  <span className="text-slate-900">Included</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link
+            href={`/models/${selectedModel?.slug}`}
+            target="_blank"
+            className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900"
+          >
+            See everything fitted as standard on the {selectedModel?.name}
+          </Link>
+        </div>
+      )}
 
       {/* Pricing Summary */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
@@ -172,7 +208,15 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
         </h2>
         <div className="space-y-3">
           <div className="flex justify-between items-center">
-            <span className="text-slate-600">Build (ex VAT):</span>
+            <span className="text-slate-600">Body build (ex VAT):</span>
+            <span className="text-slate-900">{fp(basePrice)}</span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-slate-600">Extras (ex VAT):</span>
+            <span className="text-slate-900">+{fp(optionsTotal)}</span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-slate-600">Build total (ex VAT):</span>
             <span className="text-slate-900">{fp(buildSubtotal)}</span>
           </div>
           <div className="flex justify-between items-center">
@@ -181,7 +225,7 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
           </div>
           <div className="flex justify-between items-center pb-3 border-b border-slate-200">
             <span className="text-slate-600">
-              {chassisPriced ? 'Total (ex VAT):' : 'Total before the chassis (ex VAT):'}
+              {totalsComplete ? 'Total (ex VAT):' : 'Total before the chassis (ex VAT):'}
             </span>
             <span className="font-medium text-slate-900">{fp(totalExVat)}</span>
           </div>
@@ -191,7 +235,7 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
           </div>
           <div className="flex justify-between items-center pt-3 border-t border-slate-200">
             <span className="text-lg font-semibold text-slate-900">
-              {chassisPriced ? 'Total (inc VAT):' : 'Total before the chassis (inc VAT):'}
+              {totalsComplete ? 'Total (inc VAT):' : 'Total before the chassis (inc VAT):'}
             </span>
             <span className="text-2xl font-bold text-blue-700">{fp(totalIncVat)}</span>
           </div>
@@ -218,7 +262,7 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
           <div className="bg-white p-4 rounded-lg">
             <p className="text-sm text-slate-600 mb-1">1st Payment</p>
             <p className="text-xl font-bold text-slate-900">{fp(paymentSchedule.firstPayment)}</p>
-            <p className="text-xs text-slate-500 mt-1">{chassisPriced ? 'Includes chassis' : 'Plus the chassis'}</p>
+            <p className="text-xs text-slate-500 mt-1">{chassisPriced ? 'Includes chassis' : chassisOwn ? 'On order' : 'Plus the chassis'}</p>
           </div>
           <div className="bg-white p-4 rounded-lg">
             <p className="text-sm text-slate-600 mb-1">2nd Payment</p>
@@ -235,13 +279,16 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
         <div className="bg-white/50 p-4 rounded-lg">
           <h4 className="text-sm font-semibold text-slate-700 mb-2">Payment Breakdown:</h4>
           <ul className="text-sm text-slate-600 space-y-1">
-            <li>• Chassis with VAT: {chassisPriced ? fp(paymentSchedule.chassisWithVat) : 'to be confirmed'}</li>
+            <li>• Chassis with VAT: {chassisPriced ? fp(paymentSchedule.chassisWithVat) : chassisOwn ? 'none, you are supplying it' : 'to be confirmed'}</li>
             <li>• Build with VAT: {fp(paymentSchedule.buildWithVat)}</li>
             <li>• Balance after deposit: {fp(paymentSchedule.buildBalanceMinusDeposit)}</li>
             <li>• Balance split into 3 equal payments</li>
           </ul>
         </div>
       </div>
+
+      {/* Save this build and price another, to compare */}
+      {configurable && <CompareBuilds />}
 
       {/* Confirmation */}
       <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
@@ -250,8 +297,9 @@ export default function ReviewStep({ onSubmit, isSubmitting }: ReviewStepProps) 
           <div className="flex-1">
             <h3 className="font-semibold text-blue-950 mb-2">Ready to Submit</h3>
             <p className="text-sm text-blue-900 mb-4">
-              Please check the details above. When you submit, we will email you a copy, and our
-              sales team will be in touch to go through it with you.
+              Please check the details above. When you submit, we will email you a copy
+              {savedBuilds.length > 0 ? `, with the ${savedBuilds.length} saved build${savedBuilds.length > 1 ? 's' : ''}` : ''},
+              and our sales team will be in touch to go through it with you.
             </p>
             <button
               onClick={onSubmit}

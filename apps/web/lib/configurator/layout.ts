@@ -48,3 +48,41 @@ export function roomNote(modelSlug: string | null | undefined): string {
     ? 'Needs the Z wall layout (chosen at step 2) or a rear chassis extension of 1 ft or more.'
     : 'Needs a rear chassis extension of 1 ft or more.'
 }
+
+export const LARGE_LOCKER_ID = 'large-external-tack-locker'
+
+/**
+ * The extras in one section of the extras screen, in the order shown. The
+ * rear chassis extension is shown just above the large tack locker, so a
+ * customer picks the body length first (customer feedback passed on by Sam,
+ * 30 Dec 2026). Where the large locker is not offered, the extension stays
+ * in its own section. data/pricing.json keeps its price-list section.
+ */
+export function arrangeForDisplay<T extends { id: string; category: string }>(
+  options: T[],
+  categoryId: string
+): T[] {
+  const inSection = (o: T) => o.category.toLowerCase() === categoryId.toLowerCase()
+  const extension = options.find(o => o.id === EXTENSION_OPTION_ID)
+  const locker = options.find(o => o.id === LARGE_LOCKER_ID)
+  if (!extension || !locker) return options.filter(inSection)
+  const list = options.filter(o => inSection(o) && o.id !== EXTENSION_OPTION_ID)
+  const at = list.findIndex(o => o.id === LARGE_LOCKER_ID)
+  if (at !== -1) list.splice(at, 0, extension)
+  return list
+}
+
+/** A line under the rear chassis extension saying what it is for */
+export function extensionNote(modelSlug: string | null | undefined): string {
+  const opens = cfg.options.filter(o => o.needsRoomOn?.includes(modelSlug ?? ''))
+  if (!opens.length) return 'Makes the body longer, by 1 to 3 ft.'
+  return `Makes the body longer, by 1 to 3 ft. 1 ft or more makes room for the ${joinNames(opens.map(o => o.name))}.`
+}
+
+/** "a", "a and b", "a, b and c", with each name in lower case after its
+ *  first letter, to sit inside a sentence */
+export function joinNames(names: string[]): string {
+  const lower = names.map(n => n.charAt(0).toLowerCase() + n.slice(1))
+  if (lower.length <= 1) return lower[0] ?? ''
+  return `${lower.slice(0, -1).join(', ')} and ${lower[lower.length - 1]}`
+}

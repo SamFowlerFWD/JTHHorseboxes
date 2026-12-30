@@ -83,6 +83,25 @@ export interface ConfigurationData {
   updated_at?: string
 }
 
+/** A build saved to compare with another (customer feedback passed on by
+ *  Sam, 30 Dec 2026). Holds what lib/configurator/price-quote.ts needs to
+ *  price it, and what the store needs to put it back on screen. */
+export interface BuildSnapshot {
+  model: string
+  model_name: string
+  chassisChoice: ChassisChoiceId | null
+  deposit: number
+  color: string
+  zWall: boolean
+  pioneerPackage: boolean
+  selected_options: SelectedOption[]
+}
+
+export interface SavedBuild {
+  id: string
+  build: BuildSnapshot
+}
+
 export interface PaymentSchedule {
   deposit: number
   firstPayment: number
@@ -217,6 +236,9 @@ export const CHASSIS_CHOICES = [
   { id: 'used-premium', label: 'Second-hand, premium', summary: 'Second-hand, premium', guidePrice: 20000, note: null },
   // A new chassis's price depends on the vehicle (Sam, 29 Dec 2026)
   { id: 'new', label: 'Brand new', summary: 'Brand new', guidePrice: null, note: 'Price depends on the vehicle. We will price it with you' },
+  // Customer feedback passed on by Sam, 30 Dec 2026. No chassis cost from
+  // JTH, so the totals are the whole price, not "before the chassis".
+  { id: 'own', label: 'I am supplying my own chassis', summary: 'Own chassis', guidePrice: null, note: 'No chassis cost from us. We will check your chassis suits the build' },
 ] as const
 
 export type ChassisChoiceId = (typeof CHASSIS_CHOICES)[number]['id']

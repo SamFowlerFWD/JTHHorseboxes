@@ -14,17 +14,15 @@ import type {
   WeightCalculation,
   LivingAreaCalculation,
   CalculationWarning,
-  ChassisChoiceId
+  ChassisChoiceId,
+  BuildSnapshot,
+  SavedBuild
 } from './types'
 import { PIONEER_PACKAGE, MODELS, findChassisChoice } from './types'
 import pricingData from '@/data/pricing.json'
-import { offersZWall, needsRoom, hasRoom, EXTENSION_OPTION_ID } from './layout'
+import { offersZWall, needsRoom, hasRoom, joinNames, EXTENSION_OPTION_ID } from './layout'
 import type { PricingConfig } from '@/lib/pricing'
 
-/** True if the configurator offers this extra on this model now. A saved
- *  session can hold one that has since been taken out, such as the wheel
- *  arch covers, or made standard on its model, such as the Professional's
- *  padding (29 Dec 2026). */
 /** Drops the extras that need the Z wall or a rear extension when neither
  *  is chosen, so the screen never charges for one that cannot be built */
 function withRoomChecked(
@@ -35,6 +33,44 @@ function withRoomChecked(
   const feet = options.find(o => o.id === EXTENSION_OPTION_ID)?.quantity ?? 0
   if (hasRoom(zWall, feet)) return options
   return options.filter(o => !needsRoom(o.id, modelSlug))
+}
+
+/** True if the configurator offers this extra on this model now. A saved
+ *  session can hold one that has since been taken out, such as the wheel
+ *  arch covers, or made standard on its model, such as the Professional's
+ *  padding (29 Dec 2026). */
+/** What to tell a customer when extras came off because there is no
+ *  longer room for them, or null if none did */
+function roomNoticeFor(before: SelectedOption[], after: SelectedOption[], modelSlug: string): string | null {
+  const gone = before.filter(o => !after.includes(o))
+  if (!gone.length) return null
+  const fix = offersZWall(modelSlug)
+    ? 'the Z wall layout or a rear chassis extension of 1 ft or more'
+    : 'a rear chassis extension of 1 ft or more'
+  const names = joinNames(gone.map(o => o.name))
+  return `We took off the ${names}, because ${gone.length > 1 ? 'they need' : 'it needs'} ${fix}.`
+}
+
+/** Up to four builds in all: the one on screen and three saved */
+export const MAX_SAVED_BUILDS = 3
+
+const newBuildId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+
+/** The build on screen, as saved to compare with another */
+function snapshotOf(state: ConfiguratorState): BuildSnapshot | null {
+  const model = state.selectedModel
+  if (!model) return null
+  const configurable = model.availability === 'configurable'
+  return {
+    model: model.slug,
+    model_name: model.name,
+    chassisChoice: configurable ? state.chassisChoice : null,
+    deposit: configurable ? state.deposit : 0,
+    color: state.color,
+    zWall: offersZWall(model.slug) && state.zWall,
+    pioneerPackage: false,
+    selected_options: configurable ? state.selectedOptions.map(o => ({ ...o })) : [],
+  }
 }
 
 function isOffered(optionId: string, modelSlug: string): boolean {
@@ -72,6 +108,10 @@ interface ConfiguratorState {
   zWall: boolean
   selectedOptions: SelectedOption[]
   availableOptions: PricingOption[]
+  /** Says which extras came off when there stopped being room for them */
+  roomNotice: string | null
+  /** Builds saved to compare with the one on screen, sent with it */
+  savedBuilds: SavedBuild[]
 
   // Pricing
   optionsTotal: number
@@ -116,6 +156,12 @@ interface ConfiguratorState {
   // Actions - Options
   setPioneerPackage: (enabled: boolean, horseArea?: '1ft' | '3ft') => void
   setZWall: (on: boolean) => void
+  /** Adds an extra that needs room, with the 1 ft extension or the Z wall */
+  addWithRoom: (option: PricingOption, via: 'extension' | 'zWall') => void
+  saveBuildAndStartAnother: () => void
+  openSavedBuild: (id: string) => void
+  removeSavedBuild: (id: string) => void
+  getBuildSnapshot: () => BuildSnapshot | null
   addOption: (option: PricingOption, quantity?: number) => void
   removeOption: (optionId: string) => void
   updateOptionQuantity: (optionId: string, quantity: number) => void
@@ -164,6 +210,8 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
       zWall: false,
       selectedOptions: [],
       availableOptions: [],
+      roomNotice: null,
+      savedBuilds: [],
       
       // Initial state - Pricing
       optionsTotal: 0,
@@ -239,10 +287,19 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
           return
         }
 
+        // Extras chosen for the last model are kept where this one offers
+        // them, so a customer can switch models to compare without starting
+        // again (customer feedback passed on by Sam, 30 Dec 2026). Extras
+        // that are standard on this model drop out, as they are included.
+        const carried = model.availability === 'configurable'
+          ? get().selectedOptions.filter(o => isOffered(o.id, model.slug))
+          : []
+        const kept = withRoomChecked(carried, model.slug, false)
         set({
           selectedModel: model,
           basePrice: model.base_price || 0,
-          selectedOptions: [],
+          selectedOptions: kept,
+          roomNotice: roomNoticeFor(carried, kept, model.slug),
           pioneerPackage: false,
           pioneerHorseArea: null,
           zWall: false,
@@ -290,12 +347,85 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
       setZWall: (on: boolean) => {
         const { selectedModel, selectedOptions } = get()
         if (!selectedModel || !offersZWall(selectedModel.slug)) return
+        const kept = withRoomChecked(selectedOptions, selectedModel.slug, on)
         set({
           zWall: on,
-          selectedOptions: withRoomChecked(selectedOptions, selectedModel.slug, on),
+          selectedOptions: kept,
+          roomNotice: roomNoticeFor(selectedOptions, kept, selectedModel.slug),
         })
         get().recalculateAll()
       },
+
+      addWithRoom: (option: PricingOption, via: 'extension' | 'zWall') => {
+        const { selectedModel: model, selectedOptions, availableOptions } = get()
+        if (!model) return
+        if (via === 'zWall') {
+          if (!offersZWall(model.slug)) return
+          set({ zWall: true })
+        } else if (selectedOptions.some(o => o.id === EXTENSION_OPTION_ID)) {
+          set({
+            selectedOptions: selectedOptions.map(o =>
+              o.id === EXTENSION_OPTION_ID ? { ...o, quantity: Math.max(1, o.quantity) } : o
+            ),
+          })
+        } else {
+          const extension = availableOptions.find(o => o.id === EXTENSION_OPTION_ID)
+          if (!extension) return
+          get().addOption(extension, 1)
+        }
+        get().addOption(option, 1)
+      },
+
+      saveBuildAndStartAnother: () => {
+        const snapshot = snapshotOf(get())
+        const { savedBuilds } = get()
+        if (!snapshot || savedBuilds.length >= MAX_SAVED_BUILDS) return
+        set({
+          savedBuilds: [...savedBuilds, { id: newBuildId(), build: snapshot }],
+          roomNotice: null,
+          currentStep: 2,
+        })
+      },
+
+      // Puts a saved build back on screen to change it. The build that was
+      // on screen takes its place in the saved list, so nothing is lost.
+      openSavedBuild: (id: string) => {
+        const { savedBuilds } = get()
+        const target = savedBuilds.find(b => b.id === id)
+        if (!target) return
+        const model = MODELS.find(m => m.slug === target.build.model)
+        if (!model) return
+        const current = snapshotOf(get())
+        const chassis = findChassisChoice(target.build.chassisChoice)
+        const zWall = offersZWall(model.slug) && target.build.zWall === true
+        const options = model.availability === 'configurable'
+          ? withRoomChecked(target.build.selected_options.filter(o => isOffered(o.id, model.slug)), model.slug, zWall)
+          : []
+        set({
+          savedBuilds: savedBuilds.flatMap(b =>
+            b.id !== id ? [b] : current ? [{ id: newBuildId(), build: current }] : []
+          ),
+          selectedModel: model,
+          basePrice: model.base_price || 0,
+          chassisChoice: chassis?.id ?? null,
+          chassisCost: chassis?.guidePrice ?? 0,
+          deposit: target.build.deposit || 5000,
+          color: target.build.color || '',
+          zWall,
+          pioneerPackage: false,
+          pioneerHorseArea: null,
+          selectedOptions: options,
+          roomNotice: null,
+          error: null,
+        })
+        get().recalculateAll()
+      },
+
+      removeSavedBuild: (id: string) => {
+        set({ savedBuilds: get().savedBuilds.filter(b => b.id !== id) })
+      },
+
+      getBuildSnapshot: () => snapshotOf(get()),
 
       // Set Pioneer Package
       setPioneerPackage: (enabled: boolean, horseArea?: '1ft' | '3ft') => {
@@ -352,6 +482,7 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
       addOption: (option: PricingOption, quantity: number = 1) => {
         // Standard on this model: included, never charged
         if (option.is_default) return
+        set({ roomNotice: null })
         const currentOptions = get().selectedOptions
         // Needs the Z wall or a rear extension, and neither is chosen
         const { selectedModel: model, zWall } = get()
@@ -418,8 +549,10 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
       removeOption: (optionId: string) => {
         const { selectedOptions: currentOptions, selectedModel: model, zWall } = get()
         const remaining = currentOptions.filter(o => o.id !== optionId)
+        const kept = model ? withRoomChecked(remaining, model.slug, zWall) : remaining
         set({
-          selectedOptions: model ? withRoomChecked(remaining, model.slug, zWall) : remaining,
+          selectedOptions: kept,
+          roomNotice: model ? roomNoticeFor(remaining, kept, model.slug) : null,
           error: null
         })
         // Trigger comprehensive recalculation
@@ -433,7 +566,11 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
           option.id === optionId ? { ...option, quantity } : option
         )
         const { selectedModel: model, zWall } = get()
-        set({ selectedOptions: model ? withRoomChecked(updatedOptions, model.slug, zWall) : updatedOptions })
+        const kept = model ? withRoomChecked(updatedOptions, model.slug, zWall) : updatedOptions
+        set({
+          selectedOptions: kept,
+          roomNotice: model ? roomNoticeFor(updatedOptions, kept, model.slug) : null,
+        })
         // Trigger comprehensive recalculation
         get().recalculateAll()
       },
@@ -675,6 +812,9 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
           pioneerHorseArea: null,
           zWall: false,
           selectedOptions: [],
+          roomNotice: null,
+          // A full start again, details and all, so saved builds go too
+          savedBuilds: [],
 
           // Pricing
           optionsTotal: 0,
@@ -806,6 +946,13 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
           chassisCost: chassis?.guidePrice ?? 0,
           // The sales agent choice was removed (Sam, 29 Dec 2026)
           agentName: '',
+          roomNotice: null,
+          savedBuilds: Array.isArray(p.savedBuilds)
+            ? p.savedBuilds
+                .filter(b => !!b && typeof b.id === 'string' && !!b.build && MODELS.some(m => m.slug === b.build.model)
+                  && Array.isArray(b.build.selected_options))
+                .slice(0, MAX_SAVED_BUILDS)
+            : [],
           zWall: !!model && offersZWall(model.slug) && p.zWall === true,
           selectedOptions: model
             ? withRoomChecked(
@@ -835,6 +982,7 @@ export const useConfiguratorStore = create<ConfiguratorState>()(
         pioneerHorseArea: state.pioneerHorseArea,
         zWall: state.zWall,
         selectedOptions: state.selectedOptions,
+        savedBuilds: state.savedBuilds,
         
         // Current step
         currentStep: state.currentStep

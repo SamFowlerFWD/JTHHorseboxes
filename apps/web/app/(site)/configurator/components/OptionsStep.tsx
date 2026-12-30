@@ -7,7 +7,14 @@ import { useRegionPricing } from '@/lib/configurator/hooks'
 import { formatPrice } from '@/lib/configurator/calculations'
 import { Package, Plus, Minus, Check, X, Info, ChevronDown, ChevronUp } from 'lucide-react'
 import PioneerPackageDialog from './PioneerPackageDialog'
-import { needsRoom, hasRoom, roomNote, EXTENSION_OPTION_ID } from '@/lib/configurator/layout'
+import {
+  needsRoom,
+  hasRoom,
+  offersZWall,
+  arrangeForDisplay,
+  extensionNote,
+  EXTENSION_OPTION_ID,
+} from '@/lib/configurator/layout'
 
 export default function OptionsStep() {
   const {
@@ -24,8 +31,16 @@ export default function OptionsStep() {
     setActiveCategory,
     isLoading,
     optionsTotal,
-    zWall
+    zWall,
+    addWithRoom,
+    roomNotice,
+    basePrice,
+    buildSubtotal
   } = useConfiguratorStore()
+
+  // Which extra's "needs a longer body" question is open, if any
+  const [roomPromptFor, setRoomPromptFor] = useState<string | null>(null)
+  const extensionOption = availableOptions.find(o => o.id === EXTENSION_OPTION_ID)
 
   // The large tack locker and full-length seating need the Z wall or a
   // rear chassis extension on some models (lib/configurator/layout.ts)
@@ -83,11 +98,8 @@ export default function OptionsStep() {
     )
   }
 
-  const getOptionsByCategory = (categoryId: string) => {
-    return availableOptions.filter(opt => 
-      opt.category.toLowerCase() === categoryId.toLowerCase()
-    )
-  }
+  // The rear chassis extension is shown just above the large tack locker
+  const getOptionsByCategory = (categoryId: string) => arrangeForDisplay(availableOptions, categoryId)
 
   if (isLoading) {
     return (
@@ -197,9 +209,22 @@ export default function OptionsStep() {
       {/* Options - Only for configurable models */}
       {selectedModel && selectedModel.availability === 'configurable' && (
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-          <h2 className="text-xl font-semibold text-slate-900 mb-6">
+          <h2 className="text-xl font-semibold text-slate-900 mb-2">
             {selectedModel.pioneer_package_eligible ? 'Additional Options & Customisation' : 'Options & Customisation'}
           </h2>
+          {/* What is included and what adds to the price (customer feedback, 30 Dec 2026) */}
+          <p className="text-sm text-slate-600 mb-6">
+            The {selectedModel.name} is {fp(basePrice)} ex VAT for the body build. Anything marked
+            <span className="font-medium text-slate-800"> Included as standard</span> is already in that
+            price. Everything else is an optional extra, and its price is added to your total when you
+            add it.
+          </p>
+
+          {roomNotice && (
+            <div role="status" className="mb-4 p-3 rounded-lg border border-amber-200 bg-amber-50 text-sm text-amber-900">
+              {roomNotice}
+            </div>
+          )}
           
           <div className="space-y-4">
           {OPTION_CATEGORIES.map((category) => {
@@ -235,8 +260,12 @@ export default function OptionsStep() {
                       const quantity = getOptionQuantity(option.id)
                       const hasQuantity = isQuantityOption(option)
                       const isPerFoot = isPerFootOption(option)
-                      const blockedForRoom =
+                      // Needs a longer body (or the Z wall) that is not chosen yet:
+                      // Add asks whether to add the extra foot as well
+                      const needsLength =
                         !isStandard && !isSelected && !roomOk && needsRoom(option.id, selectedModel?.slug)
+                      const promptOpen = needsLength && roomPromptFor === option.id
+                      const zWallOffered = offersZWall(selectedModel?.slug)
 
                       return (
                         <div
@@ -262,14 +291,20 @@ export default function OptionsStep() {
                               {option.description && (
                                 <p className="text-sm text-slate-600 mb-2">{option.description}</p>
                               )}
-                              {blockedForRoom && (
-                                <p className="text-sm text-amber-800 mb-2">{roomNote(selectedModel?.slug)}</p>
+                              {option.id === EXTENSION_OPTION_ID && (
+                                <p className="text-sm text-slate-600 mb-2">{extensionNote(selectedModel?.slug)}</p>
+                              )}
+                              {needsLength && !promptOpen && (
+                                <p className="text-sm text-slate-600 mb-2">
+                                  Needs a rear chassis extension of 1 ft or more
+                                  {zWallOffered ? ', or the Z wall layout' : ''}. We will offer to add it.
+                                </p>
                               )}
                               {isStandard ? (
                                 <p className="text-lg font-semibold text-slate-900">Included as standard</p>
                               ) : (
                                 <p className="text-lg font-semibold text-slate-900">
-                                  {fp(option.price)}
+                                  +{fp(option.price)}
                                   {hasQuantity && ' each'}
                                   {isPerFoot && ' per foot'}
                                   <span className="ml-1 text-sm font-normal text-slate-500">ex VAT</span>
@@ -312,16 +347,17 @@ export default function OptionsStep() {
                                   onClick={() => {
                                     if (isSelected) {
                                       removeOption(option.id)
+                                    } else if (needsLength) {
+                                      setRoomPromptFor(promptOpen ? null : option.id)
                                     } else {
-                                      addOption(option, (hasQuantity || isPerFoot) ? 1 : 1)
+                                      addOption(option, 1)
                                     }
                                   }}
-                                  disabled={isIncludedInPioneer || blockedForRoom}
+                                  disabled={isIncludedInPioneer}
+                                  aria-expanded={needsLength ? promptOpen : undefined}
                                   className={`px-4 py-2 rounded-lg font-medium transition-all ${
                                     isIncludedInPioneer
                                       ? 'bg-blue-100 text-blue-800 cursor-not-allowed'
-                                      : blockedForRoom
-                                      ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                                       : isSelected
                                       ? 'bg-red-500 text-white hover:bg-red-600'
                                       : 'bg-blue-700 text-white hover:bg-blue-800'
@@ -332,6 +368,44 @@ export default function OptionsStep() {
                               )}
                             </div>
                           </div>
+
+                          {promptOpen && (
+                            <div
+                              role="group"
+                              aria-label={`Make room for the ${option.name.toLowerCase()}`}
+                              className="mt-3 p-3 rounded-lg border border-amber-200 bg-amber-50"
+                            >
+                              <p className="text-sm text-amber-900 mb-3">
+                                The {option.name.toLowerCase()} needs a longer body. Add a 1 ft rear chassis
+                                extension{extensionOption ? ` (+${fp(extensionOption.price)})` : ''} as well
+                                {zWallOffered ? ', or choose the Z wall layout, which has no escape doors' : ''}?
+                              </p>
+                              <div className="flex flex-wrap gap-2">
+                                {extensionOption && (
+                                  <button
+                                    onClick={() => { addWithRoom(option, 'extension'); setRoomPromptFor(null) }}
+                                    className="px-4 py-2 rounded-lg font-medium bg-blue-700 text-white hover:bg-blue-800"
+                                  >
+                                    Add both, +{fp(option.price + extensionOption.price)}
+                                  </button>
+                                )}
+                                {zWallOffered && (
+                                  <button
+                                    onClick={() => { addWithRoom(option, 'zWall'); setRoomPromptFor(null) }}
+                                    className="px-4 py-2 rounded-lg font-medium bg-white border border-blue-700 text-blue-800 hover:bg-blue-50"
+                                  >
+                                    Use the Z wall, +{fp(option.price)}
+                                  </button>
+                                )}
+                                <button
+                                  onClick={() => setRoomPromptFor(null)}
+                                  className="px-4 py-2 rounded-lg font-medium text-slate-700 hover:bg-white"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       )
                     })}
@@ -342,15 +416,21 @@ export default function OptionsStep() {
           })}
         </div>
 
-          {/* Options Total */}
-          <div className="mt-6 p-4 bg-slate-50 rounded-lg flex items-center justify-between">
-            <span className="text-lg font-medium text-slate-700">
-              {selectedModel?.pioneer_package_eligible && pioneerPackage 
-                ? 'Additional options total (ex VAT):'
-                : 'Options total (ex VAT):'
-              }
-            </span>
-            <span className="text-2xl font-bold text-blue-700">{fp(optionsTotal)}</span>
+          {/* How the extras change the price */}
+          <div className="mt-6 p-4 bg-slate-50 rounded-lg space-y-2">
+            <div className="flex items-center justify-between text-slate-700">
+              <span>Body build, ex VAT</span>
+              <span>{fp(basePrice)}</span>
+            </div>
+            <div className="flex items-center justify-between text-slate-700">
+              <span>Extras you have added, ex VAT</span>
+              <span>+{fp(optionsTotal)}</span>
+            </div>
+            <div className="flex items-center justify-between pt-2 border-t border-slate-200">
+              <span className="text-lg font-medium text-slate-800">Build total, ex VAT</span>
+              <span className="text-2xl font-bold text-blue-700">{fp(buildSubtotal)}</span>
+            </div>
+            <p className="text-sm text-slate-500">The chassis and VAT are added on the next page.</p>
           </div>
         </div>
       )}

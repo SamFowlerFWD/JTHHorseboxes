@@ -5,6 +5,7 @@ import {
   priceSubmittedQuote,
   salesQuoteEmail,
   customerQuoteEmail,
+  type PricedQuote,
 } from '@/lib/configurator/quote-email'
 import { isTrapFilled, visitorIp, allowSubmission, allowCustomerCopy } from '@/lib/spam-guard'
 
@@ -21,6 +22,9 @@ const contactSchema = z.object({
   // Configurator submission fields
   source: z.string().optional(),
   configuration: z.any().optional(),
+  // Other builds the customer saved to compare (customer feedback passed on
+  // by Sam, 30 Dec 2026). Up to three, sent with the one on screen.
+  otherBuilds: z.array(z.any()).max(3).optional(),
   // No longer used: the sales agent choice was removed (Sam, 29 Dec 2026).
   // Kept so a page loaded before then can still send its quote.
   agentName: z.string().optional(),
@@ -57,6 +61,10 @@ export async function POST(request: NextRequest) {
     const isConfiguratorSubmission = data.source === 'configurator' && data.configuration
     // Repriced from the price list; null if the model is not one we offer
     const quote = isConfiguratorSubmission ? priceSubmittedQuote(data.configuration) : null
+    // The build on screen first, then any saved to compare with it
+    const quotes = quote
+      ? [quote, ...(data.otherBuilds ?? []).map(b => priceSubmittedQuote(b)).filter((q): q is PricedQuote => q !== null)]
+      : []
 
     // Build email body. A configurator submission that cannot be repriced
     // still reaches sales, with the raw details, so nothing is lost.
@@ -81,7 +89,7 @@ export async function POST(request: NextRequest) {
 
     const salesEmail: { subject: string; text: string; html?: string } = quote
       ? salesQuoteEmail(
-          quote,
+          quotes,
           {
             name: data.name,
             email: data.email,
@@ -124,7 +132,7 @@ export async function POST(request: NextRequest) {
     // The customer's copy. Sales already has the submission, so a failure
     // here is logged and the customer still sees the thank-you page.
     if (quote && sendCopy) {
-      const copy = customerQuoteEmail(quote, data.name)
+      const copy = customerQuoteEmail(quotes, data.name)
       const customerSent = await resend.emails.send({
         from: 'J Taylor Horseboxes <sales@jthltd.co.uk>',
         to: [data.email],

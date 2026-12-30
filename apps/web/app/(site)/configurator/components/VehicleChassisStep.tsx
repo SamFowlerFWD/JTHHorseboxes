@@ -18,7 +18,8 @@ export default function VehicleChassisStep() {
     color,
     setColor,
     zWall,
-    setZWall
+    setZWall,
+    savedBuilds
   } = useConfiguratorStore()
 
   const [selectedRange, setSelectedRange] = useState<string | null>(selectedModel?.range || null)
@@ -130,6 +131,15 @@ export default function VehicleChassisStep() {
 
   return (
     <div className="max-w-6xl mx-auto">
+      {/* Saved builds to compare (lib/configurator/store.ts) */}
+      {savedBuilds.length > 0 && (
+        <div role="status" className="mb-6 p-4 rounded-lg border border-blue-200 bg-blue-50 text-sm text-blue-950">
+          You have saved {savedBuilds.length === 1 ? 'one build' : `${savedBuilds.length} builds`} to
+          compare. Choose the model for this one; the extras you picked come with you where it offers
+          them. You can see your builds side by side on the last page.
+        </div>
+      )}
+
       {/* Step 1: Range Selection */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 mb-6">
         <h2 className="text-xl font-semibold text-slate-900 mb-6">Step 1: Choose Your Range</h2>
